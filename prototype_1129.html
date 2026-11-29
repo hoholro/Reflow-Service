@@ -1018,6 +1018,7 @@ html[data-theme="dark"] .theme-toggle .tabs-indicator--pill { background: var(--
 .board__heading { display: flex; align-items: baseline; gap: var(--space-2); font-size: var(--fs-h3); }
 .board__col--state > .board__heading,
 .board__col--next > .board__heading { margin-bottom: var(--space-4); }
+.board__col--list > .board__head { margin-bottom: var(--space-3); }
 .board__step { font-size: var(--fs-small); color: var(--color-text-tertiary); font-variant-numeric: tabular-nums; }
 .board__search { margin-top: var(--space-3); }
 .board__count { margin: var(--space-3) 0 var(--space-2); font-size: var(--fs-small); color: var(--color-text-status); }
@@ -1205,6 +1206,56 @@ html[data-theme="dark"] .theme-toggle .tabs-indicator--pill { background: var(--
 .log-table th, .log-table td { padding: var(--space-2); border-bottom: 1px solid var(--color-border-light); text-align: left; vertical-align: top; }
 .log-table th { font-weight: var(--fw-bold); color: var(--color-text-secondary); }
 
+/* 찾기 바 · AI 칩 — 기존 prototype.html과 같은 모양 */
+.filter-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-4);
+  background: var(--glass);
+  border: 0;
+  border-radius: var(--radius-1depth);
+  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+}
+.filter-bar__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+/* AI 필터: 기본은 무채색, 선택(aria-pressed)일 때만 primary */
+.filter-chip {
+  height: 32px; padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-2depth);
+  background: var(--glass-strong);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-bold);
+  transition:
+    background-color var(--duration-ui) ease,
+    border-color var(--duration-ui) ease,
+    color var(--duration-ui) ease;
+}
+.filter-chip:hover {
+  background: color-mix(in srgb, var(--color-bg-gray) 85%, transparent);
+  color: var(--color-text-primary);
+}
+.filter-chip[aria-pressed="true"],
+.filter-chip[aria-pressed="true"]:hover {
+  background: var(--color-primary-main);
+  border-color: var(--color-primary-main);
+  color: var(--color-text-inverse);
+}
+.filter-chip[aria-pressed="true"]:hover { opacity: 0.92; }
+.filter-bar__count { margin-left: auto; color: var(--color-text-status); }
+.conv-board__chips { margin-top: var(--space-3); }
+body[data-view="panel"] .filter-bar {
+  margin-bottom: var(--space-5); padding: 0;
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+body[data-view="panel"] .filter-bar__search { flex-basis: 100%; }
+body[data-view="panel"] .filter-bar__count { width: 100%; margin-left: 0; }
+body[data-view="panel"] .filter-bar[data-step="task"] { display: none; }
+html[data-theme="dark"] .filter-bar { border: 1px solid var(--color-border-default); }
+html[data-theme="dark"] body[data-view="panel"] .filter-bar { border: 0; }
+
 /* 태블릿: 목록과 다음 행동을 왼쪽에 쌓고, 상태는 오른쪽에 길게 */
 @media (min-width: 761px) and (max-width: 1100px) {
   .board {
@@ -1236,6 +1287,9 @@ body[data-view="panel"] .board__back { display: inline-flex; }
   body[data-view="workspace"] .board[data-step="task"] .board__col--list,
   body[data-view="workspace"] .board[data-step="task"] .board__col--next { display: none; }
   body[data-view="workspace"] .board__back { display: inline-flex; }
+  body[data-view="workspace"] .filter-bar[data-step="task"] { display: none; }
+  .filter-bar__search { flex-basis: 100%; }
+  .filter-bar__count { width: 100%; margin-left: 0; }
   .conv-board { padding: var(--space-4); }
   .conv-row { flex-wrap: wrap; }
 }
@@ -1333,17 +1387,27 @@ html[data-theme="dark"] body[data-view="panel"] .conv-board { border: 0; }
     </div>
 
     <!-- 조건 C(기본): 덱 10장 주요 화면 -->
+    <!-- 찾기 바: 기존 prototype.html과 같은 검색 · AI 칩 · 개수 -->
+    <div class="filter-bar" id="task-filter" role="search" aria-label="작업 찾기" data-step="list">
+      <div class="filter-bar__search">
+        <svg class="icon filter-bar__search-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3 3"/></svg>
+        <input class="filter-bar__input" id="search" type="search" placeholder="작업, AI, 목표, 정한 것에서 찾기" aria-label="작업 검색" autocomplete="off">
+      </div>
+      <div class="filter-bar__chips" role="group" aria-label="AI별 필터">
+        <button type="button" class="filter-chip" data-action="filter-ai" data-ai="ChatGPT" aria-pressed="false">ChatGPT</button>
+        <button type="button" class="filter-chip" data-action="filter-ai" data-ai="Claude" aria-pressed="false">Claude</button>
+        <button type="button" class="filter-chip" data-action="filter-ai" data-ai="Gemini" aria-pressed="false">Gemini</button>
+        <button type="button" class="filter-chip" data-action="filter-ai" data-ai="Perplexity" aria-pressed="false">Perplexity</button>
+      </div>
+      <p class="filter-bar__count" id="count" role="status"></p>
+    </div>
+
     <div class="board" id="board" data-step="list">
       <section class="board__col board__col--list" aria-labelledby="col-list-title">
         <div class="board__head">
           <h2 class="board__heading" id="col-list-title"><span class="board__step">01</span>작업 목록</h2>
           <button type="button" class="btn btn--secondary btn--small" data-action="add-conv">대화 추가</button>
         </div>
-        <div class="filter-bar__search board__search" role="search">
-          <svg class="icon filter-bar__search-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3 3"/></svg>
-          <input class="filter-bar__input" id="search" type="search" placeholder="작업, AI, 목표, 정한 것에서 찾기" aria-label="작업 검색" autocomplete="off">
-        </div>
-        <p class="board__count" id="count" role="status"></p>
         <ul class="task-list" id="task-list"></ul>
       </section>
       <section class="board__col board__col--state" aria-labelledby="col-state-title">
@@ -1363,6 +1427,12 @@ html[data-theme="dark"] body[data-view="panel"] .conv-board { border: 0; }
       <div class="filter-bar__search board__search" role="search">
         <svg class="icon filter-bar__search-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3 3"/></svg>
         <input class="filter-bar__input" id="conv-search" type="search" aria-label="대화 검색" autocomplete="off">
+      </div>
+      <div class="filter-bar__chips conv-board__chips" role="group" aria-label="AI별 필터">
+        <button type="button" class="filter-chip" data-action="filter-ai" data-ai="ChatGPT" aria-pressed="false">ChatGPT</button>
+        <button type="button" class="filter-chip" data-action="filter-ai" data-ai="Claude" aria-pressed="false">Claude</button>
+        <button type="button" class="filter-chip" data-action="filter-ai" data-ai="Gemini" aria-pressed="false">Gemini</button>
+        <button type="button" class="filter-chip" data-action="filter-ai" data-ai="Perplexity" aria-pressed="false">Perplexity</button>
       </div>
       <p class="board__count" id="conv-count" role="status"></p>
       <ol class="conv-list" id="conv-list"></ol>
@@ -1621,6 +1691,7 @@ const state = {
   detail: null,         // 근거 보기: { type: "task" | "conv", id }
   editId: null,
   editStartedAt: 0,
+  ais: new Set(),       // 켜진 AI 필터. 비어 있으면 전체
   hostId: "v01",        // 가상 채팅 화면에 떠 있는 대화
   resumed: false,       // REFLOW에서 이어 왔는지
   drafts: {},           // 가상 채팅에 입력한 메시지
@@ -1645,7 +1716,7 @@ const EVENT_LABELS = {
   start: "과제 시작", "open-panel": "REFLOW 열기", "select-task": "작업 선택",
   evidence: "근거 보기", source: "원문 보기", resume: "대화로 이어가기",
   "edit-open": "상태 수정 열기", "edit-save": "상태 수정 저장",
-  check: "확인했어요", status: "진행 상태 변경"
+  check: "확인했어요", status: "진행 상태 변경", filter: "AI 필터"
 };
 const pageStart = performance.now();
 let runStart = null;
@@ -1754,10 +1825,16 @@ function resumeConvOf(task) {
   return fromRef || convsOf(task.id)[0] || null;
 }
 
+/* AI 필터: 켜진 AI의 대화가 하나라도 연결된 작업만 */
+function matchesAi(task) {
+  return !state.ais.size || aisOf(task.id).some((ai) => state.ais.has(ai));
+}
+
 function getVisibleTasks() {
   const tokens = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   return tasks
     .filter((task) => {
+      if (!matchesAi(task)) return false;
       const lines = task.drafted ? SECTIONS.flatMap((s) => task[s.key].map((item) => item.text)) : [];
       const haystack = [task.title, progressLabel(task.status), ...aisOf(task.id), ...lines].join(" ").toLowerCase();
       return tokens.every((token) => haystack.includes(token));
@@ -1768,7 +1845,7 @@ function getVisibleTasks() {
 /* 03 다음 행동: 완료가 아닌 작업마다 하나씩 (덱 10장: B안 검토하기 · 대기 중인 업무 확인 · 완료 상태 직접 변경) */
 function getNextActions() {
   return tasks
-    .filter((task) => task.status !== "done")
+    .filter((task) => task.status !== "done" && matchesAi(task))
     .sort((a, b) => PROGRESS_ORDER[a.status] - PROGRESS_ORDER[b.status] || b.updatedAt.localeCompare(a.updatedAt))
     .map((task) => {
       if (!task.drafted) {
@@ -1880,9 +1957,27 @@ function renderChatReflow(conv) {
        <button type="button" class="btn btn--primary btn--small" data-action="draft" data-task="${task.id}">상태 초안 정리</button>`;
 }
 
+function renderFilters() {
+  document.querySelectorAll('[data-action="filter-ai"]').forEach((chip) => {
+    chip.setAttribute("aria-pressed", String(state.ais.has(chip.dataset.ai)));
+  });
+}
+
+/* 칩은 여러 개 함께 켤 수 있다. 보고 있던 작업이 걸러지면 남은 첫 작업을 보여 준다 */
+function toggleAi(ai) {
+  if (state.ais.has(ai)) state.ais.delete(ai); else state.ais.add(ai);
+  track("filter", { ai, on: state.ais.has(ai) });
+  renderFilters();
+  if (mode === "task" && !matchesAi(getTask(state.taskId))) {
+    state.taskId = getVisibleTasks()[0]?.id ?? state.taskId;
+  }
+  renderBoard();
+}
+
 function renderBoard() {
   if (mode === "task") {
     $("board").dataset.step = state.step;
+    $("task-filter").dataset.step = state.step;
     renderTaskList();
     renderTaskState();
     renderNext();
@@ -1896,7 +1991,7 @@ function renderTaskList() {
   $("count").textContent = `작업 ${list.length}개`;
   if (!list.length) {
     $("task-list").innerHTML = `<li class="board__empty">조건에 맞는 작업이 없어요
-      <button type="button" class="btn btn--secondary btn--small" data-action="reset-search">검색 지우기</button></li>`;
+      <button type="button" class="btn btn--secondary btn--small" data-action="reset-search">필터 초기화</button></li>`;
     return;
   }
   $("task-list").innerHTML = list.map((task) => `<li>
@@ -2007,7 +2102,7 @@ function renderNext() {
         </p>
         ${renderNextButton(action)}
       </li>`).join("")
-    : '<li class="board__empty">남은 행동이 없어요. 모든 작업을 마쳤어요.</li>';
+    : `<li class="board__empty">${state.ais.size ? "고른 AI에는 남은 행동이 없어요." : "남은 행동이 없어요. 모든 작업을 마쳤어요."}</li>`;
 }
 
 /* 실험 조건 A · B */
@@ -2015,6 +2110,7 @@ function renderConvList() {
   const tokens = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const list = conversations
     .filter((conv) => {
+      if (state.ais.size && !state.ais.has(conv.ai)) return false;
       const haystack = [conv.title, conv.ai, mode === "summary" ? conv.summary : ""].join(" ").toLowerCase();
       return tokens.every((token) => haystack.includes(token));
     })
@@ -2031,7 +2127,7 @@ function renderConvList() {
         </div>
       </li>`).join("")
     : `<li class="board__empty">조건에 맞는 대화가 없어요
-        <button type="button" class="btn btn--secondary btn--small" data-action="reset-search">검색 지우기</button></li>`;
+        <button type="button" class="btn btn--secondary btn--small" data-action="reset-search">필터 초기화</button></li>`;
 }
 
 function renderThread(conv) {
@@ -2225,7 +2321,8 @@ function renderLog() {
   };
   const extra = (event) => [
     event.to ? `→ ${progressLabel(event.to)}` : "",
-    event.editSec != null ? `수정 ${event.editSec}초` : ""
+    event.editSec != null ? `수정 ${event.editSec}초` : "",
+    event.ai ? `${event.ai} ${event.on ? "켬" : "끔"}` : ""
   ].filter(Boolean).join(" ");
   const rows = events.map((event) => `<tr>
       <td>${event.sec.toFixed(1)}</td>
@@ -2705,11 +2802,14 @@ document.addEventListener("click", (event) => {
       break;
     }
     case "open-chat": openChat(convId); break;
+    case "filter-ai": toggleAi(target.dataset.ai); break;
     case "select-task": selectTask(taskId); break;
     case "back-to-list": backToList(); break;
     case "show-task": showTask(taskId); break;
     case "reset-search":
       state.query = "";
+      state.ais.clear();
+      renderFilters();
       $("search").value = "";
       $("conv-search").value = "";
       renderBoard();
@@ -2853,6 +2953,7 @@ function initCondition() {
 
 initTheme();
 initCondition();
+renderFilters();
 renderView();
 renderChat();
 renderBoard();
