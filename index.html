@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>REFLOW — 대화 작업대</title>
-  <meta name="description" content="여러 AI에 흩어진 대화를 테마별 카드로 모아, 어디까지 정했는지 보고 하던 대화로 바로 돌아가는 REFLOW" />
+  <title>REFLOW — 프로토타입 사용 가이드</title>
+  <meta name="description" content="REFLOW 프로토타입 사용 가이드 — 여러 AI에 흩어진 대화를 카드로 모아 보고, 하던 대화로 돌아가는 흐름을 3분 안에 따라 해 봅니다" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' ry='4' fill='%23241C4B'/%3E%3Cpath fill='%23FFFFFF' d='M10.2 8.5h6.1c3.05 0 5.05 1.7 5.05 4.35 0 2.15-1.2 3.55-3.15 4.05l3.55 6.6h-3.55l-3.25-6.15h-1.65v6.15H10.2V8.5zm3.1 2.45v4.2h2.45c1.55 0 2.45-.8 2.45-2.1s-.9-2.1-2.45-2.1H13.3z'/%3E%3C/svg%3E" type="image/svg+xml">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <script>
@@ -414,7 +414,7 @@
     .gather--live[data-phase="resume"] .flow-item:first-child .mini-card { outline: 2px solid var(--color-primary-sub); outline-offset: 0; }
     .gather--live[data-phase="resume"] .flow-item:first-child .go-btn { background: var(--color-primary-main); color: var(--color-text-inverse); border-color: transparent; }
 
-    /* ── 01 사용 방법 ── */
+    /* ── 01 시작하기 전에 ── */
     .step-list {
       display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--space-6);
       margin-top: clamp(48px, 6vw, 96px);
@@ -426,7 +426,7 @@
 
     /* 행 표: 머리글은 작게, 행은 위쪽 1px 선으로만 나눈다 */
 
-    /* ── 02 직접 해보기 ── */
+    /* ── 04 연습하기 ── */
     .demo {
       display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--space-6); row-gap: var(--space-5);
       align-items: start; margin-top: clamp(40px, 5vw, 72px);
@@ -511,24 +511,60 @@
     }
     .transcript__composer .field:disabled { background: var(--color-bg-gray); color: var(--color-text-disabled); }
 
-    /* ── 03 기능 ── */
-    .feature-row {
+    /* ── 03 따라 하기: 번호 | 설명 | 화면 조각 — 행은 1px 선으로만 나눈다 ── */
+    .intro__side { grid-column: 9 / span 4; display: grid; justify-items: start; gap: var(--space-4); }
+    .guide-rows { margin-top: clamp(40px, 5vw, 72px); border-top: 1px solid currentColor; }
+    .guide-row {
       display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--space-6);
+      align-items: start;
+      padding: var(--space-6) 0; border-bottom: 1px solid var(--color-border-light);
     }
-    .feature-row { padding: var(--space-6) 0; border-bottom: 1px solid var(--color-border-light); align-items: start; }
-    .feature-row__num { grid-column: 1 / span 1; padding-top: .45em; font-size: var(--fs-body); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
-    .feature-rows { margin-top: clamp(40px, 5vw, 72px); border-top: 1px solid currentColor; }
-    .feature-row__main { grid-column: 2 / span 6; }
-    .feature-row__main p { margin-top: var(--space-2); color: var(--color-text-secondary); line-height: var(--lh-reading); max-width: 30em; }
-    .feature-row__specimen { grid-column: 9 / span 4; padding-top: .3em; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); font-size: var(--fs-body); font-weight: var(--fw-bold); }
-    .feature-row__specimen .legend-inline { display: inline-flex; align-items: center; gap: var(--space-2); }
+    .guide-row__num { grid-column: 1 / span 1; padding-top: .45em; font-size: var(--fs-body); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+    .guide-row__main { grid-column: 2 / span 6; }
+    .guide-row__main p { margin-top: var(--space-2); color: var(--color-text-secondary); line-height: var(--lh-reading); max-width: 32em; }
+    .guide-row__main strong { color: var(--color-text-primary); }
+    .guide-row__specimen { grid-column: 9 / span 4; padding-top: .3em; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); font-size: var(--fs-body); font-weight: var(--fw-bold); }
     .specimen-quote {
       display: inline-block; padding: var(--space-2) var(--space-3);
       background: var(--color-bg-primary-subtle); border: 1px solid var(--color-border-primary); border-radius: var(--radius-2depth);
       font-weight: var(--fw-regular);
     }
+    .mock-select {
+      display: inline-flex; align-items: center; gap: var(--space-2); height: 32px; padding: 0 var(--space-3);
+      border: 1px solid var(--color-border-default); border-radius: var(--radius-2depth);
+      font-weight: var(--fw-regular);
+    }
+    .mock-select::after { content: ""; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); }
+    .guide-tip { margin-top: var(--space-6); color: var(--color-text-secondary); line-height: var(--lh-reading); }
+    .guide-tip strong { color: var(--color-text-primary); }
 
-    /* ── 04 두 가지 보기 ── */
+    /* ── 02 화면 구성 · 카드 읽는 법: 카드 속 번호와 오른쪽 설명 번호가 짝 ── */
+    .anatomy {
+      display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--space-6); row-gap: var(--space-7);
+      align-items: start; margin-top: clamp(56px, 7vw, 112px);
+    }
+    .anatomy__card { grid-column: 1 / span 5; }
+    .anatomy__legend { grid-column: 7 / span 6; }
+    .anatomy__heading { padding-bottom: var(--space-4); border-bottom: 1px solid currentColor; }
+    .anatomy__item {
+      display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: var(--space-3);
+      padding: var(--space-4) 0; border-bottom: 1px solid var(--color-border-light);
+    }
+    .anatomy__item .anno { margin-top: 2px; }
+    .anatomy__item h4 { font-size: var(--fs-h3); font-weight: var(--fw-bold); line-height: var(--lh-base); }
+    .anatomy__item p { margin-top: var(--space-1); color: var(--color-text-secondary); line-height: var(--lh-reading); }
+    .anno {
+      display: inline-flex; align-items: center; justify-content: center; flex: none;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--color-primary-main); color: var(--color-text-inverse);
+      font-size: 12px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; line-height: 1;
+    }
+    .anatomy__card .anno { margin-right: var(--space-2); }
+    .anatomy__card .ai-label, .anatomy__badge, .anatomy__actions { display: inline-flex; align-items: center; }
+    .anatomy__line { padding: 7px 0; font-size: var(--fs-body); line-height: var(--lh-base); }
+    .anatomy__actions .btn--text { padding: 0 var(--space-2); }
+
+    /* ── 02 화면 구성 · 두 가지 보기 ── */
     .views-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: clamp(40px, 5vw, 64px); }
     .segmented {
       display: inline-flex; gap: 2px; padding: 2px;
@@ -639,18 +675,7 @@
 
     /* Norman 행위 주기: 지금 vs REFLOW */
 
-    /* ── 05 사용 장면 ── */
-    .scene-list { margin-top: clamp(40px, 5vw, 72px); border-top: 1px solid currentColor; }
-    .scene {
-      display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--space-6); row-gap: var(--space-3);
-      padding: var(--space-7) 0; border-bottom: 1px solid var(--color-border-light);
-    }
-    .scene__who { grid-column: 1 / span 3; padding-top: .4em; font-size: var(--fs-body); font-weight: var(--fw-bold); }
-    .scene__title { grid-column: 4 / span 5; }
-    .scene__body { grid-column: 9 / span 4; padding-top: .3em; color: var(--color-text-secondary); line-height: var(--lh-reading); }
-
-
-    /* ── 06 자주 묻는 질문 ── */
+    /* ── 05 자주 묻는 질문 ── */
     .faq { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--space-6); row-gap: var(--space-7); }
     .faq > h2 { grid-column: 1 / span 4; }
     .faq__list { grid-column: 6 / span 7; border-bottom: 1px solid var(--color-border-default); }
@@ -726,7 +751,8 @@
     .mock-panel .mini-card, .mock-workspace .mini-card { background: var(--glass-strong); backdrop-filter: none; -webkit-backdrop-filter: none; }
     .mock-workspace { background: color-mix(in srgb, var(--gray-0) 35%, transparent); }
     .transcript__head, .transcript__composer { border-color: var(--glass-border); }
-    .field, .segmented, .chip, .btn--secondary, .mock-search { background: var(--glass-strong); }
+    .field, .segmented, .chip, .btn--secondary, .mock-search, .mock-select { background: var(--glass-strong); }
+    .chip.chip--on { background: var(--color-primary-main); }
     .bubble--user { background: color-mix(in srgb, var(--gray-100) 80%, transparent); }
     .mock-turn--user .mock-turn__text {
       background: var(--glass-strong); border: 1px solid var(--glass-border);
@@ -753,10 +779,11 @@
       .step__title { margin-top: var(--space-3); }
       .demo__side, .demo__transcript { grid-column: 1 / -1; }
       .transcript { height: 480px; }
-      .feature-row { margin-top: 0; border-top: 0; row-gap: var(--space-3); }
-      .feature-row__num { grid-column: 1 / span 2; }
-      .feature-row__main, .feature-row__specimen { grid-column: 3 / -1; }
-      .scene__who, .scene__title, .scene__body { grid-column: 1 / -1; }
+      .intro__side { grid-column: 1 / -1; }
+      .guide-row { row-gap: var(--space-3); }
+      .guide-row__num { grid-column: 1 / span 2; }
+      .guide-row__main, .guide-row__specimen { grid-column: 3 / -1; }
+      .anatomy__card, .anatomy__legend { grid-column: 1 / -1; }
       .faq > h2, .faq__list { grid-column: 1 / -1; }
       .cta__title, .cta__side { grid-column: 1 / -1; }
       .mock-chat { padding-right: min(420px, 70%); }
@@ -790,11 +817,11 @@
     <a class="wordmark" href="#top">REFLOW</a>
     <nav class="site-nav" aria-label="주요 메뉴">
       <ol>
-        <li><a href="#how">사용 방법</a></li>
-        <li><a href="#demo">직접 해보기</a></li>
-        <li><a href="#features">기능</a></li>
-        <li><a href="#views">두 가지 보기</a></li>
-        <li><a href="#scenes">사용 장면</a></li>
+        <li><a href="#before">시작하기 전에</a></li>
+        <li><a href="#screen">화면 구성</a></li>
+        <li><a href="#tutorial">따라 하기</a></li>
+        <li><a href="#demo">연습하기</a></li>
+        <li><a href="#faq">자주 묻는 질문</a></li>
       </ol>
     </nav>
     <a class="btn btn--primary" href="prototype.html">프로토타입 열기</a>
@@ -811,9 +838,9 @@
       </h1>
 
       <div class="hero__foot">
-        <p class="hero__lead lead" data-enter>여러 AI와 나눈 대화를 카드로 모아 보고, 버튼 한 번으로 그 대화에 돌아갑니다.</p>
+        <p class="hero__lead lead" data-enter>REFLOW 프로토타입 사용 가이드입니다. 3분이면 카드로 보고, 근거를 확인하고, 하던 대화로 돌아가는 흐름을 한 번씩 따라 해 볼 수 있어요.</p>
         <div class="hero__actions" data-enter>
-          <a class="btn btn--text" href="#how">사용 방법 보기 ↓</a>
+          <a class="btn btn--text" href="#before">가이드 시작 ↓</a>
           <a class="btn btn--primary btn--lg" href="prototype.html">프로토타입 열기</a>
         </div>
       </div>
@@ -857,110 +884,38 @@
     </div>
   </section>
 
-  <!-- 01 사용 방법 -->
-  <section class="section" id="how" aria-labelledby="how-title">
+  <!-- 01 시작하기 전에 -->
+  <section class="section" id="before" aria-labelledby="before-title">
     <div class="container">
-      <header class="section-head"><span class="section-head__num">01</span><span>사용 방법</span></header>
-      <h2 class="display-2 reveal" id="how-title">보고, 확인하고,<br />이어 갑니다.</h2>
+      <header class="section-head"><span class="section-head__num">01</span><span>시작하기 전에</span></header>
+      <h2 class="display-2 reveal" id="before-title">3분이면<br />충분합니다.</h2>
       <ol class="step-list">
         <li class="step reveal">
           <span class="step__num">1</span>
-          <h3 class="step__title display-3">카드로 보기</h3>
-          <p class="step__desc">어디까지 정했는지 확정 · 미정 · 다음 행동으로 봅니다.</p>
+          <h3 class="step__title display-3">이런 상황이에요</h3>
+          <p class="step__desc">여러 AI와 나눈 대화가 흩어진 채 며칠이 지났고, 하던 일을 다시 이어 가려는 참이라고 생각해 주세요.</p>
         </li>
         <li class="step reveal">
           <span class="step__num">2</span>
-          <h3 class="step__title display-3">근거 확인</h3>
-          <p class="step__desc">요약 줄을 누르면 원래 대화가 보입니다. 틀리면 고칩니다.</p>
+          <h3 class="step__title display-3">준비할 것은 없어요</h3>
+          <p class="step__desc">로그인이나 설치 없이 브라우저에서 바로 열려요. 휴대폰도 되지만, 카드를 한눈에 보려면 PC가 편해요.</p>
         </li>
         <li class="step reveal">
           <span class="step__num">3</span>
-          <h3 class="step__title display-3">바로 가기</h3>
-          <p class="step__desc">버튼 한 번으로 그 AI의 그 대화로 돌아갑니다.</p>
+          <h3 class="step__title display-3">마음껏 눌러 보세요</h3>
+          <p class="step__desc">대화와 카드는 모두 시연용 예시예요. 무엇을 바꿔도 새로고침하면 처음 상태로 돌아가요.</p>
         </li>
       </ol>
     </div>
   </section>
 
-  <!-- 02 직접 해보기 -->
-  <section class="section section--tint" id="demo" aria-labelledby="demo-title">
+  <!-- 02 화면 구성 -->
+  <section class="section section--tint" id="screen" aria-labelledby="screen-title">
     <div class="container">
-      <header class="section-head"><span class="section-head__num">02</span><span>직접 해보기</span></header>
+      <header class="section-head"><span class="section-head__num">02</span><span>화면 구성</span></header>
       <div class="intro">
-        <h2 class="display-2 reveal" id="demo-title">줄을 누르면,<br />원래 대화가 보입니다.</h2>
-        <p class="lead reveal">카드와 원래 대화를 나란히 보고, 바로 가기로 이어서 써 보세요.</p>
-      </div>
-
-      <div class="demo">
-        <div class="demo__side reveal">
-          <p class="demo__hint">카드의 줄을 눌러 보세요</p>
-          <article class="summary-card" id="demoCard" aria-label="요약 카드 예시"></article>
-          <p class="demo__status" id="demoStatus" role="status" aria-live="polite"></p>
-        </div>
-        <div class="demo__transcript reveal">
-          <section class="transcript" id="transcript" data-resumed="false" aria-label="원래 대화">
-            <div class="transcript__head">
-              <p class="transcript__title"><span class="ai-label">ChatGPT</span>&nbsp;&nbsp;심리학 과제 주제 정하기</p>
-              <p class="transcript__state" id="transcriptState">원래 대화</p>
-            </div>
-            <ol class="transcript__body" id="transcriptBody"></ol>
-            <form class="transcript__composer" id="composer">
-              <label class="sr-only" for="composerInput">대화 이어서 입력</label>
-              <input class="field" id="composerInput" type="text" autocomplete="off" placeholder="바로 가기를 누르면 여기서 이어집니다" disabled />
-              <button class="btn btn--secondary" type="submit" id="composerSend" disabled>보내기</button>
-            </form>
-          </section>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 03 기능 -->
-  <section class="section" id="features" aria-labelledby="features-title">
-    <div class="container">
-      <header class="section-head"><span class="section-head__num">03</span><span>기능</span></header>
-      <h2 class="display-2 reveal" id="features-title">기능은 다섯 가지입니다.</h2>
-      <ol class="feature-rows">
-        <li class="feature-row reveal">
-          <span class="feature-row__num">F1</span>
-          <div class="feature-row__main"><h3 class="display-3">카드 요약</h3><p>대화 하나를 카드 한 장으로 봅니다.</p></div>
-          <div class="feature-row__specimen" aria-hidden="true">
-            <span class="legend-inline"><span class="dot dot--confirmed"></span>확정</span>
-            <span class="legend-inline"><span class="dot dot--pending"></span>미정</span>
-            <span class="legend-inline"><span class="dot dot--next"></span>다음 행동</span>
-          </div>
-        </li>
-        <li class="feature-row reveal">
-          <span class="feature-row__num">F2</span>
-          <div class="feature-row__main"><h3 class="display-3">근거 보기</h3><p>요약의 근거가 된 원문을 강조해 보여 줍니다.</p></div>
-          <div class="feature-row__specimen" aria-hidden="true"><span class="specimen-quote">주제는 작업기억과 멀티태스킹으로 정할게.</span></div>
-        </li>
-        <li class="feature-row reveal">
-          <span class="feature-row__num">F3</span>
-          <div class="feature-row__main"><h3 class="display-3">요약 수정</h3><p>틀린 요약은 직접 고칩니다.</p></div>
-          <div class="feature-row__specimen" aria-hidden="true"><span class="status-badge" data-status="edited">사용자 수정</span></div>
-        </li>
-        <li class="feature-row reveal">
-          <span class="feature-row__num">F4</span>
-          <div class="feature-row__main"><h3 class="display-3">바로 가기</h3><p>버튼 한 번으로 원래 대화로 갑니다.</p></div>
-          <div class="feature-row__specimen" aria-hidden="true"><span class="btn btn--secondary btn--sm">바로 가기 →</span></div>
-        </li>
-        <li class="feature-row reveal">
-          <span class="feature-row__num">F5</span>
-          <div class="feature-row__main"><h3 class="display-3">두 가지 정렬</h3><p>최신 순으로, 또는 같은 주제끼리 테마 순으로.</p></div>
-          <div class="feature-row__specimen" aria-hidden="true"><span class="segmented segmented--mock"><span class="segmented__btn" aria-pressed="true">최신 순</span><span class="segmented__btn">테마 순</span></span></div>
-        </li>
-      </ol>
-    </div>
-  </section>
-
-  <!-- 04 두 가지 보기 -->
-  <section class="section section--tint" id="views" aria-labelledby="views-title">
-    <div class="container">
-      <header class="section-head"><span class="section-head__num">04</span><span>두 가지 보기</span></header>
-      <div class="intro">
-        <h2 class="display-2 reveal" id="views-title">채팅 옆에 패널로,<br />한 번에 작업대로.</h2>
-        <p class="lead reveal">하던 대화 옆에서 잠깐 확인할 때는 패널, 모든 카드를 볼 때는 전체 작업대.</p>
+        <h2 class="display-2 reveal" id="screen-title">화면은 두 가지,<br />카드는 한 종류.</h2>
+        <p class="lead reveal">하던 대화 옆에서 잠깐 볼 때는 패널, 모든 카드를 볼 때는 전체 작업대를 씁니다.</p>
       </div>
       <div class="views-bar">
         <div class="segmented" role="group" aria-label="보기 선택">
@@ -1012,52 +967,177 @@
           <div class="mock-grid" id="workspaceGrid"></div>
         </div>
       </div>
+
+      <!-- 카드 읽는 법: 번호는 오른쪽 설명과 짝을 이룬다 -->
+      <div class="anatomy">
+        <div class="anatomy__card reveal" aria-hidden="true">
+          <article class="summary-card">
+            <div class="summary-card__meta">
+              <span class="ai-label"><span class="anno">1</span>ChatGPT · 여행 · 11월 21일 08:30</span>
+              <span class="anatomy__badge"><span class="anno">2</span><span class="status-badge" data-status="draft">요약 초안</span></span>
+            </div>
+            <h3 class="summary-card__title">2박 3일 여행 일정 짜기</h3>
+            <section class="summary-section">
+              <p class="summary-section__label"><span class="anno">3</span><span class="dot dot--confirmed"></span>확정</p>
+              <ul class="summary-section__list"><li class="anatomy__line">날짜: 11월 28일~30일 (2박 3일)</li></ul>
+            </section>
+            <section class="summary-section">
+              <p class="summary-section__label"><span class="anno">4</span><span class="dot dot--pending"></span>미정</p>
+              <ul class="summary-section__list"><li class="anatomy__line">여행지: 제주 또는 경주</li></ul>
+            </section>
+            <section class="summary-section">
+              <p class="summary-section__label"><span class="anno">5</span><span class="dot dot--next"></span>다음 행동</p>
+              <ul class="summary-section__list"><li class="anatomy__line">가족과 여행지 정하기</li></ul>
+            </section>
+            <div class="summary-card__actions">
+              <div class="anatomy__actions"><span class="anno">6</span><span class="btn btn--text">근거 보기</span><span class="btn btn--text">요약 수정</span></div>
+              <span class="btn btn--secondary btn--sm">바로 가기 →</span>
+            </div>
+          </article>
+        </div>
+        <div class="anatomy__legend reveal">
+          <h3 class="anatomy__heading display-3">카드 읽는 법</h3>
+          <ol class="anatomy__list">
+            <li class="anatomy__item"><span class="anno">1</span><div><h4>AI · 테마 · 마지막 대화 시각</h4><p>어느 AI에서 나눈 어떤 주제의 대화인지 알려 줘요.</p></div></li>
+            <li class="anatomy__item"><span class="anno">2</span><div><h4>상태</h4><p>‘요약 초안’은 AI가 정리한 그대로, ‘확인 필요’는 원문과 다를 수 있는 요약, ‘사용자 수정’은 내가 고친 요약이에요.</p></div></li>
+            <li class="anatomy__item"><span class="anno">3</span><div><h4>확정</h4><p>대화에서 이미 정한 것.</p></div></li>
+            <li class="anatomy__item"><span class="anno">4</span><div><h4>미정</h4><p>아직 정하지 못한 것.</p></div></li>
+            <li class="anatomy__item"><span class="anno">5</span><div><h4>다음 행동</h4><p>이어서 하면 되는 일.</p></div></li>
+            <li class="anatomy__item"><span class="anno">6</span><div><h4>근거 보기 · 요약 수정 · 바로 가기</h4><p>요약의 근거가 된 원문을 보고, 틀린 요약을 고치고, 원래 대화로 돌아가요.</p></div></li>
+          </ol>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- 05 사용 장면 -->
-  <section class="section" id="scenes" aria-labelledby="scenes-title">
+  <!-- 03 따라 하기 -->
+  <section class="section" id="tutorial" aria-labelledby="tutorial-title">
     <div class="container">
-      <header class="section-head"><span class="section-head__num">05</span><span>사용 장면</span></header>
-      <h2 class="display-2 reveal" id="scenes-title">이럴 때 씁니다.</h2>
-      <ol class="scene-list">
-        <li class="scene reveal">
-          <p class="scene__who">유지 · 대학원생</p>
-          <h3 class="scene__title display-3">사흘 만에 다시 연 팀 과제</h3>
-          <p class="scene__body">테마 순으로 과제 카드를 모으고, 다음 행동을 확인한 뒤 그 대화로 돌아갑니다.</p>
+      <header class="section-head"><span class="section-head__num">03</span><span>따라 하기</span></header>
+      <div class="intro">
+        <h2 class="display-2 reveal" id="tutorial-title">다섯 단계로<br />따라 해 보세요.</h2>
+        <div class="intro__side reveal">
+          <p class="lead">프로토타입을 새 창으로 열어 두고, 아래 순서대로 눌러 보세요.</p>
+          <a class="btn btn--primary" href="prototype.html" target="_blank" rel="noopener">프로토타입 새 창으로 열기</a>
+        </div>
+      </div>
+      <ol class="guide-rows">
+        <li class="guide-row reveal">
+          <span class="guide-row__num">1</span>
+          <div class="guide-row__main">
+            <h3 class="display-3">REFLOW 열기</h3>
+            <p>처음에는 가상 AI 채팅 화면이 보여요. 오른쪽 위 <strong>REFLOW 열기</strong>를 누르면 카드 패널이 열려요. 맨 위 탭으로 ChatGPT · Claude · Gemini · Perplexity 화면도 바꿔 볼 수 있어요.</p>
+          </div>
+          <div class="guide-row__specimen" aria-hidden="true">
+            <span class="segmented segmented--mock"><span class="segmented__btn" aria-pressed="true">ChatGPT</span><span class="segmented__btn">Claude</span><span class="segmented__btn">Gemini</span></span>
+            <span class="btn btn--primary btn--sm">REFLOW 열기</span>
+          </div>
         </li>
-        <li class="scene reveal">
-          <p class="scene__who">수경 · 직장인</p>
-          <h3 class="scene__title display-3">여행지를 정한 날</h3>
-          <p class="scene__body">요약 수정에서 여행지를 확정으로 옮기고, 하던 대화를 이어 갑니다.</p>
+        <li class="guide-row reveal">
+          <span class="guide-row__num">2</span>
+          <div class="guide-row__main">
+            <h3 class="display-3">카드 찾기</h3>
+            <p><strong>전체 작업대</strong>로 넓히면 카드 14장이 한눈에 보여요. 검색어, AI 칩, <strong>테마 순</strong>으로 좁혀 보세요. 테마 순을 누르면 여행 카드끼리 모여요.</p>
+          </div>
+          <div class="guide-row__specimen" aria-hidden="true">
+            <span class="chip chip--on">ChatGPT</span><span class="chip">Claude</span>
+            <span class="segmented segmented--mock"><span class="segmented__btn">최신 순</span><span class="segmented__btn" aria-pressed="true">테마 순</span></span>
+          </div>
         </li>
-        <li class="scene reveal">
-          <p class="scene__who">송은 · 팀장</p>
-          <h3 class="scene__title display-3">회의 5분 전</h3>
-          <p class="scene__body">검색으로 수식과 초안 카드를 찾아 각 대화를 바로 엽니다.</p>
+        <li class="guide-row reveal">
+          <span class="guide-row__num">3</span>
+          <div class="guide-row__main">
+            <h3 class="display-3">근거 확인하기</h3>
+            <p><strong>2박 3일 여행 일정 짜기</strong> 카드를 열고, 미정의 ‘여행지: 제주 또는 경주’ 줄을 눌러요. 그 말이 나온 원래 대화가 강조돼요.</p>
+          </div>
+          <div class="guide-row__specimen" aria-hidden="true">
+            <span class="specimen-quote">여행지는 가족이랑 얘기해 보고 정할게.</span>
+          </div>
+        </li>
+        <li class="guide-row reveal">
+          <span class="guide-row__num">4</span>
+          <div class="guide-row__main">
+            <h3 class="display-3">요약 고치기</h3>
+            <p><strong>요약 수정</strong>에서 여행지 줄을 <strong>옮기기 → 확정으로</strong> 옮기고, ‘여행지: 경주’로 고쳐 저장해요. 잘못 바꿨다면 알림의 <strong>실행 취소</strong>를 누르면 돼요.</p>
+          </div>
+          <div class="guide-row__specimen" aria-hidden="true">
+            <span class="mock-select">확정으로</span>
+            <span class="status-badge" data-status="edited">사용자 수정</span>
+          </div>
+        </li>
+        <li class="guide-row reveal">
+          <span class="guide-row__num">5</span>
+          <div class="guide-row__main">
+            <h3 class="display-3">대화로 돌아가기</h3>
+            <p><strong>바로 가기</strong>를 누르면 ChatGPT의 그 대화가 열려요. 아래 입력창에 이어서 써 보세요.</p>
+          </div>
+          <div class="guide-row__specimen" aria-hidden="true">
+            <span class="btn btn--secondary btn--sm">바로 가기 →</span>
+          </div>
         </li>
       </ol>
+      <p class="guide-tip reveal">막히면 프로토타입의 <strong>시연 안내</strong>를 눌러 보세요. <strong>여행 카드 열기</strong>로 3단계 카드까지 바로 데려다줘요.</p>
     </div>
   </section>
 
-  <!-- 06 자주 묻는 질문 -->
-  <section class="section section--tint" id="faq" aria-labelledby="faq-title">
+  <!-- 04 연습하기 -->
+  <section class="section section--tint" id="demo" aria-labelledby="demo-title">
     <div class="container">
-      <header class="section-head"><span class="section-head__num">06</span><span>자주 묻는 질문</span></header>
+      <header class="section-head"><span class="section-head__num">04</span><span>연습하기</span></header>
+      <div class="intro">
+        <h2 class="display-2 reveal" id="demo-title">여기서 먼저<br />연습해 보세요.</h2>
+        <p class="lead reveal">카드의 줄을 누르면 원래 대화가 강조되고, 바로 가기를 누르면 그 대화에서 이어서 쓸 수 있어요.</p>
+      </div>
+      <div class="demo">
+        <div class="demo__side reveal">
+          <p class="demo__hint">카드의 줄을 눌러 보세요</p>
+          <article class="summary-card" id="demoCard" aria-label="요약 카드 예시"></article>
+          <p class="demo__status" id="demoStatus" role="status" aria-live="polite"></p>
+        </div>
+        <div class="demo__transcript reveal">
+          <section class="transcript" id="transcript" data-resumed="false" aria-label="원래 대화">
+            <div class="transcript__head">
+              <p class="transcript__title"><span class="ai-label">ChatGPT</span>&nbsp;&nbsp;심리학 과제 주제 정하기</p>
+              <p class="transcript__state" id="transcriptState">원래 대화</p>
+            </div>
+            <ol class="transcript__body" id="transcriptBody"></ol>
+            <form class="transcript__composer" id="composer">
+              <label class="sr-only" for="composerInput">대화 이어서 입력</label>
+              <input class="field" id="composerInput" type="text" autocomplete="off" placeholder="바로 가기를 누르면 여기서 이어집니다" disabled />
+              <button class="btn btn--secondary" type="submit" id="composerSend" disabled>보내기</button>
+            </form>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 자주 묻는 질문 -->
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <div class="container">
+      <header class="section-head"><span class="section-head__num">05</span><span>자주 묻는 질문</span></header>
       <div class="faq">
         <h2 class="display-2 reveal" id="faq-title">궁금한 점이<br />있나요</h2>
         <div class="faq__list reveal">
           <details class="faq-item" open>
-            <summary>REFLOW가 AI를 대신하나요?<span class="faq-item__mark" aria-hidden="true"></span></summary>
-            <p>아니요. 대화는 원래 AI에서 이어 가고, REFLOW는 어디까지 정했는지만 카드로 보여 줍니다.</p>
+            <summary>실제 AI와 연결되나요?<span class="faq-item__mark" aria-hidden="true"></span></summary>
+            <p>아니요. AI 화면과 대화는 모두 시연용 예시예요. 실제 서비스에서는 카드에 대화 주소를 연결해 두면, 바로 가기로 그 대화를 엽니다.</p>
+          </details>
+          <details class="faq-item">
+            <summary>바꾼 내용이 남나요?<span class="faq-item__mark" aria-hidden="true"></span></summary>
+            <p>아니요. 새로고침하면 처음 상태로 돌아가고, 다른 사람에게도 보이지 않아요. 마음껏 고치고 지워 보세요.</p>
+          </details>
+          <details class="faq-item">
+            <summary>휴대폰에서도 되나요?<span class="faq-item__mark" aria-hidden="true"></span></summary>
+            <p>네. 휴대폰에서는 패널이 화면 전체로 열리고, 맨 위 AI 탭과 필터는 옆으로 밀어서 넘겨요. 카드를 여러 장 견주어 보려면 PC가 편해요.</p>
           </details>
           <details class="faq-item">
             <summary>로그인 정보가 필요한가요?<span class="faq-item__mark" aria-hidden="true"></span></summary>
-            <p>아니요. 바로 가기는 이미 로그인해 둔 브라우저에서 그 대화를 엽니다.</p>
+            <p>아니요. 프로토타입은 어떤 계정 정보도 묻지 않아요.</p>
           </details>
           <details class="faq-item">
-            <summary>프로토타입의 대화는 진짜인가요?<span class="faq-item__mark" aria-hidden="true"></span></summary>
-            <p>모두 지어낸 예시입니다. 카드에 실제 대화 주소를 넣으면 그 대화로 연결됩니다.</p>
+            <summary>다 해 봤다면 무엇을 하면 되나요?<span class="faq-item__mark" aria-hidden="true"></span></summary>
+            <p>안내받은 설문으로 돌아가 써 본 느낌을 남겨 주세요. 어디서 헷갈렸는지 알려 주시면 큰 도움이 돼요.</p>
           </details>
         </div>
       </div>
@@ -1070,7 +1150,7 @@
       <div class="cta__grid">
         <h2 class="cta__title display-1 reveal" id="cta-title" data-scrub>더 많은 대화가 아니라,<br />돌아올 자리.</h2>
         <div class="cta__side reveal">
-          <p class="lead">프로토타입에서 직접 써 보세요.</p>
+          <p class="lead">준비됐다면 프로토타입을 열고 다섯 단계를 따라 해 보세요.</p>
           <div class="cta__actions">
             <a class="btn btn--primary btn--lg" href="prototype.html">프로토타입 열기</a>
             <a class="btn btn--secondary btn--lg" href="prototype.html?view=workspace">전체 작업대로 열기</a>
