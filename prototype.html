@@ -1003,7 +1003,10 @@ html[data-modal-open] .chat__thread {
   .modal { padding: var(--space-4); }
   .detail__body {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto;
+    /* 요약과 원문을 내용 높이 그대로 쌓고, 본문 전체를 스크롤한다.
+       auto 행은 칸이 좁을 때 줄어들어 요약이 원문 위로 겹친다 */
+    grid-template-rows: none;
+    grid-auto-rows: max-content;
     overflow-y: auto;
   }
   .detail__summary, .evidence__list { overflow: visible; }
