@@ -1,0 +1,2851 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="여러 AI 대화의 목표 · 정한 것 · 남은 일과 진행 상태를 한눈에 보고 다음 작업을 이어가는 REFLOW 시연용 프로토타입">
+<meta name="color-scheme" content="light dark">
+<title>REFLOW · 작업 상태 프로토타입</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' ry='4' fill='%23241C4B'/%3E%3Cpath fill='%23FFFFFF' d='M10.2 8.5h6.1c3.05 0 5.05 1.7 5.05 4.35 0 2.15-1.2 3.55-3.15 4.05l3.55 6.6h-3.55l-3.25-6.15h-1.65v6.15H10.2V8.5zm3.1 2.45v4.2h2.45c1.55 0 2.45-.8 2.45-2.1s-.9-2.1-2.45-2.1H13.3z'/%3E%3C/svg%3E" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* ==========================================================================
+   1) :root 토큰 (DesignSystem.md 2-5와 동일)
+   ========================================================================== */
+:root {
+  /* Primitives — 컴포넌트에서 직접 쓰지 않는다 */
+  --indigo-50: #f6f6ff; --indigo-100: #ebebfd; --indigo-200: #d8d7f8; --indigo-300: #bab7ec;
+  --indigo-400: #948dd9; --indigo-500: #7166bc; --indigo-600: #554a99; --indigo-700: #403679;
+  --indigo-800: #2f265d; --indigo-900: #241c4b; --indigo-950: #110b2a;
+  --gray-0: #ffffff; --gray-50: #f9f9fb; --gray-100: #f2f2f6; --gray-200: #e6e6eb; --gray-300: #d2d2d8;
+  --gray-400: #a4a4ac; --gray-500: #72727b; --gray-600: #5a5a64; --gray-700: #41414c;
+  --gray-800: #2a2a35; --gray-900: #1a1924; --gray-950: #0d0c15;
+  --ochre-50: #fff3e4; --ochre-100: #fee3bf; --ochre-300: #f8bf6c; --ochre-500: #e4a339; --ochre-700: #976712;
+  --green-50: #e3f8e9; --green-700: #1e7546;
+  --amber-50: #ffefde; --amber-700: #9d580c;
+  --red-50: #ffedeb; --red-700: #b33736;
+
+  /* Semantic — 컴포넌트는 이것만 쓴다 */
+  --color-primary-main: var(--indigo-900);
+  --color-primary-sub: var(--indigo-600);
+  --color-primary-light: var(--indigo-400);
+  --color-primary-point: var(--ochre-500);
+  --color-text-primary: var(--gray-900);
+  --color-text-secondary: var(--gray-600);
+  --color-text-tertiary: var(--gray-500);
+  --color-text-disabled: var(--gray-400);
+  --color-text-status: var(--indigo-500);
+  --color-text-inverse: var(--gray-0);
+  --color-border-default: var(--gray-300);
+  --color-border-light: var(--gray-200);
+  --color-border-primary: var(--indigo-200);
+  --color-bg-white: var(--gray-0);
+  --color-bg-gray: var(--gray-100);
+  --color-bg-primary-subtle: var(--indigo-100);
+  --color-status-success: var(--green-700);
+  --color-status-success-bg: var(--green-50);
+  --color-status-warning: var(--amber-700);
+  --color-status-warning-bg: var(--amber-50);
+  --color-status-error: var(--red-700);
+  --color-status-error-bg: var(--red-50);
+
+  /* Radius */
+  --radius-1depth: 8px;
+  --radius-2depth: 6px;
+  --radius-flag: 4px;
+
+  /* Spacing (제안값 — Figma 미등록) */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-7: 32px; --space-8: 48px;
+
+  /* Elevation — 채팅 위 패널, 모달에만 */
+  --shadow-overlay: 0 8px 24px rgba(36, 28, 75, 0.12);
+  /* 카드용: 테두리 선 대신 그림자 (DesignSystem 미등록) */
+  --shadow-card: 0 4px 16px rgba(36, 28, 75, 0.08);
+  --shadow-card-hover: 0 6px 20px rgba(36, 28, 75, 0.12);
+
+  /* Focus (DesignSystem 2-3) */
+  --focus-ring: 2px solid var(--color-primary-sub);
+  --focus-ring-offset: 2px;
+
+  /* Motion — Emil Kowalski /animate */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --duration-press: 140ms;
+  --duration-ui: 200ms;
+  --duration-modal: 250ms;
+  --duration-drawer: 320ms;
+  --duration-toast: 400ms;
+
+  /* Typography */
+  --font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --fs-h1: 20px; --fs-h2: 18px; --fs-h3: 16px; --fs-body: 14px; --fs-small: 12px;
+  --fw-regular: 400; --fw-bold: 700;
+  --lh-base: 1.4; --lh-button: 1;
+
+  /* ── 실험: 그라데이션 배경 + 반투명 카드 (try/a2ui-gradient, DesignSystem 미등록) ── */
+  --bg-page:
+    radial-gradient(900px 620px at 8% 0%, color-mix(in srgb, var(--indigo-200) 88%, transparent), transparent 70%),
+    radial-gradient(760px 560px at 96% 18%, color-mix(in srgb, var(--ochre-50) 90%, transparent), transparent 70%),
+    radial-gradient(1000px 700px at 70% 100%, color-mix(in srgb, var(--indigo-300) 62%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--indigo-50) 0%, var(--gray-100) 55%, var(--indigo-100) 100%);
+  --glass: color-mix(in srgb, var(--gray-0) 64%, transparent);
+  --glass-strong: color-mix(in srgb, var(--gray-0) 80%, transparent);
+  --glass-border: color-mix(in srgb, var(--gray-0) 85%, transparent);
+  --glass-blur: blur(18px) saturate(140%);
+}
+
+/* 다크 모드 — 시맨틱 토큰만 다시 매핑 (프리미티브는 유지) */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-primary-main: var(--indigo-300);
+  --color-primary-sub: var(--indigo-400);
+  --color-primary-light: var(--indigo-500);
+  --color-primary-point: var(--ochre-300);
+  --color-text-primary: var(--gray-50);
+  --color-text-secondary: var(--gray-400);
+  --color-text-tertiary: var(--gray-500);
+  --color-text-disabled: var(--gray-600);
+  --color-text-status: var(--indigo-400);
+  --color-text-inverse: var(--indigo-950);
+  --color-border-default: var(--gray-700);
+  --color-border-light: var(--gray-800);
+  --color-border-primary: var(--indigo-700);
+  --color-bg-white: var(--gray-900);
+  --color-bg-gray: var(--gray-950);
+  --color-bg-primary-subtle: var(--indigo-950);
+  --color-status-success: #6fbf8a;
+  --color-status-success-bg: #14352a;
+  --color-status-warning: #e0a04a;
+  --color-status-warning-bg: #3a2a14;
+  --color-status-error: #e07070;
+  --color-status-error-bg: #3a1818;
+  --shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.28);
+  --shadow-card-hover: 0 6px 20px rgba(0, 0, 0, 0.4);
+  --focus-ring: 2px solid var(--indigo-400);
+
+  /* 실험 토큰 — 다크 */
+  --bg-page:
+    radial-gradient(900px 620px at 8% 0%, color-mix(in srgb, var(--indigo-800) 72%, transparent), transparent 70%),
+    radial-gradient(760px 560px at 96% 18%, color-mix(in srgb, var(--ochre-700) 24%, transparent), transparent 70%),
+    radial-gradient(1000px 700px at 70% 100%, color-mix(in srgb, var(--indigo-700) 55%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--indigo-950) 0%, var(--gray-950) 55%, var(--indigo-950) 100%);
+  --glass: color-mix(in srgb, var(--gray-900) 62%, transparent);
+  --glass-strong: color-mix(in srgb, var(--gray-900) 80%, transparent);
+  --glass-border: color-mix(in srgb, var(--gray-0) 10%, transparent);
+}
+
+/* ==========================================================================
+   2) reset · base
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; color-scheme: light dark; }
+body {
+  margin: 0;
+  font-family: var(--font-family);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-base);
+  color: var(--color-text-primary);
+  background: var(--color-bg-white);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  transition:
+    background-color var(--duration-ui) ease,
+    color var(--duration-ui) ease;
+}
+h1, h2, h3, h4, p, ul, ol { margin: 0; padding: 0; }
+h1, h2, h3, h4 { font-size: inherit; font-weight: var(--fw-bold); }
+ul, ol { list-style: none; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-ring-offset); }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* ==========================================================================
+   3) layout
+   ========================================================================== */
+
+/* 3-1. 시연용 가상 채팅 화면 — 상단바는 전체 폭, 아래만 사이드바+본문 */
+.chat {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 100dvh;
+}
+.chat__top {
+  grid-column: 1 / -1;
+  position: sticky; top: 0; z-index: 1;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-6);
+  background: var(--color-bg-white);
+  border-bottom: 1px solid var(--color-border-light);
+}
+.chat__nav {
+  min-height: 0;
+  padding: var(--space-5) var(--space-4);
+  overflow-y: auto;
+  background: var(--color-bg-gray);
+  border-right: 1px solid var(--color-border-light);
+}
+.chat__ai { padding: 0 var(--space-2); font-size: var(--fs-h3); font-weight: var(--fw-bold); }
+.chat__nav-label {
+  margin: var(--space-6) 0 var(--space-2);
+  padding: 0 var(--space-2);
+  font-size: var(--fs-small);
+  color: var(--color-text-secondary);
+}
+.chat__recent { display: grid; gap: var(--space-1); }
+.chat__recent-item {
+  display: block; width: 100%; min-height: 32px;
+  padding: var(--space-2);
+  border: 0; border-radius: var(--radius-2depth);
+  background: transparent;
+  color: var(--color-text-secondary);
+  text-align: left;
+}
+.chat__recent-item:hover { background: var(--color-bg-white); }
+.chat__recent-item[aria-current="true"] {
+  background: var(--color-bg-white);
+  color: var(--color-text-primary);
+  font-weight: var(--fw-bold);
+}
+.chat__main {
+  display: flex; flex-direction: column; min-width: 0; min-height: 0;
+  overflow-y: auto;
+}
+.chat__switch, .chat__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+/* Apex UI animated-tabs 스타일 — 슬라이딩 필 인디케이터 */
+.chat__switch {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: 2px;
+  border-radius: var(--radius-1depth);
+  background: var(--color-bg-gray);
+  gap: 0;
+}
+.chat__switch-btn {
+  position: relative;
+  z-index: 1;
+  height: 32px; padding: 0 var(--space-3);
+  border: 0; border-radius: var(--radius-2depth);
+  background: transparent;
+  color: var(--color-text-secondary);
+  transition: color var(--duration-ui) ease;
+}
+.chat__switch-btn:hover { color: var(--color-text-primary); }
+.chat__switch-btn[aria-pressed="true"] {
+  background: transparent;
+  color: var(--color-text-primary);
+  font-weight: var(--fw-bold);
+}
+.chat__body {
+  flex: 1;
+  width: min(720px, calc(100% - var(--space-8)));
+  margin: 0 auto;
+  padding: var(--space-7) 0 var(--space-6);
+}
+.chat__context { font-size: var(--fs-small); color: var(--color-text-secondary); }
+.chat__title { margin-top: var(--space-1); font-size: var(--fs-h1); }
+.chat__resumed {
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-2depth);
+  background: var(--color-bg-gray);
+  color: var(--color-text-secondary);
+}
+.chat__thread { display: grid; gap: var(--space-5); margin-top: var(--space-6); }
+.chat__turn { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); min-width: 0; }
+.chat__turn--user { align-items: flex-end; }
+.chat__role { font-size: var(--fs-small); color: var(--color-text-secondary); }
+.chat__text { max-width: 90%; white-space: pre-wrap; }
+.chat__turn--user .chat__text {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-1depth);
+  background: var(--color-bg-gray);
+}
+.chat__composer {
+  width: min(720px, calc(100% - var(--space-8)));
+  margin: 0 auto;
+  padding-bottom: var(--space-4);
+}
+.chat__composer-box {
+  display: flex; align-items: flex-end; gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-1depth);
+  background: var(--color-bg-white);
+}
+.chat__composer-box:focus-within { border-color: var(--color-primary-sub); }
+.chat__input {
+  flex: 1; min-width: 0; height: 40px; max-height: 120px;
+  padding: var(--space-2);
+  border: 0; border-radius: var(--radius-2depth);
+  background: transparent;
+  resize: none;
+}
+.chat__input::placeholder { color: var(--color-text-tertiary); }
+.chat__note { margin-top: var(--space-2); color: var(--color-text-secondary); }
+
+/* 메인 소개: 채팅 위 REFLOW 한 줄 소개 (패널이 닫혀 있을 때만) */
+.chat__intro {
+  width: min(720px, calc(100% - var(--space-8)));
+  margin: var(--space-4) auto 0;
+  padding: var(--space-5);
+  background: var(--color-bg-gray);
+  border-radius: var(--radius-1depth);
+}
+.chat__intro-brand {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-bold);
+  color: var(--color-text-status);
+}
+.chat__intro-title {
+  margin-top: var(--space-1);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-bold);
+  color: var(--color-text-primary);
+}
+.chat__intro-desc {
+  margin-top: var(--space-2);
+  color: var(--color-text-secondary);
+}
+body[data-panel="open"] .chat__intro { display: none; }
+
+/* 3-2. REFLOW — 패널과 전체 작업대가 같은 마크업을 쓴다 */
+.reflow__panel-head {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg-white);
+  /* border-bottom: 1px solid var(--color-border-light); */
+}
+.reflow__panel-title { font-size: var(--fs-h1); }
+.reflow__panel-actions { display: flex; align-items: center; gap: var(--space-1); }
+/* 브랜드 헤더는 테마와 무관하게 인디고 900으로 고정 */
+.reflow__header { background: var(--indigo-900); color: var(--gray-0); }
+.reflow__header-inner {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4);
+  max-width: 1200px; margin: 0 auto;
+  padding: var(--space-4) var(--space-7);
+}
+.reflow__brand { font-size: var(--fs-h1); font-weight: 900; }
+.reflow__header-meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3);
+}
+.reflow__course { font-size: var(--fs-small); }
+
+/* 라이트 / 다크 토글 — 전체 작업대 헤더 (슬라이딩 필) */
+.theme-toggle {
+  position: relative;
+  display: inline-flex; align-items: center; gap: 0;
+  padding: 2px;
+  border-radius: var(--radius-2depth);
+  background: rgba(255, 255, 255, 0.12);
+}
+.theme-toggle__btn {
+  position: relative;
+  z-index: 1;
+  height: 28px; padding: 0 var(--space-3);
+  border: 0; border-radius: calc(var(--radius-2depth) - 1px);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: var(--fs-small); font-weight: var(--fw-bold);
+  line-height: var(--lh-button);
+  transition:
+    color var(--duration-ui) ease,
+    transform var(--duration-press) var(--ease-out);
+}
+.theme-toggle__btn:active { transform: scale(0.97); }
+.theme-toggle__btn[aria-pressed="true"] {
+  background: transparent;
+  color: var(--indigo-900);
+}
+.reflow__inner { max-width: 1200px; margin: 0 auto; padding: var(--space-7); }
+.reflow__intro {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+.reflow__intro-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.reflow__title { font-size: var(--fs-h1); }
+.reflow__desc { margin-top: var(--space-1); color: var(--color-text-secondary); }
+.reflow__foot { margin-top: var(--space-7); color: var(--color-text-secondary); }
+
+/* 전체 작업대: 카드 그리드 / 패널: 1열 목록 (DesignSystem 3-1) */
+
+/* 3-3. 보기 전환 */
+body[data-view="workspace"] { background: var(--color-bg-gray); }
+body[data-view="workspace"] .chat,
+body[data-view="workspace"] .reflow__panel-head { display: none; }
+
+body[data-view="panel"] .reflow {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 2;
+  width: min(420px, 100%);
+  overflow-y: auto; overscroll-behavior: contain;
+  background: var(--color-bg-white);
+  border-left: 1px solid var(--color-border-default);
+  box-shadow: var(--shadow-overlay);
+  transform: translateX(100%);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform var(--duration-drawer) var(--ease-drawer),
+    visibility 0s linear var(--duration-drawer);
+}
+body[data-view="panel"][data-panel="open"] .reflow {
+  transform: translateX(0);
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    transform var(--duration-drawer) var(--ease-drawer),
+    visibility 0s;
+}
+/* 패널 닫힘 시 [hidden]이 즉시 display:none 하지 않도록 — transform으로만 가린다 */
+body[data-view="panel"] .reflow[hidden] {
+  display: block !important;
+}
+body[data-view="panel"] .reflow__header,
+body[data-view="panel"] .reflow__intro,
+body[data-view="panel"] .reflow__foot { display: none; }
+body[data-view="panel"] .reflow__inner { padding: var(--space-4); }
+
+body[data-view="panel"] .filter-bar__search { flex-basis: 100%; }
+
+@media (max-width: 760px) {
+  .chat { grid-template-columns: minmax(0, 1fr); }
+  .chat__nav { display: none; }
+  .chat__top { padding: var(--space-2) var(--space-4); }
+  /* AI 탭: 두 줄로 접히지 않고 한 줄로 두어 옆으로 밀어 넘긴다 */
+  .chat__switch {
+    display: flex; flex-wrap: nowrap; width: 100%;
+    overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity; scrollbar-width: none;
+  }
+  .chat__switch::-webkit-scrollbar { display: none; }
+  .chat__switch-btn { flex: none; scroll-snap-align: start; white-space: nowrap; }
+  .chat__intro { width: calc(100% - var(--space-8)); }
+  .reflow__header-inner { padding: var(--space-4); }
+  .reflow__inner { padding: var(--space-4); }
+}
+
+/* 패널이 열리면 상단바·본문을 밀어 REFLOW 버튼이 가려지지 않게 한다 */
+@media (min-width: 1200px) {
+  body[data-view="panel"] .chat__top,
+  body[data-view="panel"] .chat__main {
+    transition: padding-right var(--duration-drawer) var(--ease-drawer);
+  }
+  body[data-view="panel"][data-panel="open"] .chat__top,
+  body[data-view="panel"][data-panel="open"] .chat__main {
+    padding-right: calc(420px + var(--space-6));
+  }
+}
+
+/* ==========================================================================
+   4) components
+   ========================================================================== */
+
+/* 4-1. 버튼 */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1);
+  height: 40px; padding: 0 var(--space-4);
+  border: 1px solid transparent; border-radius: var(--radius-2depth);
+  font-size: var(--fs-body); font-weight: var(--fw-bold); line-height: var(--lh-button);
+  text-decoration: none; white-space: nowrap;
+  transition:
+    transform var(--duration-press) var(--ease-out),
+    opacity var(--duration-ui) ease,
+    background-color var(--duration-ui) ease,
+    border-color var(--duration-ui) ease;
+}
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn--small { height: 32px; }
+.btn--primary { background: var(--color-primary-main); color: var(--color-text-inverse); }
+.btn--primary:hover { opacity: 0.9; }
+.btn--secondary {
+  background: var(--color-bg-white);
+  border-color: var(--color-border-default);
+  color: var(--color-text-primary);
+}
+.btn--secondary:hover { background: var(--color-bg-gray); }
+/* Text 버튼은 상자가 보이지 않으므로 좌우 여백을 줄여 글자 기준으로 정렬한다 */
+.btn--text { padding: 0 var(--space-2); background: transparent; color: var(--color-primary-sub); }
+.btn--text:hover { text-decoration: underline; }
+.btn:disabled {
+  background: var(--color-bg-gray);
+  border-color: transparent;
+  color: var(--color-text-disabled);
+  cursor: default; opacity: 1; text-decoration: none;
+}
+.icon-btn {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 32px; height: 32px; padding: 0;
+  border: 0; border-radius: var(--radius-2depth);
+  background: transparent;
+  color: var(--color-text-secondary);
+  transition:
+    transform var(--duration-press) var(--ease-out),
+    background-color var(--duration-ui) ease;
+}
+.icon-btn:hover { background: var(--color-bg-gray); }
+.icon-btn:active { transform: scale(0.97); }
+.icon { display: block; width: 16px; height: 16px; }
+
+/* 4-2. 요약 상태 배지 · 테마 태그 */
+.status-badge {
+  display: inline-flex; align-items: center; flex-shrink: 0;
+  height: 22px; padding: 0 var(--space-2);
+  border-radius: var(--radius-flag);
+  font-size: var(--fs-small); font-weight: var(--fw-bold); line-height: var(--lh-base);
+  white-space: nowrap;
+}
+/* 테마 태그: Body Small Bold, AI 라벨과 구분만 테두리로 (브랜드 색 금지) */
+
+/* 4-3. 찾기 바 */
+
+.filter-bar__search { position: relative; flex: 1 1 240px; min-width: 0; }
+.filter-bar__search-icon {
+  position: absolute; top: 50%; left: 0;
+  transform: translateY(-50%);
+  color: var(--color-text-tertiary);
+  pointer-events: none;
+}
+/* 검색: 옆 칩·버튼과 구분되도록 박스 대신 밑줄만 */
+.filter-bar__input {
+  width: 100%; height: 40px;
+  padding: 0 0 0 calc(16px + var(--space-2));
+  border: 0;
+  border-bottom: 1px solid var(--color-border-default);
+  border-radius: 0;
+  background: transparent;
+  transition: border-color var(--duration-ui) ease;
+}
+.filter-bar__input::placeholder { color: var(--color-text-tertiary); }
+.filter-bar__input:hover { border-bottom-color: var(--color-text-tertiary); }
+.filter-bar__input:focus,
+.filter-bar__input:focus-visible {
+  outline: none;
+  border-bottom-color: var(--color-primary-sub);
+  border-bottom-width: 2px;
+  margin-bottom: -1px; /* 두께 증가로 레이아웃이 흔들리지 않게 */
+}
+
+/* AI 필터: 기본은 무채색, 선택(aria-pressed)일 때만 primary */
+
+/* 정렬: 슬라이딩 언더라인 탭 (Apex animated-tabs underline) */
+
+/* 공통 슬라이딩 인디케이터 */
+.tabs-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(0, 0);
+  transition:
+    transform var(--duration-modal) var(--ease-in-out),
+    width var(--duration-modal) var(--ease-in-out),
+    height var(--duration-modal) var(--ease-in-out),
+    opacity var(--duration-ui) ease;
+}
+.tabs-indicator--pill {
+  border-radius: var(--radius-2depth);
+  background: var(--color-bg-white);
+  box-shadow: 0 1px 2px rgba(36, 28, 75, 0.08);
+}
+.theme-toggle .tabs-indicator--pill {
+  background: var(--gray-0);
+  box-shadow: none;
+}
+.tabs-indicator--underline {
+  border-radius: 1px;
+  background: var(--color-primary-main);
+}
+html[data-theme="dark"] .chat__switch .tabs-indicator--pill {
+  background: var(--gray-800);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* 4-4. 요약 카드 */
+
+/* 선택됨: 테두리 대신 바깥선(outline)이라 내용이 밀리지 않는다 */
+
+.summary-card__label {
+  display: flex; align-items: center; gap: var(--space-2);
+  font-size: var(--fs-body); font-weight: var(--fw-bold);
+  color: var(--color-text-primary);
+}
+.summary-card__dot { flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; }
+
+/* 표시점(8px) + 간격(8px)만큼 들여 써서 라벨 글자와 줄을 맞춘다 */
+.summary-card__items { display: grid; gap: var(--space-1); width: 100%; padding-left: var(--space-4); }
+.summary-card__empty { padding-left: var(--space-4); color: var(--color-text-tertiary); }
+
+/* 4-5. 빈 상태 */
+
+/* 4-6. 모달 — dialog가 화면 전체를 덮고, 가림막과 상자를 그 안에 둔다 */
+.modal {
+  position: fixed; inset: 0;
+  width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: var(--space-7);
+  border: 0; background: transparent; color: inherit;
+  overflow: hidden;
+}
+.modal[open] { display: flex; align-items: center; justify-content: center; }
+.modal::backdrop { background: transparent; }
+.modal__scrim {
+  position: absolute; inset: 0;
+  background: var(--color-primary-main);
+  opacity: 0.4;
+  transition: opacity var(--duration-modal) var(--ease-out);
+}
+.modal__box {
+  position: relative;
+  display: flex; flex-direction: column;
+  width: min(960px, 100%); max-height: 100%;
+  background: var(--color-bg-white);
+  border-radius: var(--radius-1depth);
+  box-shadow: var(--shadow-overlay);
+  overflow: hidden;
+  transform-origin: center;
+  transition:
+    opacity var(--duration-modal) var(--ease-out),
+    transform var(--duration-modal) var(--ease-out);
+}
+.modal[open] .modal__box {
+  opacity: 1;
+  transform: scale(1);
+}
+.modal[open] .modal__scrim { opacity: 0.4; }
+@starting-style {
+  .modal[open] .modal__box {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  .modal[open] .modal__scrim { opacity: 0; }
+}
+.modal.is-closing .modal__box {
+  opacity: 0;
+  transform: scale(0.96);
+}
+.modal.is-closing .modal__scrim { opacity: 0; }
+.modal__box--small { width: min(560px, 100%); }
+
+/* 팝업이 열려 있으면 뒤 화면(문서·패널·채팅) 스크롤 고정 */
+html[data-modal-open] {
+  overflow: hidden;
+}
+html[data-modal-open] body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+html[data-modal-open] .reflow,
+html[data-modal-open] .chat__main,
+html[data-modal-open] .chat__nav,
+html[data-modal-open] .chat__thread {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+.modal__head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4);
+  padding: var(--space-5) var(--space-6);
+  border-bottom: 1px solid var(--color-border-light);
+}
+.modal__heading { flex: 1; min-width: 0; }
+.modal__title { font-size: var(--fs-h2); }
+.modal__body { min-height: 0; padding: var(--space-6); overflow-y: auto; }
+.modal__foot {
+  display: flex; justify-content: flex-end; gap: var(--space-2);
+  padding: var(--space-4) var(--space-6);
+  border-top: 1px solid var(--color-border-light);
+}
+
+/* 4-7. 카드 상세 + 근거 보기 */
+.detail__title { margin-top: var(--space-2); }
+.detail__body {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--space-6);
+  min-height: 0;
+  padding: var(--space-6);
+}
+.detail__summary { display: flex; flex-direction: column; gap: var(--space-4); min-height: 0; overflow-y: auto; }
+.detail__notice {
+  padding: var(--space-3);
+  border-radius: var(--radius-2depth);
+  background: var(--color-status-warning-bg);
+  color: var(--color-status-warning);
+}
+.detail__summary .summary-card__items { padding-left: var(--space-2); }
+.detail__hint { color: var(--color-text-secondary); }
+.detail__actions {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: auto;
+}
+.detail__actions .btn--text { margin-left: calc(var(--space-2) * -1); }
+.evidence-item {
+  display: block; width: 100%; min-height: 32px;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid transparent; border-radius: var(--radius-2depth);
+  background: transparent;
+  text-align: left;
+  transition:
+    background-color var(--duration-ui) ease,
+    border-color var(--duration-ui) ease;
+}
+.evidence-item:hover { background: var(--color-bg-gray); }
+.evidence-item[aria-pressed="true"] {
+  background: var(--color-bg-primary-subtle);
+  border-color: var(--color-border-primary);
+}
+.evidence { display: flex; flex-direction: column; min-height: 0; }
+.evidence__title { margin-bottom: var(--space-3); font-size: var(--fs-h2); }
+/* 대화 원문: 말풍선 스레드 (꼬리·그라데이션 없이 정렬·배경만으로 구분) */
+.evidence__list {
+  display: grid; align-content: start; gap: var(--space-4);
+  min-height: 0; padding: var(--space-4); overflow-y: auto;
+  background: var(--color-bg-gray);
+  border-radius: var(--radius-1depth);
+  scroll-behavior: smooth;
+}
+.evidence__message {
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1);
+  width: fit-content; max-width: 88%;
+  min-width: 0;
+  padding: 0; border: 0; background: transparent;
+}
+.evidence__message--user {
+  justify-self: end;
+  align-items: flex-end;
+}
+.evidence__bubble {
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-1depth);
+  background: var(--color-bg-white);
+  box-shadow: var(--shadow-card);
+  white-space: pre-wrap;
+  transition:
+    background-color var(--duration-ui) ease,
+    box-shadow var(--duration-ui) ease;
+}
+.evidence__message--active .evidence__bubble {
+  background: var(--color-bg-primary-subtle);
+  box-shadow: 0 0 0 2px var(--color-border-primary);
+}
+.evidence__meta {
+  display: flex; align-items: center; gap: var(--space-2);
+  font-size: var(--fs-small);
+  color: var(--color-text-secondary);
+}
+.evidence__mark { font-weight: var(--fw-bold); color: var(--color-primary-sub); }
+
+/* 4-8. 요약 수정 */
+.edit-form__target { margin-top: var(--space-1); color: var(--color-text-secondary); }
+.edit-form__group { display: grid; gap: var(--space-2); justify-items: start; }
+.edit-form__group + .edit-form__group { margin-top: var(--space-5); }
+.edit-form__lines { display: grid; gap: var(--space-2); width: 100%; }
+.edit-form__line { display: flex; align-items: center; gap: var(--space-1); }
+.edit-form__input {
+  flex: 1; width: 100%; min-width: 0; height: 40px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-default); border-radius: var(--radius-2depth);
+  background: var(--color-bg-white);
+}
+.edit-form__input::placeholder { color: var(--color-text-tertiary); }
+.edit-form__input:focus { border-color: var(--color-primary-sub); }
+.edit-form__input[aria-invalid="true"] { border-color: var(--color-status-error); }
+.edit-form__add { margin-left: calc(var(--space-2) * -1); }
+.edit-form__help { color: var(--color-text-secondary); }
+.edit-form__error { color: var(--color-status-error); }
+
+/* 4-9. 시연 안내 */
+.guide-copy { display: grid; gap: var(--space-4); }
+.guide-copy ol {
+  display: grid; gap: var(--space-3);
+  padding-left: var(--space-5);
+  list-style: decimal;
+}
+.guide-copy li::marker { font-weight: var(--fw-bold); color: var(--color-text-secondary); }
+.guide-copy p { color: var(--color-text-secondary); }
+.guide-extra {
+  padding: var(--space-4);
+  background: var(--color-bg-gray);
+  border-radius: var(--radius-1depth);
+}
+.guide-extra summary {
+  cursor: pointer;
+  font-weight: var(--fw-bold);
+  color: var(--color-primary-sub);
+}
+.guide-extra summary:hover { text-decoration: underline; }
+.guide-extra[open] summary { margin-bottom: var(--space-2); }
+.guide-extra p { color: var(--color-text-secondary); }
+
+/* 4-10. 알림 */
+.toast {
+  position: fixed; left: 50%; bottom: var(--space-6); z-index: 5;
+  display: flex; align-items: center; gap: var(--space-3);
+  transform: translate(-50%, 0);
+  max-width: calc(100% - var(--space-7));
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-status-success);
+  border-radius: var(--radius-2depth);
+  background: var(--color-status-success-bg);
+  color: var(--color-status-success);
+  font-weight: var(--fw-bold);
+  opacity: 1;
+  transition:
+    opacity var(--duration-toast) ease,
+    transform var(--duration-toast) ease;
+}
+.toast[hidden] {
+  display: flex !important;
+  opacity: 0;
+  transform: translate(-50%, 12px);
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity var(--duration-toast) ease,
+    transform var(--duration-toast) ease,
+    visibility 0s linear var(--duration-toast);
+}
+.toast:not([hidden]) {
+  visibility: visible;
+}
+@starting-style {
+  .toast:not([hidden]) {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+
+@media (max-width: 800px) {
+  .modal { padding: var(--space-4); }
+  .detail__body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    overflow-y: auto;
+  }
+  .detail__summary, .evidence__list { overflow: visible; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .evidence__list { scroll-behavior: auto; }
+  .btn, .icon-btn {
+    transition: none;
+  }
+  .btn:active:not(:disabled), .icon-btn:active { transform: none; }
+  body[data-view="panel"] .reflow,
+  body[data-view="panel"][data-panel="open"] .reflow,
+  body[data-view="panel"] .chat__top,
+  body[data-view="panel"] .chat__main {
+    transition: none;
+  }
+  body[data-view="panel"] .reflow { transform: none; }
+  .modal__box,
+  .modal__scrim,
+  .toast,
+  .toast[hidden] {
+    transition: opacity var(--duration-ui) ease;
+  }
+  .modal[open] .modal__box,
+  .modal.is-closing .modal__box {
+    transform: none;
+  }
+  .toast,
+  .toast[hidden] {
+    transform: translate(-50%, 0);
+  }
+  .tabs-indicator {
+    transition: opacity var(--duration-ui) ease;
+  }
+  @starting-style {
+    .modal[open] .modal__box { transform: none; }
+    .toast:not([hidden]) { transform: translate(-50%, 0); }
+  }
+}
+
+/* ==========================================================================
+   5) states
+   ========================================================================== */
+
+/* 4-9. 저장 알림의 실행 취소 · 요약 항목 옮기기 */
+.toast__action {
+  flex: none; height: 32px; padding: 0 var(--space-2);
+  border: 0; border-radius: var(--radius-2depth);
+  background: transparent; color: inherit;
+  font: inherit; font-weight: var(--fw-bold);
+  text-decoration: underline; text-underline-offset: 3px;
+  cursor: pointer;
+}
+.toast__action:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.edit-form__move {
+  flex: none; width: 112px; height: 32px; padding: 0 var(--space-2);
+  border: 1px solid var(--color-border-default); border-radius: var(--radius-2depth);
+  background: var(--color-bg-white); color: var(--color-text-secondary);
+  font: inherit; font-size: var(--fs-small);
+  cursor: pointer;
+}
+.edit-form__move:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+
+/* ==========================================================================
+   실험: 그라데이션 배경 + 반투명 카드 — 이 블록과 :root·다크의 실험 토큰만 지우면 원래대로 돌아간다
+   ========================================================================== */
+/* 배경은 화면에 고정된 층으로 깐다 (iOS·iPadOS 사파리는 background-attachment: fixed를 무시) */
+body, body[data-view="workspace"] { background: var(--color-bg-gray); }
+body::before {
+  content: ""; position: fixed; top: 0; left: 0; z-index: -1;
+  width: 100%; height: 100vh; height: 100lvh;
+  background: var(--bg-page);
+  pointer-events: none;
+}
+
+/* 가상 채팅 화면 */
+.chat__top {
+  background: var(--glass); border-bottom-color: var(--glass-border);
+  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+}
+.chat__nav { background: var(--glass); border-right-color: var(--glass-border); }
+.chat__recent-item:hover,
+.chat__recent-item[aria-current="true"] { background: var(--glass-strong); }
+.chat__switch { background: var(--glass); }
+.chat__intro, .chat__resumed {
+  background: var(--glass); border: 1px solid var(--glass-border);
+  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: 0 2px 8px rgba(36, 28, 75, 0.08);
+}
+.chat__turn--user .chat__text {
+  background: var(--glass-strong); border: 1px solid var(--glass-border);
+  box-shadow: 0 2px 8px rgba(36, 28, 75, 0.08);
+}
+.chat__composer-box {
+  background: var(--glass-strong);
+  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+}
+
+/* REFLOW 패널 — 채팅 위에 뜨므로 더 진한 유리 */
+body[data-view="panel"] .reflow {
+  background: var(--glass-strong); border-left-color: var(--glass-border);
+  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+}
+/* 휴대폰에서는 패널이 화면 전체를 덮어 뒤 채팅이 얼룩처럼 비친다 → 불투명하게 */
+@media (max-width: 760px) {
+  body[data-view="panel"] .reflow {
+    background: var(--color-bg-white);
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+}
+.reflow__panel-head {
+  background: var(--glass-strong);
+  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+}
+
+/* 전체 작업대 머리 — 인디고 띠 대신 유리 띠, 스크롤해도 위에 남는다 */
+.reflow__header {
+  background: var(--glass); color: var(--color-text-primary);
+  border-bottom: 1px solid var(--glass-border);
+  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+}
+body[data-view="workspace"] .reflow__header { position: sticky; top: 0; z-index: 3; }
+.reflow__course { color: var(--color-text-secondary); }
+.theme-toggle { background: color-mix(in srgb, var(--color-bg-gray) 85%, transparent); }
+.theme-toggle__btn { color: var(--color-text-secondary); }
+.theme-toggle__btn[aria-pressed="true"] { color: var(--color-text-primary); }
+.theme-toggle .tabs-indicator--pill { background: var(--color-bg-white); }
+html[data-theme="dark"] .theme-toggle .tabs-indicator--pill { background: var(--gray-800); }
+
+/* 찾기 바 · 카드 · 빈 상태 */
+
+.btn--secondary, .edit-form__input, .edit-form__move { background: var(--glass-strong); }
+.btn--secondary:hover { background: color-mix(in srgb, var(--color-bg-gray) 85%, transparent); }
+
+/* 카드는 선 없이 그림자로 구분하고, 마우스를 올리면 그림자가 조금 짙어진다 */
+
+/* 패널 안에서는 바탕도 유리라 카드가 묻힌다 → 카드 바탕을 더 진하게 */
+
+/* 다크에서는 그림자가 묻혀 카드 경계가 안 보인다. 기본 테두리색 1px만 다크에 둔다 */
+
+/* 모달 */
+.modal__box {
+  background: var(--color-bg-white) !important;
+  backdrop-filter: blur(24px) saturate(140%); -webkit-backdrop-filter: blur(24px) saturate(140%);
+}
+.modal__head, .modal__foot { border-color: var(--glass-border); }
+.evidence__list, .guide-extra { background: color-mix(in srgb, var(--color-bg-gray) 70%, transparent); }
+
+/* 투명도를 줄이도록 설정한 사람에게는 불투명 면으로 */
+@media (prefers-reduced-transparency: reduce) {
+  :root, html[data-theme="dark"] { --glass: var(--color-bg-white); --glass-strong: var(--color-bg-white); }
+}
+
+/* ==========================================================================
+   1129 · 덱 기준 화면 — 01 작업 목록 · 02 작업 상태 · 03 다음 행동
+   ========================================================================== */
+/* 세 칸을 카드 세 장으로 띄우지 않고, 한 면 안에서 1px 선으로만 나눈다 */
+.board, .conv-board {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-1depth);
+  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+}
+.board {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr) 288px;
+  grid-template-areas: "list state next";
+}
+.board__col { min-width: 0; padding: var(--space-5); }
+.board__col--list { grid-area: list; }
+.board__col--state {
+  grid-area: state;
+  border-left: 1px solid var(--color-border-light);
+  border-right: 1px solid var(--color-border-light);
+}
+.board__col--next { grid-area: next; }
+.board__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.board__heading { display: flex; align-items: baseline; gap: var(--space-2); font-size: var(--fs-h3); }
+.board__col--state > .board__heading,
+.board__col--next > .board__heading { margin-bottom: var(--space-4); }
+.board__step { font-size: var(--fs-small); color: var(--color-text-tertiary); font-variant-numeric: tabular-nums; }
+.board__search { margin-top: var(--space-3); }
+.board__count { margin: var(--space-3) 0 var(--space-2); font-size: var(--fs-small); color: var(--color-text-status); }
+.board__back { display: none; margin: 0 0 var(--space-2) calc(var(--space-2) * -1); }
+.board__empty { display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-3) 0; color: var(--color-text-secondary); }
+
+/* 01 작업 목록 */
+.task-list { display: grid; gap: 2px; }
+.task-row {
+  display: grid; gap: var(--space-1);
+  width: 100%; padding: var(--space-3);
+  border: 0; border-radius: var(--radius-2depth);
+  background: transparent;
+  text-align: left;
+  transition: background-color var(--duration-ui) ease;
+}
+.task-row:hover { background: color-mix(in srgb, var(--color-bg-gray) 85%, transparent); }
+/* 선택됨: 배지 색과 겹치지 않도록 바탕은 흰 면, 안쪽 선으로만 표시 */
+.task-row[aria-current="true"] {
+  background: var(--color-bg-white);
+  box-shadow: inset 0 0 0 1px var(--color-border-primary);
+}
+.task-row__title { font-weight: var(--fw-bold); }
+.task-row__meta, .next-item__meta, .conv-row__meta, .conv-item__meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2);
+  font-size: var(--fs-small);
+  color: var(--color-text-secondary);
+}
+
+/* 진행 상태 배지 · 확인 여부 */
+.status-badge[data-progress="review"] { background: var(--color-bg-primary-subtle); color: var(--color-primary-sub); }
+.status-badge[data-progress="waiting"] { background: var(--color-status-warning-bg); color: var(--color-status-warning); }
+.status-badge[data-progress="hold"] { background: var(--color-bg-gray); color: var(--color-text-secondary); }
+.status-badge[data-progress="done"] { background: var(--color-status-success-bg); color: var(--color-status-success); }
+.check-flag { font-size: var(--fs-small); color: var(--color-text-secondary); }
+.check-flag[data-check="draft"],
+.check-flag[data-check="none"] { font-weight: var(--fw-bold); color: var(--color-status-warning); }
+
+/* 02 작업 상태 */
+.state__title { font-size: var(--fs-h2); }
+.state__bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-3);
+}
+.state__field { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--fs-small); color: var(--color-text-secondary); }
+.status-select, .add-form__select {
+  height: 32px; padding: 0 var(--space-2);
+  border: 1px solid var(--color-border-default); border-radius: var(--radius-2depth);
+  background: var(--glass-strong); color: var(--color-text-primary);
+  font: inherit; font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.status-select:focus-visible, .add-form__select:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.state__updated { font-size: var(--fs-small); color: var(--color-text-secondary); }
+.state__check { margin-top: var(--space-4); font-size: var(--fs-small); color: var(--color-text-secondary); }
+.state__check[data-check="draft"] {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-2depth);
+  background: var(--color-status-warning-bg);
+  color: var(--color-status-warning);
+}
+.state__check[data-check="draft"] p { flex: 1 1 200px; }
+.state__sections { display: grid; gap: var(--space-5); margin-top: var(--space-5); }
+.state__section { display: grid; gap: var(--space-2); }
+.state__hint { margin-left: var(--space-1); font-size: var(--fs-small); font-weight: var(--fw-regular); color: var(--color-text-tertiary); }
+.state__items { display: grid; gap: 2px; width: 100%; padding-left: var(--space-2); }
+.state__section .summary-card__empty { padding-left: var(--space-4); }
+.state__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-5); }
+.state__empty {
+  display: grid; justify-items: start; gap: var(--space-2);
+  margin-top: var(--space-5); padding: var(--space-5);
+  border: 1px dashed var(--color-border-default);
+  border-radius: var(--radius-1depth);
+}
+.state__empty-title { font-weight: var(--fw-bold); }
+.state__empty-desc { color: var(--color-text-secondary); }
+.state__empty .btn { margin-top: var(--space-2); }
+[data-kind="goal"] > .summary-card__label .summary-card__dot { background: var(--color-primary-main); }
+[data-kind="decided"] > .summary-card__label .summary-card__dot { background: var(--color-primary-point); }
+[data-kind="remaining"] > .summary-card__label .summary-card__dot { background: var(--color-primary-sub); }
+
+/* 관련 대화 */
+.state__convs { margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--color-border-light); }
+.state__convs-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.conv-rows { display: grid; margin-top: var(--space-2); }
+.conv-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; }
+.conv-row + .conv-row { border-top: 1px solid var(--color-border-light); }
+.conv-row__info { display: grid; gap: 2px; min-width: 0; }
+.conv-row__title { font-weight: var(--fw-bold); overflow-wrap: anywhere; }
+.conv-row .btn { flex: none; }
+
+/* 03 다음 행동 */
+.next-list { display: grid; }
+.next-item { display: grid; justify-items: start; gap: var(--space-1); padding: var(--space-4) 0; }
+.next-item:first-child { padding-top: 0; }
+.next-item + .next-item { border-top: 1px solid var(--color-border-light); }
+.next-item__text { font-weight: var(--fw-bold); }
+.next-item__detail { color: var(--color-text-secondary); }
+.next-item__task {
+  padding: 0; border: 0; background: transparent;
+  color: inherit; font: inherit;
+  text-decoration: underline; text-underline-offset: 2px;
+}
+.next-item__task:hover { color: var(--color-text-primary); }
+.next-item > .btn { margin-top: var(--space-2); }
+
+/* 채팅 끝의 REFLOW 제안 (덱 9장 · 01 작업 중단) */
+.chat__reflow {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-1depth);
+  background: var(--glass-strong);
+}
+.chat__reflow-text { flex: 1 1 260px; min-width: 0; }
+.chat__reflow-brand {
+  display: block; margin-bottom: 2px;
+  font-size: var(--fs-small); font-weight: var(--fw-bold);
+  color: var(--color-text-status);
+}
+.chat__empty { color: var(--color-text-secondary); }
+
+/* 실험 조건 A · B: 대화 목록 / 일반 요약 */
+.conv-board { padding: var(--space-5); }
+.conv-list { display: grid; }
+.conv-item { display: grid; gap: var(--space-1); padding: var(--space-4) 0; }
+.conv-item + .conv-item { border-top: 1px solid var(--color-border-light); }
+.conv-item__title { font-size: var(--fs-h3); }
+.conv-item__summary { color: var(--color-text-secondary); }
+.conv-item__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
+.conv-item__actions .btn--text { margin-left: calc(var(--space-2) * -1); }
+
+/* 근거 보기: 관련 대화를 대화별로 묶는다 */
+.evidence__list { display: block; }
+.evidence__conv + .evidence__conv {
+  margin-top: var(--space-5); padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border-default);
+}
+.evidence__conv-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-3); }
+.evidence__conv-title { font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--color-text-secondary); }
+.evidence__thread { display: grid; gap: var(--space-4); }
+.evidence__none { color: var(--color-text-secondary); }
+.detail__body--single { grid-template-columns: minmax(0, 1fr); }
+.detail__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); font-size: var(--fs-small); color: var(--color-text-secondary); }
+
+/* 대화 추가 */
+.add-form__ais { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.add-form__ai { position: relative; }
+.add-form__ai input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.add-form__ai span {
+  display: inline-flex; align-items: center;
+  height: 32px; padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-default); border-radius: var(--radius-2depth);
+  background: var(--glass-strong); color: var(--color-text-secondary);
+  font-size: var(--fs-small); font-weight: var(--fw-bold);
+  transition: background-color var(--duration-ui) ease, border-color var(--duration-ui) ease, color var(--duration-ui) ease;
+}
+.add-form__ai input:checked + span {
+  background: var(--color-bg-primary-subtle);
+  border-color: var(--color-border-primary);
+  color: var(--color-primary-sub);
+}
+.add-form__ai input:focus-visible + span { outline: var(--focus-ring); outline-offset: 2px; }
+.add-form__select { width: 100%; height: 40px; font-weight: var(--fw-regular); }
+.add-form__new { display: grid; gap: var(--space-2); width: 100%; }
+.add-form__note { height: auto; padding: var(--space-2) var(--space-3); resize: vertical; }
+
+/* 상태 수정 · 시연 안내 보조 */
+.edit-form__lead { margin-bottom: var(--space-5); }
+.guide-links { display: grid; gap: var(--space-1); margin-top: var(--space-2); color: var(--color-text-secondary); }
+.guide-links a { font-weight: var(--fw-bold); color: var(--color-primary-sub); }
+
+/* 실험 기록 */
+.exp-tag { padding: 0 var(--space-2); font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--color-text-status); white-space: nowrap; }
+.log-summary { margin-bottom: var(--space-4); color: var(--color-text-secondary); }
+.log-table { width: 100%; border-collapse: collapse; font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+.log-table th, .log-table td { padding: var(--space-2); border-bottom: 1px solid var(--color-border-light); text-align: left; vertical-align: top; }
+.log-table th { font-weight: var(--fw-bold); color: var(--color-text-secondary); }
+
+/* 태블릿: 목록과 다음 행동을 왼쪽에 쌓고, 상태는 오른쪽에 길게 */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .board {
+    grid-template-columns: 260px minmax(0, 1fr);
+    grid-template-areas: "list state" "next state";
+  }
+  .board__col--state { border-right: 0; }
+  .board__col--next { border-top: 1px solid var(--color-border-light); }
+}
+
+/* 패널 · 휴대폰: 한 칸씩 들어가며 본다 (목록 → 상태) */
+body[data-view="panel"] .board,
+body[data-view="panel"] .conv-board {
+  display: block; padding: 0;
+  background: transparent; border: 0; border-radius: 0;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+body[data-view="panel"] .board__col { padding: 0; border: 0; }
+body[data-view="panel"] .board__col--next { margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--color-border-light); }
+body[data-view="panel"] .board[data-step="list"] .board__col--state,
+body[data-view="panel"] .board[data-step="task"] .board__col--list,
+body[data-view="panel"] .board[data-step="task"] .board__col--next { display: none; }
+body[data-view="panel"] .board__back { display: inline-flex; }
+@media (max-width: 760px) {
+  body[data-view="workspace"] .board { display: block; }
+  body[data-view="workspace"] .board__col { padding: var(--space-4); border: 0; }
+  body[data-view="workspace"] .board__col--next { border-top: 1px solid var(--color-border-light); }
+  body[data-view="workspace"] .board[data-step="list"] .board__col--state,
+  body[data-view="workspace"] .board[data-step="task"] .board__col--list,
+  body[data-view="workspace"] .board[data-step="task"] .board__col--next { display: none; }
+  body[data-view="workspace"] .board__back { display: inline-flex; }
+  .conv-board { padding: var(--space-4); }
+  .conv-row { flex-wrap: wrap; }
+}
+
+/* 다크: 유리 면 경계가 묻히므로 기본 테두리색 1px */
+html[data-theme="dark"] .board,
+html[data-theme="dark"] .conv-board { border-color: var(--color-border-default); }
+html[data-theme="dark"] body[data-view="panel"] .board,
+html[data-theme="dark"] body[data-view="panel"] .conv-board { border: 0; }
+</style>
+</head>
+<body data-view="panel" data-panel="closed">
+
+<!-- 시연용 가상 AI 채팅 화면 -->
+<div class="chat" id="chat">
+  <header class="chat__top">
+    <div class="chat__switch" role="group" aria-label="시연할 AI 화면" data-tabs="pill">
+      <span class="tabs-indicator tabs-indicator--pill" aria-hidden="true"></span>
+      <button type="button" class="chat__switch-btn" data-action="switch-ai" data-ai="ChatGPT">ChatGPT</button>
+      <button type="button" class="chat__switch-btn" data-action="switch-ai" data-ai="Claude">Claude</button>
+      <button type="button" class="chat__switch-btn" data-action="switch-ai" data-ai="Gemini">Gemini</button>
+      <button type="button" class="chat__switch-btn" data-action="switch-ai" data-ai="Perplexity">Perplexity</button>
+    </div>
+    <div class="chat__actions">
+      <span class="exp-tag" id="exp-tag" hidden></span>
+      <button type="button" class="btn btn--text" id="exp-start" data-action="exp-start" hidden>과제 시작</button>
+      <button type="button" class="btn btn--text" data-action="open-log" data-exp hidden>기록 보기</button>
+      <button type="button" class="btn btn--text" data-action="open-guide" data-demo>시연 안내</button>
+      <button type="button" class="btn btn--text" data-action="view-workspace">전체 작업대</button>
+      <button type="button" class="btn btn--primary" id="panel-toggle" data-action="toggle-panel" aria-controls="reflow" aria-expanded="false">REFLOW 열기</button>
+    </div>
+  </header>
+  <aside class="chat__nav" aria-label="이 AI의 대화 목록">
+    <p class="chat__ai" id="chat-ai"></p>
+    <p class="chat__nav-label" id="chat-recent-label">최근 대화</p>
+    <nav class="chat__recent" id="chat-recent" aria-labelledby="chat-recent-label"></nav>
+  </aside>
+  <main class="chat__main">
+    <section class="chat__intro" aria-label="REFLOW 소개" data-demo>
+      <p class="chat__intro-brand">REFLOW</p>
+      <h2 class="chat__intro-title">여러 AI 대화를 오가도, 하던 작업을 끝까지 이어가도록</h2>
+      <p class="chat__intro-desc">대화별 목표 · 정한 것 · 남은 일과 진행 상태를 확인하고, 관련 대화로 바로 돌아가세요.</p>
+    </section>
+    <section class="chat__body" aria-labelledby="chat-title">
+      <p class="chat__context">가상 채팅 화면 · 7조 시연</p>
+      <h1 class="chat__title" id="chat-title" tabindex="-1"></h1>
+      <p class="chat__resumed" id="chat-resumed" role="status" hidden></p>
+      <ol class="chat__thread" id="chat-thread" aria-label="현재 대화"></ol>
+      <div class="chat__reflow" id="chat-reflow" hidden></div>
+    </section>
+    <form class="chat__composer" id="chat-form">
+      <div class="chat__composer-box">
+        <textarea class="chat__input" id="chat-input" rows="1" maxlength="280" placeholder="이 대화에서 이어서 쓸 내용" aria-label="메시지 입력"></textarea>
+        <button type="submit" class="btn btn--secondary">보내기</button>
+      </div>
+      <p class="chat__note">입력한 내용은 시연 화면에만 보여요.</p>
+    </form>
+  </main>
+</div>
+
+<!-- REFLOW: data-view="panel"이면 채팅 위 패널, "workspace"면 전체 작업대 -->
+<section class="reflow" id="reflow" aria-label="REFLOW" hidden>
+  <div class="reflow__panel-head">
+    <h2 class="reflow__panel-title">REFLOW</h2>
+    <div class="reflow__panel-actions">
+      <button type="button" class="btn btn--text btn--small" data-action="view-workspace">전체 작업대</button>
+      <button type="button" class="icon-btn" id="panel-close" data-action="close-panel" aria-label="패널 닫기">
+        <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>
+      </button>
+    </div>
+  </div>
+  <header class="reflow__header">
+    <div class="reflow__header-inner">
+      <span class="reflow__brand">REFLOW</span>
+      <div class="reflow__header-meta">
+        <span class="reflow__course">사용자 경험과 시스템 · 7조</span>
+        <div class="theme-toggle" role="group" aria-label="화면 테마" data-tabs="pill">
+          <span class="tabs-indicator tabs-indicator--pill" aria-hidden="true"></span>
+          <button type="button" class="theme-toggle__btn" data-action="theme" data-theme="light" aria-pressed="true">라이트</button>
+          <button type="button" class="theme-toggle__btn" data-action="theme" data-theme="dark" aria-pressed="false">다크</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <div class="reflow__inner">
+    <div class="reflow__intro">
+      <div>
+        <h1 class="reflow__title" id="reflow-title">작업 현황</h1>
+        <p class="reflow__desc" id="reflow-desc">여러 AI 대화의 진행 상황을 한눈에 보고, 다음 작업을 골라 이어가세요.</p>
+      </div>
+      <div class="reflow__intro-actions">
+        <button type="button" class="btn btn--text" data-action="open-guide" data-demo>시연 안내</button>
+        <button type="button" class="btn btn--secondary" data-action="view-panel">채팅 화면</button>
+      </div>
+    </div>
+
+    <!-- 조건 C(기본): 덱 10장 주요 화면 -->
+    <div class="board" id="board" data-step="list">
+      <section class="board__col board__col--list" aria-labelledby="col-list-title">
+        <div class="board__head">
+          <h2 class="board__heading" id="col-list-title"><span class="board__step">01</span>작업 목록</h2>
+          <button type="button" class="btn btn--secondary btn--small" data-action="add-conv">대화 추가</button>
+        </div>
+        <div class="filter-bar__search board__search" role="search">
+          <svg class="icon filter-bar__search-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3 3"/></svg>
+          <input class="filter-bar__input" id="search" type="search" placeholder="작업, 목표, 정한 것에서 찾기" aria-label="작업 검색" autocomplete="off">
+        </div>
+        <p class="board__count" id="count" role="status"></p>
+        <ul class="task-list" id="task-list"></ul>
+      </section>
+      <section class="board__col board__col--state" aria-labelledby="col-state-title">
+        <button type="button" class="btn btn--text btn--small board__back" data-action="back-to-list"><span aria-hidden="true">←</span> 작업 목록</button>
+        <h2 class="board__heading" id="col-state-title" tabindex="-1"><span class="board__step">02</span>작업 상태</h2>
+        <div id="task-state"></div>
+      </section>
+      <section class="board__col board__col--next" aria-labelledby="col-next-title">
+        <h2 class="board__heading" id="col-next-title"><span class="board__step">03</span>다음 행동</h2>
+        <ol class="next-list" id="next-list"></ol>
+      </section>
+    </div>
+
+    <!-- 조건 A · B: 대화 목록 / 일반 요약 -->
+    <section class="conv-board" id="conv-board" aria-labelledby="conv-board-title" hidden>
+      <h2 class="board__heading" id="conv-board-title"></h2>
+      <div class="filter-bar__search board__search" role="search">
+        <svg class="icon filter-bar__search-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3 3"/></svg>
+        <input class="filter-bar__input" id="conv-search" type="search" aria-label="대화 검색" autocomplete="off">
+      </div>
+      <p class="board__count" id="conv-count" role="status"></p>
+      <ol class="conv-list" id="conv-list"></ol>
+    </section>
+
+    <p class="reflow__foot">시연용 가상 대화예요. 바꾼 내용은 새로 고치면 처음 상태로 돌아가요.</p>
+  </div>
+</section>
+
+<!-- 근거 보기 (작업 상태 + 관련 대화 원문) / 원문 보기 (대화 하나) -->
+<dialog class="modal" id="detail-modal" aria-labelledby="detail-title">
+  <div class="modal__scrim" data-action="close-modal"></div>
+  <div class="modal__box" id="detail-box"></div>
+</dialog>
+
+<!-- 상태 수정 -->
+<dialog class="modal" id="edit-modal" aria-labelledby="edit-title">
+  <div class="modal__scrim" data-action="close-modal"></div>
+  <form class="modal__box modal__box--small edit-form" id="edit-form" novalidate></form>
+</dialog>
+
+<!-- 대화 추가 -->
+<dialog class="modal" id="add-modal" aria-labelledby="add-title">
+  <div class="modal__scrim" data-action="close-modal"></div>
+  <form class="modal__box modal__box--small edit-form" id="add-form" novalidate></form>
+</dialog>
+
+<!-- 실험 기록 -->
+<dialog class="modal" id="log-modal" aria-labelledby="log-title">
+  <div class="modal__scrim" data-action="close-modal"></div>
+  <div class="modal__box modal__box--small" id="log-box"></div>
+</dialog>
+
+<!-- 시연 안내 -->
+<dialog class="modal" id="guide-modal" aria-labelledby="guide-title">
+  <div class="modal__scrim" data-action="close-modal"></div>
+  <div class="modal__box modal__box--small">
+    <header class="modal__head">
+      <div class="modal__heading">
+        <h2 class="modal__title" id="guide-title">1분 시연 · 사용 흐름</h2>
+      </div>
+      <button type="button" class="icon-btn" data-action="close-modal" aria-label="닫기">
+        <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>
+      </button>
+    </header>
+    <div class="modal__body guide-copy">
+      <ol>
+        <li><strong>작업 중단</strong> — ChatGPT ‘발표 구성안 A·B 비교’ 대화 끝에서 <strong>상태 초안 정리</strong>를 누릅니다.</li>
+        <li><strong>사용자 확인</strong> — 목표 · 정한 것 · 남은 일을 눌러 근거를 보고, <strong>확인했어요</strong> 또는 <strong>상태 수정</strong>을 누릅니다.</li>
+        <li><strong>시간 경과</strong> — <strong>전체 작업대</strong>에서 업무 · 여행 작업을 살피고, 여행은 다음 행동의 <strong>완료로 바꾸기</strong>로 직접 바꿉니다.</li>
+        <li><strong>작업 재개</strong> — 다음 행동의 <strong>B안 검토하기 → 이어가기</strong>로 그 대화에 돌아갑니다.</li>
+      </ol>
+      <p>다른 AI에서 나눈 대화는 작업 목록의 <strong>대화 추가</strong>로 작업에 연결할 수 있어요. AI 화면과 대화는 모두 시연용입니다.</p>
+      <details class="guide-extra">
+        <summary>실험 조건으로 열기</summary>
+        <p>같은 과제를 세 가지 화면으로 비교합니다. 조건마다 올바르게 재개하기까지 걸린 시간과 상태 수정 시간을 기록해요.</p>
+        <ul class="guide-links">
+          <li><a href="?condition=a">A · 대화 목록</a> — 원문에서 찾아보기</li>
+          <li><a href="?condition=b">B · 일반 요약</a> — 대화 내용 요약 보기</li>
+          <li><a href="?condition=c">C · 작업 상태</a> — 판단과 다음 할 일 보기</li>
+        </ul>
+      </details>
+    </div>
+    <footer class="modal__foot">
+      <button type="button" class="btn btn--secondary" data-action="close-modal">닫기</button>
+      <button type="button" class="btn btn--primary" data-action="guided-start">1단계 시작</button>
+    </footer>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden>
+  <span id="toast-text"></span>
+  <button type="button" class="toast__action" id="toast-action" hidden>실행 취소</button>
+</div>
+
+<noscript><p>작업 상태와 대화 원문을 보려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+
+<script>
+"use strict";
+
+/* ==========================================================================
+   1) 더미 데이터 — 덱 2장 타임라인(09:00 팀 과제 → 09:20 업무 → 09:40 여행)
+   ========================================================================== */
+const AIS = ["ChatGPT", "Claude", "Gemini", "Perplexity"];
+const SECTIONS = [
+  { key: "goal", label: "목표", hint: "무엇을 하려 했나", to: "목표로" },
+  { key: "decided", label: "정한 것", hint: "어디까지 정했나", to: "정한 것으로" },
+  { key: "remaining", label: "남은 일", hint: "무엇부터 할까", to: "남은 일로" }
+];
+const PROGRESS = [
+  { key: "review", label: "검토 중", to: "검토 중으로" },
+  { key: "waiting", label: "응답 대기", to: "응답 대기로" },
+  { key: "hold", label: "보류", to: "보류로" },
+  { key: "done", label: "완료", to: "완료로" }
+];
+const PROGRESS_ORDER = { review: 0, waiting: 1, hold: 2, done: 3 };
+const CHECK_LABELS = { draft: "확인 전", checked: "확인함", edited: "내가 고침" };
+const CONDITIONS = { a: "A · 대화 목록", b: "B · 일반 요약", c: "C · 작업 상태" };
+
+/* 진행 상태(status)는 사용자가 고른다. AI 초안은 바꾸지 않는다.
+   확인 여부(check)는 AI 초안을 사용자가 검증했는지: draft → checked / edited */
+const tasks = [
+  {
+    id: "t01", title: "팀 과제 발표 구성", status: "review", check: "draft",
+    drafted: false, // 시연 1단계: 채팅에서 '상태 초안 정리'를 눌러야 상태가 생긴다
+    updatedAt: "2026-11-27T09:12",
+    goal: [{ text: "15분 안에 실험 설계가 왜 필요한지 설득하기", evidence: ["v01:m1"] }],
+    decided: [
+      { text: "A안 제외 — 실험 결과가 없어 뒷부분이 비어요", evidence: ["v01:m3"] },
+      { text: "B안(문제 장면 → 설계 → 검증 계획)으로 검토", evidence: ["v01:m2", "v01:m3"] },
+      { text: "근거 연구 두 편을 B안 장표에 넣기", evidence: ["v02:m2", "v02:m3"] }
+    ],
+    remaining: [
+      { text: "B안 검토하기 (장면별 시간 배분)", evidence: ["v01:m5"] },
+      { text: "국내 연구 포함 여부 정하기", evidence: ["v02:m3"] }
+    ]
+  },
+  {
+    id: "t02", title: "주간 업무 보고서", status: "waiting", check: "checked",
+    drafted: true, updatedAt: "2026-11-27T09:32", checkedAt: "2026-11-27T09:33",
+    goal: [{ text: "금요일 오후까지 팀장님께 주간 보고서 내기", evidence: ["v03:m1"] }],
+    decided: [
+      { text: "보고 기간 월~목, 문의 건수 대신 처리 완료 건수", evidence: ["v03:m3"] },
+      { text: "처리 완료 23건, 방문자 지난주 대비 12% 증가", evidence: ["v03:m4"] },
+      { text: "비교 표는 방문자 · 처리 완료 두 줄로 확정", evidence: ["v04:m2", "v04:m3"] }
+    ],
+    remaining: [
+      { text: "팀장님 답 확인 — 신규 고객 수 포함 여부", evidence: ["v03:m5"] },
+      { text: "답에 따라 비교 표에 신규 고객 줄 추가", evidence: ["v04:m3"] }
+    ]
+  },
+  {
+    id: "t03", title: "부산 여행 준비", status: "hold", check: "draft",
+    drafted: true, updatedAt: "2026-11-27T09:56",
+    goal: [{ text: "12월 둘째 주말 부산 1박 숙소 정하기", evidence: ["v05:m1"] }],
+    decided: [
+      { text: "서면역 7분 거리, 조식 포함 숙소로 예약", evidence: ["v05:m3", "v05:m4"] },
+      { text: "부산역에서 서면까지 지하철 1호선", evidence: ["v06:m2", "v06:m3"] }
+    ],
+    remaining: []
+  },
+  {
+    id: "t04", title: "스터디 영어 발표", status: "review", check: "edited",
+    drafted: true, updatedAt: "2026-11-26T21:20", checkedAt: "2026-11-26T21:20",
+    goal: [{ text: "영어 발표 원고를 3분 분량으로 맞추기", evidence: ["v07:m1"] }],
+    decided: [{ text: "두 번째 사례 빼기", evidence: ["v07:m3"] }],
+    remaining: [{ text: "표시한 문장 다섯 개 소리 내어 연습하기", evidence: ["v07:m4"] }]
+  },
+  {
+    id: "t05", title: "12월 이사 준비", status: "done", check: "checked",
+    drafted: true, updatedAt: "2026-11-25T20:40", checkedAt: "2026-11-25T20:40",
+    goal: [{ text: "이사 업체 정해서 계약하기", evidence: ["v08:m1"] }],
+    decided: [{ text: "포장이사 포함 업체로 계약, 12월 20일", evidence: ["v08:m3"] }],
+    remaining: []
+  }
+];
+
+const conversations = [
+  {
+    id: "v01", taskId: "t01", ai: "ChatGPT", title: "발표 구성안 A·B 비교", at: "2026-11-27T09:12", url: "",
+    summary: "발표 구성 두 가지(A안 · B안)를 비교한 대화예요. 실험 결과, 첫 장면 사례, 시간 배분 이야기가 나왔어요.",
+    messages: [
+      { id: "m1", role: "user", text: "다음 주 발표 구성을 짜야 해. 15분 안에 우리 실험 설계가 왜 필요한지 설득하는 게 목적이야." },
+      { id: "m2", role: "ai", text: "두 가지 구성을 제안할게요. A안은 연구 배경 → 실험 → 결과 순서, B안은 문제 장면 → 설계 → 검증 계획 순서예요." },
+      { id: "m3", role: "user", text: "A안은 빼자. 아직 실험 결과가 없어서 뒷부분이 비어. B안으로 검토해 볼게." },
+      { id: "m4", role: "ai", text: "B안이면 첫 장면의 사례가 중요해요. 여러 AI를 오가다 이전 판단을 다시 찾는 장면이 잘 맞아요." },
+      { id: "m5", role: "user", text: "좋아. 장면별 시간 배분은 B안 검토하면서 정할게. 일단 보고서 쓰러 가야 해." }
+    ]
+  },
+  {
+    id: "v02", taskId: "t01", ai: "Perplexity", title: "작업 재개 선행연구 찾기", at: "2026-11-27T09:08", url: "",
+    summary: "중단 뒤 작업 재개와 관련된 연구를 찾은 대화예요. 국내 연구 이야기도 나왔어요.",
+    messages: [
+      { id: "m1", role: "user", text: "발표 첫 장면에 근거로 쓸 연구가 있을까? 하던 일을 멈췄다가 돌아오는 상황이야." },
+      { id: "m2", role: "ai", text: "Altmann과 Trafton(2002)은 중단 뒤 목표를 다시 떠올리는 데 관련 단서가 도움이 된다고 봐요. Borst 등(2015)은 두 과제가 모두 중간 정보를 요구하면 전환이 더 어려워진다고 설명해요." },
+      { id: "m3", role: "user", text: "두 편을 B안 근거 장표에 넣자. 국내 연구도 넣을지는 조원들이랑 정할게." }
+    ]
+  },
+  {
+    id: "v03", taskId: "t02", ai: "Claude", title: "주간 보고서 수치 정리", at: "2026-11-27T09:24", url: "",
+    summary: "주간 보고서에 넣을 수치를 정리한 대화예요. 보고 기간, 방문자 · 처리 건수, 신규 고객 수 이야기가 나왔어요.",
+    messages: [
+      { id: "m1", role: "user", text: "이번 주 업무 보고서 정리 도와줘. 금요일 오후까지 팀장님께 내야 해." },
+      { id: "m2", role: "ai", text: "지난주 양식대로면 방문자 수, 문의 건수, 처리 중인 요청 세 가지 수치를 넣으면 돼요." },
+      { id: "m3", role: "user", text: "조건이 바뀌었어. 이번 주부터 보고 기간은 월~목이고, 문의 건수 대신 처리 완료 건수를 넣으래." },
+      { id: "m4", role: "ai", text: "그럼 월~목 기준 처리 완료는 23건이고, 방문자는 지난주 같은 기간보다 12% 늘었어요." },
+      { id: "m5", role: "user", text: "신규 고객 수도 넣어야 하는지 팀장님께 물어봤어. 답 오면 마저 쓸게." }
+    ]
+  },
+  {
+    id: "v04", taskId: "t02", ai: "Gemini", title: "지난주 대비 비교 표", at: "2026-11-27T09:32", url: "",
+    summary: "보고서에 넣을 지난주 대비 비교 표를 만든 대화예요.",
+    messages: [
+      { id: "m1", role: "user", text: "보고서에 넣을 지난주 대비 비교 표를 만들어줘. 기간은 월~목이야." },
+      { id: "m2", role: "ai", text: "방문자, 처리 완료 건수 두 줄로 지난주 · 이번 주 · 증감률 칸을 만들었어요." },
+      { id: "m3", role: "user", text: "좋아, 표는 이걸로 확정. 신규 고객 줄은 답 오면 추가할게." }
+    ]
+  },
+  {
+    id: "v05", taskId: "t03", ai: "Gemini", title: "부산 숙소 조건 비교", at: "2026-11-27T09:56", url: "",
+    summary: "부산 숙소 두 곳의 위치와 조식 조건을 비교한 대화예요. 친구 일정과 예약 이야기가 나왔어요.",
+    messages: [
+      { id: "m1", role: "user", text: "12월 둘째 주말에 부산 1박 숙소 찾고 있어. 서면역 근처, 조식 포함이면 좋겠어." },
+      { id: "m2", role: "ai", text: "조건에 맞는 곳은 두 곳이에요. 한 곳은 역에서 3분이지만 조식이 따로고, 다른 곳은 7분 거리에 조식이 포함돼요." },
+      { id: "m3", role: "user", text: "조식 포함인 곳으로 하자. 근데 친구 일정 확인 전이라 예약은 잠깐 보류할게." },
+      { id: "m4", role: "user", text: "친구가 된대서 방금 조식 포함인 곳으로 예약했어." },
+      { id: "m5", role: "ai", text: "예약 확인됐어요. 체크인은 오후 3시부터예요." }
+    ]
+  },
+  {
+    id: "v06", taskId: "t03", ai: "Perplexity", title: "부산역에서 서면 가는 법", at: "2026-11-27T09:45", url: "",
+    summary: "부산역에서 서면까지 가는 방법을 찾은 대화예요.",
+    messages: [
+      { id: "m1", role: "user", text: "부산역에서 서면까지 어떻게 가는 게 제일 빨라?" },
+      { id: "m2", role: "ai", text: "지하철 1호선으로 15분쯤 걸려요. 서면역에서 내리면 돼요." },
+      { id: "m3", role: "user", text: "그걸로 갈게." }
+    ]
+  },
+  {
+    id: "v07", taskId: "t04", ai: "Claude", title: "영어 발표 원고 다듬기", at: "2026-11-26T21:20", url: "",
+    summary: "영어 발표 원고 길이를 줄이고 발음 연습 문장을 고른 대화예요.",
+    messages: [
+      { id: "m1", role: "user", text: "스터디 영어 발표 원고를 3분 분량으로 줄이고 싶어." },
+      { id: "m2", role: "ai", text: "지금 원고는 4분 30초쯤이에요. 사례 하나를 빼면 3분에 맞출 수 있어요." },
+      { id: "m3", role: "user", text: "두 번째 사례를 빼자. 발음 연습할 문장도 골라줘." },
+      { id: "m4", role: "ai", text: "틀리기 쉬운 문장 다섯 개를 표시해 뒀어요. 소리 내어 두세 번씩 읽어 보세요." }
+    ]
+  },
+  {
+    id: "v08", taskId: "t05", ai: "ChatGPT", title: "이사 업체 견적 비교", at: "2026-11-25T20:40", url: "",
+    summary: "이사 업체 견적 두 곳을 비교한 대화예요.",
+    messages: [
+      { id: "m1", role: "user", text: "이사 업체 견적 두 곳 받았어. 어디로 할지 같이 비교해 줘." },
+      { id: "m2", role: "ai", text: "한 곳은 포장이사, 다른 곳은 반포장이에요. 짐이 많지 않다면 반포장도 충분해요." },
+      { id: "m3", role: "user", text: "포장이사 포함인 곳으로 계약했어. 날짜는 12월 20일." }
+    ]
+  }
+];
+
+/* ==========================================================================
+   2) 상태(state) · 실험 조건
+   ========================================================================== */
+const params = new URLSearchParams(location.search);
+const condition = Object.hasOwn(CONDITIONS, params.get("condition")) ? params.get("condition") : null;
+// a: 대화 목록, b: 일반 요약, c(또는 조건 없음): 작업 상태
+const mode = condition === "a" ? "list" : condition === "b" ? "summary" : "task";
+// 실험에서는 모든 작업의 상태가 이미 정리된 채로 시작한다 (재개만 비교)
+if (condition) tasks.forEach((task) => { task.drafted = true; });
+
+const state = {
+  view: params.get("view") === "workspace" ? "workspace" : "panel",
+  panelOpen: false,
+  query: "",
+  taskId: "t01",        // 02 작업 상태에 보이는 작업
+  step: "list",         // 패널 · 휴대폰에서 지금 보는 단계: list | task
+  detail: null,         // 근거 보기: { type: "task" | "conv", id }
+  editId: null,
+  editStartedAt: 0,
+  hostId: "v01",        // 가상 채팅 화면에 떠 있는 대화
+  resumed: false,       // REFLOW에서 이어 왔는지
+  drafts: {},           // 가상 채팅에 입력한 메시지
+  chatMounted: false
+};
+
+const $ = (id) => document.getElementById(id);
+const detailModal = $("detail-modal");
+const editModal = $("edit-modal");
+const addModal = $("add-modal");
+const logModal = $("log-modal");
+const guideModal = $("guide-modal");
+const MODALS = [detailModal, editModal, addModal, logModal, guideModal];
+const ICON_CLOSE = '<svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>';
+const DEMO_CONV_ID = "v01"; // 시연 1단계 · 발표 구성안 A·B 비교
+const THEME_KEY = "reflow-theme";
+let toastTimer;
+let addedCount = 0;
+
+/* 실험 기록: '과제 시작'부터 잰 초 단위 시간 */
+const EVENT_LABELS = {
+  start: "과제 시작", "open-panel": "REFLOW 열기", "select-task": "작업 선택",
+  evidence: "근거 보기", source: "원문 보기", resume: "대화로 이어가기",
+  "edit-open": "상태 수정 열기", "edit-save": "상태 수정 저장",
+  check: "확인했어요", status: "진행 상태 변경"
+};
+const pageStart = performance.now();
+let runStart = null;
+const events = [];
+
+function track(type, detail = {}) {
+  if (!condition) return;
+  const sec = Number(((performance.now() - (runStart ?? pageStart)) / 1000).toFixed(1));
+  events.push({ sec, type, ...detail });
+}
+
+function setTheme(theme) {
+  const next = theme === "dark" ? "dark" : "light";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+  document.querySelectorAll('[data-action="theme"]').forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(btn.dataset.theme === next));
+  });
+  syncAllTabIndicators();
+}
+
+function initTheme() {
+  let saved = "light";
+  try { saved = localStorage.getItem(THEME_KEY) || saved; } catch (_) {}
+  setTheme(saved);
+}
+
+/* Apex animated-tabs: 활성 탭 위치를 따라가는 슬라이딩 인디케이터 */
+function syncTabIndicator(group) {
+  if (!(group instanceof Element)) return;
+  const indicator = group.querySelector(":scope > .tabs-indicator");
+  const active = group.querySelector(':scope > [aria-pressed="true"]');
+  if (!indicator || !active) {
+    if (indicator) indicator.style.opacity = "0";
+    return;
+  }
+  const groupRect = group.getBoundingClientRect();
+  const activeRect = active.getBoundingClientRect();
+  // 탭 묶음이 옆으로 밀려 있으면(휴대폰) 그만큼 더해야 인디케이터가 같은 버튼 밑에 온다
+  const x = activeRect.left - groupRect.left + group.scrollLeft;
+  const isUnderline = group.dataset.tabs === "underline";
+  const height = isUnderline ? 2 : activeRect.height;
+  const y = isUnderline
+    ? activeRect.bottom - groupRect.top - height
+    : activeRect.top - groupRect.top;
+  indicator.style.width = `${activeRect.width}px`;
+  indicator.style.height = `${height}px`;
+  indicator.style.transform = `translate(${x}px, ${y}px)`;
+  indicator.style.opacity = "1";
+}
+
+function syncAllTabIndicators() {
+  document.querySelectorAll("[data-tabs]").forEach(syncTabIndicator);
+}
+
+function initTabIndicators() {
+  syncAllTabIndicators();
+  document.querySelectorAll("[data-tabs]").forEach((group) => {
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => syncTabIndicator(group));
+    ro.observe(group);
+  });
+  window.addEventListener("resize", syncAllTabIndicators);
+}
+
+/* ==========================================================================
+   3) 조회 · 렌더 함수
+   ========================================================================== */
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+
+function pad(n) { return String(n).padStart(2, "0"); }
+
+function nowIso() {
+  const d = new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function formatTime(iso) {
+  const [date, time] = iso.split("T");
+  if (date === nowIso().split("T")[0]) return `오늘 ${time}`;
+  const [, month, day] = date.split("-");
+  return `${Number(month)}월 ${Number(day)}일 ${time}`;
+}
+
+const getTask = (id) => tasks.find((task) => task.id === id);
+const getConv = (id) => conversations.find((conv) => conv.id === id);
+const byRecent = (a, b) => (b.at || b.updatedAt).localeCompare(a.at || a.updatedAt);
+
+function convsOf(taskId) {
+  return conversations.filter((conv) => conv.taskId === taskId).sort(byRecent);
+}
+
+function progressLabel(key) { return PROGRESS.find((item) => item.key === key).label; }
+
+/* 이어갈 대화: 남은 일 첫 줄의 근거가 있는 대화, 없으면 가장 최근 대화 */
+function resumeConvOf(task) {
+  const ref = task.remaining[0]?.evidence[0];
+  const fromRef = ref && getConv(ref.split(":")[0]);
+  return fromRef || convsOf(task.id)[0] || null;
+}
+
+function getVisibleTasks() {
+  const tokens = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return tasks
+    .filter((task) => {
+      const lines = task.drafted ? SECTIONS.flatMap((s) => task[s.key].map((item) => item.text)) : [];
+      const haystack = [task.title, progressLabel(task.status), ...lines].join(" ").toLowerCase();
+      return tokens.every((token) => haystack.includes(token));
+    })
+    .sort((a, b) => PROGRESS_ORDER[a.status] - PROGRESS_ORDER[b.status] || b.updatedAt.localeCompare(a.updatedAt));
+}
+
+/* 03 다음 행동: 완료가 아닌 작업마다 하나씩 (덱 10장: B안 검토하기 · 대기 중인 업무 확인 · 완료 상태 직접 변경) */
+function getNextActions() {
+  return tasks
+    .filter((task) => task.status !== "done")
+    .sort((a, b) => PROGRESS_ORDER[a.status] - PROGRESS_ORDER[b.status] || b.updatedAt.localeCompare(a.updatedAt))
+    .map((task) => {
+      if (!task.drafted) {
+        return hasAiDraft(task)
+          ? { task, kind: "draft", text: "상태 초안 정리하기", detail: "대화를 목표 · 정한 것 · 남은 일로 정리해요" }
+          : { task, kind: "draft", text: "작업 상태 적기", detail: "새로 추가한 대화라 AI 초안이 없어요" };
+      }
+      if (task.status === "waiting") return { task, kind: "go", text: "대기 중인 업무 확인", detail: task.remaining[0]?.text || "" };
+      if (!task.remaining.length) return { task, kind: "done", text: "완료 상태 직접 변경", detail: "남은 일이 없어요" };
+      return { task, kind: "go", text: task.remaining[0].text, detail: "" };
+    });
+}
+
+/* 새로 추가한 대화로 만든 작업은 AI 초안이 없어 사용자가 직접 적는다 */
+function hasAiDraft(task) {
+  return SECTIONS.some((section) => task[section.key].length);
+}
+
+function isDrillIn() {
+  return state.view === "panel" || window.matchMedia("(max-width: 760px)").matches;
+}
+
+function renderProgress(task) {
+  return `<span class="status-badge" data-progress="${task.status}">${progressLabel(task.status)}</span>`;
+}
+
+function renderCheckFlag(task) {
+  if (!task.drafted) return '<span class="check-flag" data-check="none">초안 없음</span>';
+  return `<span class="check-flag" data-check="${task.check}">${CHECK_LABELS[task.check]}</span>`;
+}
+
+/* 주소가 있는 대화는 원래 AI 화면을 새 창으로, 없으면 가상 채팅 화면으로 */
+function renderGoButton(conv, variant, label) {
+  if (!conv) return "";
+  const aria = `${escapeHtml(conv.ai)} ‘${escapeHtml(conv.title)}’ 대화로 ${label === "이어가기" ? "이어가기" : "가기"}`;
+  if (conv.url) {
+    return `<a class="btn ${variant}" href="${escapeHtml(conv.url)}" target="_blank" rel="noopener noreferrer" data-action="go-link" data-conv="${conv.id}" aria-label="${aria} (새 창)">${label}</a>`;
+  }
+  return `<button type="button" class="btn ${variant}" data-action="go" data-conv="${conv.id}" aria-label="${aria}">${label}</button>`;
+}
+
+function renderView() {
+  const panel = $("reflow");
+  document.body.dataset.view = state.view;
+  document.body.dataset.panel = state.panelOpen ? "open" : "closed";
+  // 패널 모드에서는 transform으로 열고 닫으므로 hidden을 쓰지 않는다
+  panel.hidden = false;
+  panel.toggleAttribute("inert", state.view === "panel" && !state.panelOpen);
+  panel.setAttribute("aria-hidden", String(state.view === "panel" && !state.panelOpen));
+  $("panel-toggle").setAttribute("aria-expanded", String(state.panelOpen));
+  $("panel-toggle").textContent = state.panelOpen ? "REFLOW 닫기" : "REFLOW 열기";
+}
+
+function renderChat() {
+  const conv = getConv(state.hostId);
+  const sameAi = conversations.filter((item) => item.ai === conv.ai).sort(byRecent);
+  $("chat-ai").textContent = conv.ai;
+  $("chat-title").textContent = conv.title;
+  document.querySelectorAll('[data-action="switch-ai"]').forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.ai === conv.ai));
+  });
+  $("chat-recent").innerHTML = sameAi.map((item) =>
+    `<button type="button" class="chat__recent-item" data-action="open-chat" data-conv="${item.id}" aria-current="${item.id === conv.id}">${escapeHtml(item.title)}</button>`
+  ).join("");
+  const messages = conv.messages.concat(state.drafts[conv.id] || []);
+  $("chat-thread").innerHTML = messages.length
+    ? messages.map((message) => {
+        const isUser = message.role === "user";
+        return `<li class="chat__turn${isUser ? " chat__turn--user" : ""}"><span class="chat__role">${isUser ? "나" : escapeHtml(conv.ai)}</span><p class="chat__text">${escapeHtml(message.text)}</p></li>`;
+      }).join("")
+    : '<li class="chat__empty">시연용으로 추가한 대화예요. 원문은 대화 주소에서 볼 수 있어요.</li>';
+  renderResumed(conv);
+  renderChatReflow(conv);
+  const switchGroup = document.querySelector(".chat__switch");
+  switchGroup.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  syncTabIndicator(switchGroup);
+  if (state.chatMounted && !prefersReducedMotion()) {
+    $("chat-thread").animate(
+      [{ opacity: 0.55 }, { opacity: 1 }],
+      { duration: 200, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
+    );
+  }
+  state.chatMounted = true;
+}
+
+/* 덱 9장 04 작업 재개: 돌아온 대화 위에 남은 일 첫 줄을 다시 보여 준다 */
+function renderResumed(conv) {
+  const box = $("chat-resumed");
+  box.hidden = !state.resumed;
+  if (!state.resumed) return;
+  const task = getTask(conv.taskId);
+  const next = mode === "task" && task?.drafted ? task.remaining[0]?.text : "";
+  box.textContent = next
+    ? `REFLOW에서 이어 온 대화예요. 남은 일: ${next}`
+    : "REFLOW에서 이어 온 대화예요. 여기서 이어서 작업해 보세요.";
+}
+
+/* 덱 9장 01 작업 중단: 대화 끝에서 상태 초안 정리를 제안한다 (시연에서만. 실험은 REFLOW 화면만 비교) */
+function renderChatReflow(conv) {
+  const box = $("chat-reflow");
+  const task = getTask(conv.taskId);
+  box.hidden = Boolean(condition) || !task;
+  if (box.hidden) return;
+  const title = escapeHtml(task.title);
+  box.innerHTML = task.drafted
+    ? `<p class="chat__reflow-text"><span class="chat__reflow-brand">REFLOW</span>‘${title}’ 작업 · ${progressLabel(task.status)} · ${CHECK_LABELS[task.check]}</p>
+       <button type="button" class="btn btn--secondary btn--small" data-action="show-task" data-task="${task.id}">상태 보기</button>`
+    : `<p class="chat__reflow-text"><span class="chat__reflow-brand">REFLOW</span>다른 일로 넘어가기 전에, 지금까지의 대화를 ‘${title}’ 작업 상태로 정리해 둘까요?</p>
+       <button type="button" class="btn btn--primary btn--small" data-action="draft" data-task="${task.id}">상태 초안 정리</button>`;
+}
+
+function renderBoard() {
+  if (mode === "task") {
+    $("board").dataset.step = state.step;
+    renderTaskList();
+    renderTaskState();
+    renderNext();
+  } else {
+    renderConvList();
+  }
+}
+
+function renderTaskList() {
+  const list = getVisibleTasks();
+  $("count").textContent = `작업 ${list.length}개`;
+  if (!list.length) {
+    $("task-list").innerHTML = `<li class="board__empty">조건에 맞는 작업이 없어요
+      <button type="button" class="btn btn--secondary btn--small" data-action="reset-search">검색 지우기</button></li>`;
+    return;
+  }
+  $("task-list").innerHTML = list.map((task) => `<li>
+      <button type="button" class="task-row" data-action="select-task" data-task="${task.id}"${task.id === state.taskId ? ' aria-current="true"' : ""}>
+        <span class="task-row__title">${escapeHtml(task.title)}</span>
+        <span class="task-row__meta">${renderProgress(task)}${renderCheckFlag(task)}<time datetime="${task.updatedAt}">${formatTime(task.updatedAt)}</time></span>
+      </button>
+    </li>`).join("");
+}
+
+function renderStateSections(task, action) {
+  return SECTIONS.map((section) => {
+    const items = task[section.key];
+    const body = items.length
+      ? `<ul class="state__items">${items.map((item, index) =>
+          `<li><button type="button" class="evidence-item" data-action="${action}" data-task="${task.id}" data-kind="${section.key}" data-index="${index}"${action === "show-evidence" ? ' aria-pressed="false"' : ""}>${escapeHtml(item.text)}</button></li>`
+        ).join("")}</ul>`
+      : '<p class="summary-card__empty">아직 없음</p>';
+    return `<section class="state__section" data-kind="${section.key}">
+      <h4 class="summary-card__label"><span class="summary-card__dot" aria-hidden="true"></span>${section.label}<span class="state__hint">${section.hint}</span></h4>
+      ${body}
+    </section>`;
+  }).join("");
+}
+
+function renderStatusSelect(task, id) {
+  return `<label class="state__field" for="${id}"><span>진행 상태</span>
+    <select class="status-select" id="${id}" data-task="${task.id}">${PROGRESS.map((item) =>
+      `<option value="${item.key}"${item.key === task.status ? " selected" : ""}>${item.label}</option>`).join("")}</select>
+  </label>`;
+}
+
+function renderTaskState() {
+  const task = getTask(state.taskId);
+  const box = $("task-state");
+  if (!task) {
+    box.innerHTML = '<p class="board__empty">작업을 고르면 목표 · 정한 것 · 남은 일을 보여 줘요.</p>';
+    return;
+  }
+  const convs = convsOf(task.id);
+  const head = `<h3 class="state__title">${escapeHtml(task.title)}</h3>
+    <div class="state__bar">
+      ${renderStatusSelect(task, "status-select")}
+      <p class="state__updated">마지막 갱신 <time datetime="${task.updatedAt}">${formatTime(task.updatedAt)}</time></p>
+    </div>`;
+  const convSection = `<section class="state__convs" aria-labelledby="convs-title">
+      <div class="state__convs-head">
+        <h4 class="summary-card__label" id="convs-title">관련 대화<span class="state__hint">${convs.length}개</span></h4>
+        ${mode === "task" && !condition ? `<button type="button" class="btn btn--text btn--small" data-action="add-conv" data-task="${task.id}">대화 연결</button>` : ""}
+      </div>
+      <ul class="conv-rows">${convs.map((conv) => `<li class="conv-row">
+          <div class="conv-row__info">
+            <span class="conv-row__title">${escapeHtml(conv.title)}</span>
+            <span class="conv-row__meta">${escapeHtml(conv.ai)} · <time datetime="${conv.at}">${formatTime(conv.at)}</time></span>
+          </div>
+          ${renderGoButton(conv, "btn--text btn--small", "대화로 가기")}
+        </li>`).join("")}</ul>
+    </section>`;
+
+  if (!task.drafted) {
+    const ai = hasAiDraft(task);
+    box.innerHTML = `${head}
+      <div class="state__empty">
+        <p class="state__empty-title">아직 정리한 상태가 없어요</p>
+        <p class="state__empty-desc">${ai
+          ? "AI가 대화를 목표 · 정한 것 · 남은 일로 정리한 초안을 만들어요. 초안은 확인하고 고칠 수 있어요."
+          : "새로 추가한 대화라 AI 초안이 없어요. 목표 · 정한 것 · 남은 일을 직접 적어 주세요."}</p>
+        <button type="button" class="btn btn--primary btn--small" data-action="draft" data-task="${task.id}">${ai ? "상태 초안 정리" : "직접 적기"}</button>
+      </div>
+      ${convSection}`;
+    return;
+  }
+  const check = task.check === "draft"
+    ? `<div class="state__check" data-check="draft">
+        <p><strong>AI가 정리한 초안이에요.</strong> 원문과 다를 수 있으니 항목을 눌러 근거를 확인해 주세요.</p>
+        <button type="button" class="btn btn--secondary btn--small" data-action="check" data-task="${task.id}">확인했어요</button>
+      </div>`
+    : `<p class="state__check" data-check="${task.check}">${task.check === "edited" ? "내가 고친 상태예요" : "확인한 상태예요"}${task.checkedAt ? ` · <time datetime="${task.checkedAt}">${formatTime(task.checkedAt)}</time>` : ""}</p>`;
+  box.innerHTML = `${head}
+    ${check}
+    <div class="state__sections">${renderStateSections(task, "item-evidence")}</div>
+    <div class="state__actions">
+      <button type="button" class="btn btn--secondary btn--small" data-action="edit" data-task="${task.id}">상태 수정</button>
+      <button type="button" class="btn btn--text btn--small" data-action="evidence" data-task="${task.id}">근거 보기</button>
+    </div>
+    ${convSection}`;
+}
+
+function renderNextButton(action) {
+  const { task, kind } = action;
+  if (kind === "draft") return `<button type="button" class="btn btn--secondary btn--small" data-action="draft" data-task="${task.id}">${hasAiDraft(task) ? "정리하기" : "적기"}</button>`;
+  if (kind === "done") return `<button type="button" class="btn btn--secondary btn--small" data-action="mark-done" data-task="${task.id}">완료로 바꾸기</button>`;
+  return renderGoButton(resumeConvOf(task), "btn--secondary btn--small", "이어가기");
+}
+
+function renderNext() {
+  const actions = getNextActions();
+  $("next-list").innerHTML = actions.length
+    ? actions.map((action) => `<li class="next-item">
+        <p class="next-item__text">${escapeHtml(action.text)}</p>
+        ${action.detail ? `<p class="next-item__detail">${escapeHtml(action.detail)}</p>` : ""}
+        <p class="next-item__meta">
+          <button type="button" class="next-item__task" data-action="select-task" data-task="${action.task.id}">${escapeHtml(action.task.title)}</button>
+          ${renderProgress(action.task)}
+        </p>
+        ${renderNextButton(action)}
+      </li>`).join("")
+    : '<li class="board__empty">남은 행동이 없어요. 모든 작업을 마쳤어요.</li>';
+}
+
+/* 실험 조건 A · B */
+function renderConvList() {
+  const tokens = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const list = conversations
+    .filter((conv) => {
+      const haystack = [conv.title, conv.ai, mode === "summary" ? conv.summary : ""].join(" ").toLowerCase();
+      return tokens.every((token) => haystack.includes(token));
+    })
+    .sort(byRecent);
+  $("conv-count").textContent = `대화 ${list.length}개`;
+  $("conv-list").innerHTML = list.length
+    ? list.map((conv) => `<li class="conv-item">
+        <p class="conv-item__meta">${escapeHtml(conv.ai)} · <time datetime="${conv.at}">${formatTime(conv.at)}</time></p>
+        <h3 class="conv-item__title">${escapeHtml(conv.title)}</h3>
+        ${mode === "summary" ? `<p class="conv-item__summary">${escapeHtml(conv.summary)}</p>` : ""}
+        <div class="conv-item__actions">
+          <button type="button" class="btn btn--text btn--small" data-action="source" data-conv="${conv.id}">원문 보기</button>
+          ${renderGoButton(conv, "btn--secondary btn--small", "대화로 가기")}
+        </div>
+      </li>`).join("")
+    : `<li class="board__empty">조건에 맞는 대화가 없어요
+        <button type="button" class="btn btn--secondary btn--small" data-action="reset-search">검색 지우기</button></li>`;
+}
+
+function renderThread(conv) {
+  if (!conv.messages.length) return '<li class="evidence__none">불러온 원문이 없어요. 대화 주소로 원래 화면에서 확인해 주세요.</li>';
+  return conv.messages.map((message) => {
+    const isUser = message.role === "user";
+    return `<li class="evidence__message${isUser ? " evidence__message--user" : ""}" data-mid="${conv.id}:${message.id}">
+      <div class="evidence__meta"><span>${isUser ? "나" : escapeHtml(conv.ai)}</span><span class="evidence__mark" hidden>근거</span></div>
+      <p class="evidence__bubble">${escapeHtml(message.text)}</p>
+    </li>`;
+  }).join("");
+}
+
+function renderDetail() {
+  const { type, id } = state.detail;
+  if (type === "conv") {
+    const conv = getConv(id);
+    $("detail-box").innerHTML = `
+      <header class="modal__head">
+        <div class="modal__heading">
+          <p class="detail__meta"><span>${escapeHtml(conv.ai)}</span><span aria-hidden="true">·</span><time datetime="${conv.at}">${formatTime(conv.at)}</time></p>
+          <h2 class="modal__title detail__title" id="detail-title">${escapeHtml(conv.title)}</h2>
+        </div>
+        <button type="button" class="icon-btn" data-action="close-modal" aria-label="닫기">${ICON_CLOSE}</button>
+      </header>
+      <div class="detail__body detail__body--single">
+        <section class="evidence" aria-label="대화 원문">
+          <div class="evidence__list"><ol class="evidence__thread">${renderThread(conv)}</ol></div>
+        </section>
+      </div>
+      <footer class="modal__foot">
+        <button type="button" class="btn btn--secondary" data-action="close-modal">닫기</button>
+        ${renderGoButton(conv, "btn--primary", "대화로 가기")}
+      </footer>`;
+    return;
+  }
+  const task = getTask(id);
+  // 원문은 시간 순으로 읽어야 흐름이 보인다
+  const convs = convsOf(task.id).slice().reverse();
+  const notice = task.check === "draft"
+    ? '<p class="detail__notice">AI가 정리한 초안이에요. 항목을 눌러 근거가 된 원문을 확인해 주세요.</p>'
+    : "";
+  $("detail-box").innerHTML = `
+    <header class="modal__head">
+      <div class="modal__heading">
+        <p class="detail__meta">${renderProgress(task)}${renderCheckFlag(task)}<span>마지막 갱신 <time datetime="${task.updatedAt}">${formatTime(task.updatedAt)}</time></span></p>
+        <h2 class="modal__title detail__title" id="detail-title">${escapeHtml(task.title)}</h2>
+      </div>
+      <button type="button" class="icon-btn" data-action="close-modal" aria-label="닫기">${ICON_CLOSE}</button>
+    </header>
+    <div class="detail__body" data-task="${task.id}">
+      <section class="detail__summary" aria-label="작업 상태">
+        ${notice}
+        ${renderStateSections(task, "show-evidence")}
+        <p class="detail__hint" id="detail-hint" role="status">항목을 누르면 근거가 된 원문을 강조해요.</p>
+        <div class="detail__actions">
+          <button type="button" class="btn btn--text" data-action="edit" data-task="${task.id}">상태 수정</button>
+          ${task.check === "draft" ? `<button type="button" class="btn btn--secondary" data-action="check" data-task="${task.id}">확인했어요</button>` : ""}
+        </div>
+      </section>
+      <section class="evidence" aria-labelledby="evidence-title">
+        <h3 class="evidence__title" id="evidence-title">관련 대화 원문</h3>
+        <div class="evidence__list">${convs.map((conv) => `<section class="evidence__conv" aria-label="${escapeHtml(conv.ai)} · ${escapeHtml(conv.title)}">
+            <div class="evidence__conv-head">
+              <p class="evidence__conv-title">${escapeHtml(conv.ai)} · ${escapeHtml(conv.title)}</p>
+              ${renderGoButton(conv, "btn--text btn--small", "대화로 가기")}
+            </div>
+            <ol class="evidence__thread">${renderThread(conv)}</ol>
+          </section>`).join("")}</div>
+      </section>
+    </div>`;
+}
+
+/* '옮기기'는 지금 칸을 뺀 나머지 두 칸만 고를 수 있다. 고르면 그 줄이 바로 그 칸으로 간다 */
+function renderMoveOptions(sectionKey) {
+  return '<option value="" selected>옮기기</option>' + SECTIONS
+    .filter((section) => section.key !== sectionKey)
+    .map((section) => `<option value="${section.key}">${section.to}</option>`)
+    .join("");
+}
+
+function renderEditLine(sectionKey, item) {
+  const sectionLabel = SECTIONS.find((section) => section.key === sectionKey).label;
+  return `<div class="edit-form__line">
+    <input class="edit-form__input" type="text" maxlength="80" value="${escapeHtml(item.text)}" data-evidence="${escapeHtml(item.evidence.join(","))}" aria-label="${sectionLabel} 항목">
+    <select class="edit-form__move" aria-label="이 항목을 다른 칸으로 옮기기">${renderMoveOptions(sectionKey)}</select>
+    <button type="button" class="btn btn--text btn--small" data-action="remove-line" aria-label="${sectionLabel} 줄 삭제">삭제</button>
+  </div>`;
+}
+
+function moveEditLine(select) {
+  const toKey = select.value;
+  if (!toKey) return;
+  const line = select.closest(".edit-form__line");
+  const target = SECTIONS.find((section) => section.key === toKey);
+  const group = $("edit-form").querySelector(`.edit-form__group[data-kind="${toKey}"]`);
+  group.querySelector(".edit-form__lines").appendChild(line);
+  const input = line.querySelector("input");
+  input.setAttribute("aria-label", `${target.label} 항목`);
+  line.querySelector('[data-action="remove-line"]').setAttribute("aria-label", `${target.label} 줄 삭제`);
+  select.innerHTML = renderMoveOptions(toKey);
+  $("edit-move-status").textContent = `‘${input.value.trim() || "빈 줄"}’ 항목을 ${target.label} 칸으로 옮겼어요.`;
+  input.focus();
+}
+
+function renderEdit() {
+  const task = getTask(state.editId);
+  // AI 초안이 없는 작업(새로 추가한 대화)은 빈 칸 한 줄씩으로 시작한다
+  const lines = (key) => task.drafted || task[key].length ? task[key] : [{ text: "", evidence: [] }];
+  const groups = SECTIONS.map((section) => `
+    <div class="edit-form__group" role="group" aria-labelledby="edit-label-${section.key}" data-kind="${section.key}">
+      <h3 class="summary-card__label" id="edit-label-${section.key}"><span class="summary-card__dot" aria-hidden="true"></span>${section.label}<span class="state__hint">${section.hint}</span></h3>
+      <div class="edit-form__lines">${lines(section.key).map((item) => renderEditLine(section.key, item)).join("")}</div>
+      <button type="button" class="btn btn--text btn--small edit-form__add" data-action="add-line">줄 추가</button>
+    </div>`).join("");
+
+  $("edit-form").innerHTML = `
+    <header class="modal__head">
+      <div class="modal__heading">
+        <h2 class="modal__title" id="edit-title">상태 수정</h2>
+        <p class="edit-form__target">${escapeHtml(task.title)}</p>
+      </div>
+      <button type="button" class="icon-btn" data-action="close-modal" aria-label="닫기">${ICON_CLOSE}</button>
+    </header>
+    <div class="modal__body">
+      ${task.drafted ? "" : '<p class="edit-form__help edit-form__lead">시연에서 새로 추가한 대화는 AI 초안이 없어요. 목표 · 정한 것 · 남은 일을 직접 적어 주세요.</p>'}
+      <p class="visually-hidden" id="edit-move-status" role="status"></p>
+      ${groups}
+    </div>
+    <footer class="modal__foot">
+      <button type="button" class="btn btn--secondary" data-action="close-modal">취소</button>
+      <button type="submit" class="btn btn--primary">저장</button>
+    </footer>`;
+}
+
+function renderAdd(taskId) {
+  const taskOptions = tasks
+    .map((task) => `<option value="${task.id}"${task.id === taskId ? " selected" : ""}>${escapeHtml(task.title)}</option>`)
+    .join("");
+  $("add-form").innerHTML = `
+    <header class="modal__head">
+      <div class="modal__heading">
+        <h2 class="modal__title" id="add-title">대화 추가</h2>
+        <p class="edit-form__target">다른 AI에서 나눈 대화를 작업에 연결해요.</p>
+      </div>
+      <button type="button" class="icon-btn" data-action="close-modal" aria-label="닫기">${ICON_CLOSE}</button>
+    </header>
+    <div class="modal__body">
+      <div class="edit-form__group" role="radiogroup" aria-labelledby="add-ai-label">
+        <p class="summary-card__label" id="add-ai-label">AI 서비스</p>
+        <div class="add-form__ais">${AIS.map((ai, index) =>
+          `<label class="add-form__ai"><input type="radio" name="add-ai" value="${ai}"${index === 0 ? " checked" : ""}><span>${ai}</span></label>`).join("")}</div>
+      </div>
+      <div class="edit-form__group">
+        <label class="summary-card__label" for="add-conv-title">대화 제목</label>
+        <input class="edit-form__input" id="add-conv-title" type="text" maxlength="40" autocomplete="off" placeholder="예: 발표 시간 배분 정하기" aria-describedby="add-conv-title-error">
+        <p class="edit-form__error" id="add-conv-title-error" role="alert" hidden>대화 제목을 적어 주세요</p>
+      </div>
+      <div class="edit-form__group">
+        <label class="summary-card__label" for="add-url">대화 주소<span class="state__hint">선택</span></label>
+        <input class="edit-form__input" id="add-url" type="text" inputmode="url" autocomplete="off" placeholder="https://" aria-describedby="add-url-help add-url-error">
+        <p class="edit-form__help" id="add-url-help">주소를 넣으면 ‘대화로 가기’가 원래 AI 화면을 새 창으로 열어요.</p>
+        <p class="edit-form__error" id="add-url-error" role="alert" hidden>대화 주소를 확인해 주세요</p>
+      </div>
+      <div class="edit-form__group">
+        <label class="summary-card__label" for="add-task">연결할 작업</label>
+        <select class="add-form__select" id="add-task">${taskOptions}<option value="new">새 작업 만들기</option></select>
+        <div class="add-form__new" id="add-new" hidden>
+          <input class="edit-form__input" id="add-new-title" type="text" maxlength="30" autocomplete="off" placeholder="새 작업 이름" aria-label="새 작업 이름" aria-describedby="add-new-error">
+          <p class="edit-form__error" id="add-new-error" role="alert" hidden>새 작업 이름을 적어 주세요</p>
+        </div>
+      </div>
+      <div class="edit-form__group">
+        <label class="summary-card__label" for="add-note">기억해 둘 내용<span class="state__hint">선택</span></label>
+        <textarea class="edit-form__input add-form__note" id="add-note" rows="3" maxlength="300" placeholder="대화에서 옮겨 둘 내용을 붙여 넣어요"></textarea>
+      </div>
+    </div>
+    <footer class="modal__foot">
+      <button type="button" class="btn btn--secondary" data-action="close-modal">취소</button>
+      <button type="submit" class="btn btn--primary">추가</button>
+    </footer>`;
+}
+
+function renderLog() {
+  const firstResume = events.find((event) => event.type === "resume");
+  const edits = events.filter((event) => event.type === "edit-save");
+  const target = (event) => {
+    if (event.conv) return getConv(event.conv)?.title || event.conv;
+    if (event.task) return getTask(event.task)?.title || event.task;
+    return "";
+  };
+  const extra = (event) => [
+    event.to ? `→ ${progressLabel(event.to)}` : "",
+    event.editSec != null ? `수정 ${event.editSec}초` : ""
+  ].filter(Boolean).join(" ");
+  const rows = events.map((event) => `<tr>
+      <td>${event.sec.toFixed(1)}</td>
+      <td>${EVENT_LABELS[event.type] || event.type}</td>
+      <td>${escapeHtml([target(event), extra(event)].filter(Boolean).join(" · "))}</td>
+    </tr>`).join("");
+  $("log-box").innerHTML = `
+    <header class="modal__head">
+      <div class="modal__heading">
+        <h2 class="modal__title" id="log-title">실험 기록</h2>
+        <p class="edit-form__target">조건 ${CONDITIONS[condition]}${runStart == null ? " · 과제 시작 전 (페이지를 연 때부터 잼)" : ""}</p>
+      </div>
+      <button type="button" class="icon-btn" data-action="close-modal" aria-label="닫기">${ICON_CLOSE}</button>
+    </header>
+    <div class="modal__body">
+      <p class="log-summary">${firstResume ? `처음 대화로 이어간 시점: ${firstResume.sec.toFixed(1)}초 (${escapeHtml(target(firstResume))})` : "아직 대화로 이어가지 않았어요."}${edits.length ? ` · 상태 수정 ${edits.length}번, 합계 ${edits.reduce((sum, event) => sum + event.editSec, 0).toFixed(1)}초` : ""}</p>
+      ${events.length
+        ? `<table class="log-table"><thead><tr><th scope="col">초</th><th scope="col">행동</th><th scope="col">대상</th></tr></thead><tbody>${rows}</tbody></table>`
+        : '<p class="log-summary">아직 기록이 없어요. ‘과제 시작’을 누른 뒤 과제를 진행해 주세요.</p>'}
+    </div>
+    <footer class="modal__foot">
+      <button type="button" class="btn btn--secondary" data-action="close-modal">닫기</button>
+      <button type="button" class="btn btn--primary" data-action="copy-log"${events.length ? "" : " disabled"}>기록 복사</button>
+    </footer>`;
+}
+
+/* ==========================================================================
+   4) 이벤트 연결
+   ========================================================================== */
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+let lockedScrollY = 0;
+
+function isAnyModalOpen() {
+  return MODALS.some((dialog) => dialog.open || dialog.classList.contains("is-closing"));
+}
+
+function syncModalScrollLock() {
+  const lock = isAnyModalOpen();
+  if (lock === document.documentElement.hasAttribute("data-modal-open")) return;
+  if (lock) {
+    lockedScrollY = window.scrollY;
+    document.documentElement.setAttribute("data-modal-open", "");
+    document.body.style.top = `-${lockedScrollY}px`;
+    document.body.style.position = "fixed";
+    document.body.style.width = "100%";
+  } else {
+    document.documentElement.removeAttribute("data-modal-open");
+    document.body.style.position = "";
+    document.body.style.top = "";
+    document.body.style.width = "";
+    window.scrollTo(0, lockedScrollY);
+  }
+}
+
+/* 모달을 연 버튼을 기억해 두었다가, 닫히면 그 버튼(다시 그려졌으면 같은 역할의 버튼)으로 초점을 돌린다 */
+function rememberTrigger(dialog) {
+  const el = document.activeElement;
+  dialog.returnTo = el && el !== document.body
+    ? { el, action: el.dataset?.action, task: el.dataset?.task, conv: el.dataset?.conv, kind: el.dataset?.kind, index: el.dataset?.index }
+    : null;
+}
+
+function restoreFocus(dialog) {
+  const back = dialog.returnTo;
+  dialog.returnTo = null;
+  if (!back) return;
+  if (back.el.isConnected) { back.el.focus(); return; }
+  if (!back.action) return;
+  let selector = `[data-action="${back.action}"]`;
+  if (back.task) selector += `[data-task="${back.task}"]`;
+  if (back.conv) selector += `[data-conv="${back.conv}"]`;
+  if (back.kind) selector += `[data-kind="${back.kind}"][data-index="${back.index}"]`;
+  const scope = [...document.querySelectorAll("dialog[open]")].pop() || document;
+  const el = scope.querySelector(selector) || document.querySelector(selector);
+  if (el) el.focus();
+  else $("col-state-title").focus({ preventScroll: true });
+}
+
+function openModal(dialog) {
+  rememberTrigger(dialog);
+  if (!dialog.open) dialog.showModal();
+  syncModalScrollLock();
+}
+
+function closeModal(dialog) {
+  if (!dialog?.open || dialog.classList.contains("is-closing")) return;
+  if (prefersReducedMotion()) {
+    dialog.close();
+    syncModalScrollLock();
+    return;
+  }
+  dialog.classList.add("is-closing");
+  syncModalScrollLock();
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    dialog.classList.remove("is-closing");
+    if (dialog.open) dialog.close();
+    syncModalScrollLock();
+  };
+  const box = dialog.querySelector(".modal__box");
+  if (!box) { finish(); return; }
+  const onEnd = (event) => {
+    if (event.target !== box || event.propertyName !== "opacity") return;
+    box.removeEventListener("transitionend", onEnd);
+    finish();
+  };
+  box.addEventListener("transitionend", onEnd);
+  setTimeout(finish, 320);
+}
+
+/* 모달을 애니메이션 없이 모두 닫는다 (대화로 이동할 때). 초점은 호출한 쪽이 옮긴다 */
+function closeAllModals() {
+  MODALS.forEach((dialog) => {
+    dialog.returnTo = null;
+    if (dialog.open) dialog.close();
+    dialog.classList.remove("is-closing");
+  });
+  syncModalScrollLock();
+}
+
+/* action이 있으면 알림 안에 버튼(예: 실행 취소)을 함께 보여 주고 더 오래 띄운다.
+   마우스를 올리거나 버튼에 초점이 있는 동안에는 사라지지 않는다 */
+let toastAction = null;
+function showToast(text, action) {
+  const toast = $("toast");
+  const button = $("toast-action");
+  // 열린 모달은 화면 최상단 레이어에 뜨므로, 알림도 그 안으로 옮겨야 가려지지 않는다
+  // (닫히는 중인 모달은 곧 사라지므로 고르지 않는다)
+  const host = [addModal, editModal, logModal, detailModal]
+    .find((dialog) => dialog.open && !dialog.classList.contains("is-closing")) || document.body;
+  host.appendChild(toast);
+  $("toast-text").textContent = text;
+  toastAction = action || null;
+  button.hidden = !action;
+  if (action) button.textContent = action.label;
+  toast.hidden = true;
+  // 한 프레임 숨긴 뒤 다시 열어 @starting-style 진입 애니메이션을 탄다
+  requestAnimationFrame(() => {
+    toast.hidden = false;
+  });
+  scheduleToastHide(action ? 6000 : 3000);
+}
+
+function scheduleToastHide(ms) {
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    const toast = $("toast");
+    if (toast.matches(":hover, :focus-within")) { scheduleToastHide(1500); return; }
+    toast.hidden = true;
+    toastAction = null;
+  }, ms);
+}
+
+$("toast-action").addEventListener("click", () => {
+  const action = toastAction;
+  toastAction = null;
+  $("toast").hidden = true;
+  if (action) action.run();
+});
+
+/* 작업 하나를 통째로 되돌릴 수 있게 복사해 둔다 */
+function snapshot(task) {
+  const { goal, decided, remaining, status, check, drafted, updatedAt, checkedAt } = task;
+  return JSON.parse(JSON.stringify({ goal, decided, remaining, status, check, drafted, updatedAt, checkedAt: checkedAt ?? null }));
+}
+
+function restoreTask(id, before, message) {
+  Object.assign(getTask(id), before);
+  refresh();
+  showToast(message);
+}
+
+/* 데이터가 바뀌면 보드 · 채팅 · 열린 근거 보기를 함께 다시 그린다 */
+function refresh() {
+  renderBoard();
+  renderChat();
+  if (detailModal.open && state.detail?.type === "task") renderDetail();
+}
+
+function setPanel(open) {
+  state.panelOpen = open;
+  renderView();
+  if (open) track("open-panel");
+  (open ? $("panel-close") : $("panel-toggle")).focus();
+}
+
+function setView(view) {
+  state.view = view;
+  renderView();
+  renderBoard();
+  window.scrollTo(0, 0);
+}
+
+function openChat(id) {
+  state.hostId = id;
+  state.resumed = false;
+  $("chat-input").value = "";
+  renderChat();
+}
+
+/* REFLOW 패널을 열고 작업 상태를 바로 보여 준다 */
+function showTask(id) {
+  state.view = "panel";
+  state.panelOpen = true;
+  state.taskId = id;
+  state.step = "task";
+  renderView();
+  renderBoard();
+  $("reflow").scrollTop = 0;
+  $("col-state-title").focus({ preventScroll: true });
+}
+
+function selectTask(id) {
+  state.taskId = id;
+  state.step = "task";
+  renderBoard();
+  track("select-task", { task: id });
+  if (isDrillIn()) {
+    $("reflow").scrollTop = 0;
+    window.scrollTo(0, 0);
+    $("col-state-title").focus({ preventScroll: true });
+  } else {
+    document.querySelector(`.task-row[data-task="${id}"]`)?.focus();
+  }
+}
+
+function backToList() {
+  state.step = "list";
+  renderBoard();
+  document.querySelector(`.task-row[data-task="${state.taskId}"]`)?.focus();
+}
+
+/* 덱 9장 01: AI가 정리한 상태 초안을 만든다. 초안이 없는(새로 추가한) 작업은 직접 적는다 */
+function draftTask(id) {
+  const task = getTask(id);
+  if (!hasAiDraft(task)) { openEdit(id); return; }
+  const before = snapshot(task);
+  task.drafted = true;
+  task.check = "draft";
+  task.updatedAt = nowIso();
+  if (state.view === "panel" && !state.panelOpen) {
+    showTask(id);
+    renderChat();
+  } else {
+    state.taskId = id;
+    state.step = "task";
+    refresh();
+  }
+  showToast("상태 초안을 정리했어요. 맞는지 확인해 주세요", { label: "실행 취소", run: () => restoreTask(id, before, "정리하기 전으로 되돌렸어요") });
+}
+
+function checkTask(id) {
+  const task = getTask(id);
+  const before = snapshot(task);
+  task.check = "checked";
+  task.checkedAt = nowIso();
+  track("check", { task: id });
+  refresh();
+  showToast("확인한 상태로 표시했어요", { label: "실행 취소", run: () => restoreTask(id, before, "확인 전으로 되돌렸어요") });
+}
+
+function setStatus(id, status) {
+  const task = getTask(id);
+  if (task.status === status) return;
+  const before = snapshot(task);
+  task.status = status;
+  task.updatedAt = nowIso();
+  track("status", { task: id, to: status });
+  refresh();
+  const to = PROGRESS.find((item) => item.key === status).to;
+  showToast(`진행 상태를 ${to} 바꿨어요`, { label: "실행 취소", run: () => restoreTask(id, before, "진행 상태를 되돌렸어요") });
+}
+
+function openDetail(type, id) {
+  state.detail = { type, id };
+  renderDetail();
+  openModal(detailModal);
+  track(type === "task" ? "evidence" : "source", type === "task" ? { task: id } : { conv: id });
+}
+
+function openEvidence(kind, index) {
+  const item = getTask(state.detail.id)[kind][index];
+  // 다른 항목을 누르면 이전 강조를 지운다
+  detailModal.querySelectorAll(".evidence-item").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.kind === kind && Number(button.dataset.index) === index));
+  });
+  let first = null;
+  let count = 0;
+  detailModal.querySelectorAll(".evidence__message").forEach((message) => {
+    const active = item.evidence.includes(message.dataset.mid);
+    message.classList.toggle("evidence__message--active", active);
+    message.querySelector(".evidence__mark").hidden = !active;
+    if (active) { count += 1; first = first || message; }
+  });
+  $("detail-hint").textContent = count
+    ? `근거가 된 원문 ${count}개를 강조했어요.`
+    : "이 항목에 연결된 근거가 없어요.";
+  first?.scrollIntoView({ block: "center" });
+}
+
+/* '근거 보기'는 근거가 있는 첫 항목을, 항목을 누르면 그 항목을 바로 강조한다 */
+function openTaskEvidence(id, kind, index) {
+  openDetail("task", id);
+  if (kind) { openEvidence(kind, index); return; }
+  for (const section of SECTIONS) {
+    const at = getTask(id)[section.key].findIndex((item) => item.evidence.length);
+    if (at >= 0) { openEvidence(section.key, at); break; }
+  }
+}
+
+function openEdit(id) {
+  state.editId = id;
+  state.editStartedAt = performance.now();
+  renderEdit();
+  openModal(editModal);
+  track("edit-open", { task: id });
+}
+
+function saveState() {
+  const task = getTask(state.editId);
+  const before = snapshot(task);
+  SECTIONS.forEach((section) => {
+    const inputs = $("edit-form").querySelectorAll(`[data-kind="${section.key}"] .edit-form__line input`);
+    // 빈 줄은 저장하지 않는다. 새로 추가한 줄은 연결된 근거가 없다.
+    task[section.key] = [...inputs]
+      .map((input) => ({ text: input.value.trim(), evidence: input.dataset.evidence ? input.dataset.evidence.split(",") : [] }))
+      .filter((item) => item.text);
+  });
+  task.drafted = true;
+  task.check = "edited";
+  task.updatedAt = nowIso();
+  task.checkedAt = task.updatedAt;
+  track("edit-save", { task: task.id, editSec: Number(((performance.now() - state.editStartedAt) / 1000).toFixed(1)) });
+  closeModal(editModal);
+  refresh();
+  showToast("저장했어요", { label: "실행 취소", run: () => restoreTask(task.id, before, "고치기 전으로 되돌렸어요") });
+}
+
+function isValidUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+function openAdd(taskId) {
+  renderAdd(taskId || state.taskId);
+  openModal(addModal);
+  $("add-conv-title").focus();
+}
+
+function showFieldError(input, errorId, show) {
+  $(errorId).hidden = !show;
+  if (show) input.setAttribute("aria-invalid", "true");
+  else input.removeAttribute("aria-invalid");
+}
+
+function saveAdd() {
+  const titleInput = $("add-conv-title");
+  const urlInput = $("add-url");
+  const newInput = $("add-new-title");
+  const taskValue = $("add-task").value;
+  const title = titleInput.value.trim();
+  const url = urlInput.value.trim();
+  const newTitle = newInput.value.trim();
+  const titleBad = !title;
+  const urlBad = Boolean(url) && !isValidUrl(url);
+  const newBad = taskValue === "new" && !newTitle;
+  showFieldError(titleInput, "add-conv-title-error", titleBad);
+  showFieldError(urlInput, "add-url-error", urlBad);
+  showFieldError(newInput, "add-new-error", newBad);
+  const firstBad = [titleBad && titleInput, urlBad && urlInput, newBad && newInput].find(Boolean);
+  if (firstBad) { firstBad.focus(); return; }
+
+  addedCount += 1;
+  const at = nowIso();
+  const note = $("add-note").value.trim();
+  let task = getTask(taskValue);
+  const createdTask = !task;
+  const prevUpdatedAt = task?.updatedAt;
+  if (createdTask) {
+    task = {
+      id: `t-new${addedCount}`, title: newTitle, status: "review", check: "draft",
+      drafted: false, updatedAt: at, goal: [], decided: [], remaining: []
+    };
+    tasks.push(task);
+  } else {
+    task.updatedAt = at;
+  }
+  const conv = {
+    id: `v-new${addedCount}`, taskId: task.id,
+    ai: addForm.querySelector('input[name="add-ai"]:checked').value,
+    title, at, url,
+    summary: note || "새로 추가한 대화예요.",
+    messages: note ? [{ id: "m1", role: "user", text: note }] : []
+  };
+  conversations.push(conv);
+  closeModal(addModal);
+  state.taskId = task.id;
+  state.step = "task";
+  refresh();
+  showToast(`대화를 ‘${task.title}’ 작업에 연결했어요`, {
+    label: "실행 취소",
+    run: () => {
+      conversations.splice(conversations.indexOf(conv), 1);
+      if (createdTask) {
+        tasks.splice(tasks.indexOf(task), 1);
+        state.taskId = "t01";
+      } else {
+        task.updatedAt = prevUpdatedAt;
+      }
+      refresh();
+      showToast("대화 추가를 취소했어요");
+    }
+  });
+}
+
+/* 덱 9장 04 작업 재개: 관련 대화를 가상 채팅 화면에 연다 */
+function goToConv(id) {
+  const conv = getConv(id);
+  track("resume", { conv: id, task: conv.taskId });
+  closeAllModals();
+  state.hostId = id;
+  state.resumed = true;
+  state.view = "panel";
+  state.panelOpen = false;
+  $("chat-input").value = "";
+  renderView();
+  renderChat();
+  renderBoard();
+  window.scrollTo(0, 0);
+  $("chat-title").focus({ preventScroll: true });
+}
+
+function copyLog() {
+  const text = JSON.stringify({ condition, started: runStart != null, events }, null, 2);
+  const fail = () => showToast("복사하지 못했어요. 표를 직접 옮겨 주세요");
+  if (!navigator.clipboard) { fail(); return; }
+  navigator.clipboard.writeText(text).then(() => showToast("기록을 복사했어요"), fail);
+}
+
+const addForm = $("add-form");
+
+document.addEventListener("click", (event) => {
+  const target = event.target.closest("[data-action]");
+  if (!target) return;
+  const { action, task: taskId, conv: convId } = target.dataset;
+
+  switch (action) {
+    case "toggle-panel": setPanel(!state.panelOpen); break;
+    case "close-panel": setPanel(false); break;
+    case "view-workspace": setView("workspace"); break;
+    case "view-panel": setView("panel"); break;
+    case "theme": setTheme(target.dataset.theme); break;
+    case "open-guide": openModal(guideModal); break;
+    case "guided-start":
+      // 시연 1단계: 발표 구성 대화를 열고 끝의 '상태 초안 정리' 버튼으로 초점을 옮긴다
+      closeAllModals();
+      state.view = "panel";
+      state.panelOpen = false;
+      renderView();
+      openChat(DEMO_CONV_ID);
+      renderBoard();
+      $("chat-reflow").scrollIntoView({ block: "center" });
+      $("chat-reflow").querySelector("button")?.focus({ preventScroll: true });
+      break;
+    case "switch-ai": {
+      const latest = conversations.filter((conv) => conv.ai === target.dataset.ai).sort(byRecent)[0];
+      openChat(latest.id);
+      break;
+    }
+    case "open-chat": openChat(convId); break;
+    case "select-task": selectTask(taskId); break;
+    case "back-to-list": backToList(); break;
+    case "show-task": showTask(taskId); break;
+    case "reset-search":
+      state.query = "";
+      $("search").value = "";
+      $("conv-search").value = "";
+      renderBoard();
+      (mode === "task" ? $("search") : $("conv-search")).focus();
+      break;
+    case "draft": draftTask(taskId); break;
+    case "check": checkTask(taskId); break;
+    case "mark-done": setStatus(taskId, "done"); break;
+    case "edit": openEdit(taskId); break;
+    case "evidence": openTaskEvidence(taskId); break;
+    case "item-evidence": openTaskEvidence(taskId, target.dataset.kind, Number(target.dataset.index)); break;
+    case "show-evidence": openEvidence(target.dataset.kind, Number(target.dataset.index)); break;
+    case "source": openDetail("conv", convId); break;
+    case "go": goToConv(convId); break;
+    case "go-link": track("resume", { conv: convId, task: getConv(convId).taskId }); break; // 새 창으로 열리므로 기록만
+    case "add-conv": openAdd(taskId); break;
+    case "close-modal": closeModal(target.closest("dialog")); break;
+    case "add-line": {
+      const group = target.closest(".edit-form__group");
+      const lines = group.querySelector(".edit-form__lines");
+      lines.insertAdjacentHTML("beforeend", renderEditLine(group.dataset.kind, { text: "", evidence: [] }));
+      lines.lastElementChild.querySelector("input").focus();
+      break;
+    }
+    case "remove-line": {
+      const group = target.closest(".edit-form__group");
+      target.closest(".edit-form__line").remove();
+      group.querySelector('[data-action="add-line"]').focus();
+      break;
+    }
+    case "exp-start":
+      runStart = performance.now();
+      events.length = 0;
+      track("start");
+      target.textContent = "다시 시작";
+      showToast("과제를 시작했어요. 지금부터 시간을 재요");
+      break;
+    case "open-log":
+      renderLog();
+      openModal(logModal);
+      break;
+    case "copy-log": copyLog(); break;
+  }
+});
+
+document.addEventListener("change", (event) => {
+  const el = event.target;
+  if (el.classList.contains("status-select")) setStatus(el.dataset.task, el.value);
+  else if (el.classList.contains("edit-form__move")) moveEditLine(el);
+  else if (el.id === "add-task") {
+    $("add-new").hidden = el.value !== "new";
+    if (el.value === "new") $("add-new-title").focus();
+  }
+});
+
+$("search").addEventListener("input", (event) => {
+  state.query = event.target.value;
+  renderTaskList();
+});
+
+$("conv-search").addEventListener("input", (event) => {
+  state.query = event.target.value;
+  renderConvList();
+});
+
+$("edit-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  saveState();
+});
+
+addForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  saveAdd();
+});
+
+addForm.addEventListener("input", (event) => {
+  const errors = { "add-conv-title": "add-conv-title-error", "add-url": "add-url-error", "add-new-title": "add-new-error" };
+  if (errors[event.target.id]) showFieldError(event.target, errors[event.target.id], false);
+});
+
+MODALS.forEach((dialog) => {
+  dialog.addEventListener("close", () => {
+    dialog.classList.remove("is-closing");
+    syncModalScrollLock();
+    if (dialog === detailModal) state.detail = null;
+    if (dialog === editModal) state.editId = null;
+    restoreFocus(dialog);
+  });
+  /* Esc / backdrop로 닫힐 때도 퇴장 애니메이션 */
+  dialog.addEventListener("cancel", (event) => {
+    if (dialog.classList.contains("is-closing")) return;
+    event.preventDefault();
+    closeModal(dialog);
+  });
+});
+
+$("chat-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const input = $("chat-input");
+  const text = input.value.trim();
+  if (!text) return;
+  (state.drafts[state.hostId] = state.drafts[state.hostId] || []).push({ role: "user", text });
+  input.value = "";
+  renderChat();
+  $("chat-thread").lastElementChild.scrollIntoView({ block: "nearest" });
+});
+
+$("chat-input").addEventListener("keydown", (event) => {
+  // Enter로 보내고, Shift+Enter로 줄을 바꾼다 (한글 조합 중에는 보내지 않는다)
+  if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+  event.preventDefault();
+  $("chat-form").requestSubmit();
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || document.querySelector("dialog[open]")) return;
+  if (state.view === "panel" && state.panelOpen) setPanel(false);
+});
+
+/* 조건에 맞게 화면을 고른다: A · B는 대화 목록, C · 시연은 작업 상태 */
+function initCondition() {
+  if (condition) {
+    $("exp-tag").hidden = false;
+    $("exp-tag").textContent = `실험 조건 ${CONDITIONS[condition]}`;
+    $("exp-start").hidden = false;
+    document.querySelectorAll("[data-exp]").forEach((el) => { el.hidden = false; });
+    document.querySelectorAll("[data-demo]").forEach((el) => { el.hidden = true; });
+    document.querySelectorAll('.board__head [data-action="add-conv"]').forEach((el) => { el.hidden = true; });
+  }
+  if (mode === "task") return;
+  $("board").hidden = true;
+  $("conv-board").hidden = false;
+  const isList = mode === "list";
+  $("conv-board-title").textContent = isList ? "대화 목록" : "대화 요약";
+  $("conv-search").placeholder = isList ? "대화 제목에서 찾기" : "제목, 요약에서 찾기";
+  $("reflow-title").textContent = isList ? "대화 목록" : "대화 요약";
+  $("reflow-desc").textContent = isList
+    ? "지난 대화를 원문에서 찾아보고, 이어갈 대화로 돌아가세요."
+    : "대화마다 요약을 보고, 이어갈 대화로 돌아가세요.";
+}
+
+initTheme();
+initCondition();
+renderView();
+renderChat();
+renderBoard();
+initTabIndicators();
+</script>
+</body>
+</html>
