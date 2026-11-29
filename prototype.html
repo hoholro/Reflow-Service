@@ -540,7 +540,7 @@ body[data-view="panel"] .filter-bar__count {
   background: var(--color-bg-white);
   border: 0;
   border-radius: var(--radius-1depth);
-  box-shadow: var(--shadow-card);
+  box-shadow: none;
 }
 .filter-bar__search { position: relative; flex: 1 1 240px; min-width: 0; }
 .filter-bar__search-icon {
@@ -673,11 +673,12 @@ html[data-theme="dark"] .chat__switch .tabs-indicator--pill {
   cursor: pointer;
   transition:
     box-shadow var(--duration-ui) ease,
-    background-color var(--duration-ui) ease;
+    background-color var(--duration-ui) ease,
+    border-color var(--duration-ui) ease;
 }
 .summary-card:hover {
   box-shadow: var(--shadow-card-hover);
-  background: var(--indigo-50);
+  background: color-mix(in srgb, var(--indigo-50) 35%, var(--color-bg-white));
 }
 /* 선택됨: 테두리 대신 바깥선(outline)이라 내용이 밀리지 않는다 */
 .summary-card--selected,
@@ -1124,8 +1125,9 @@ html[data-theme="dark"] .theme-toggle .tabs-indicator--pill { background: var(--
 .filter-bar, .empty-state {
   background: var(--glass);
   backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
-  box-shadow: var(--shadow-card);
 }
+.filter-bar { box-shadow: none; }
+.empty-state { box-shadow: var(--shadow-card); }
 body[data-view="panel"] .filter-bar { backdrop-filter: none; -webkit-backdrop-filter: none; }
 .filter-chip, .theme-tag, .btn--secondary, .edit-form__input, .edit-form__move { background: var(--glass-strong); }
 .filter-chip:hover, .btn--secondary:hover { background: color-mix(in srgb, var(--color-bg-gray) 85%, transparent); }
@@ -1137,16 +1139,39 @@ body[data-view="panel"] .filter-bar { backdrop-filter: none; -webkit-backdrop-fi
 .summary-card:not(.summary-card--selected) { box-shadow: var(--shadow-card); }
 .summary-card:not(.summary-card--selected):hover {
   box-shadow: var(--shadow-card-hover);
-  background: color-mix(in srgb, var(--indigo-50) 88%, transparent);
+  background: color-mix(in srgb, var(--indigo-100) 22%, var(--glass));
 }
 /* 패널 안에서는 바탕도 유리라 카드가 묻힌다 → 카드 바탕을 더 진하게 */
 body[data-view="panel"] .summary-card { background: var(--glass-strong); }
 body[data-view="panel"] .summary-card:not(.summary-card--selected):hover {
-  background: color-mix(in srgb, var(--indigo-50) 70%, var(--glass-strong));
+  background: color-mix(in srgb, var(--indigo-100) 16%, var(--glass-strong));
 }
 body[data-view="panel"] .summary-card--selected,
 body[data-view="panel"] .summary-card--selected:hover {
   background: var(--glass-strong);
+}
+/* 다크에서는 그림자가 묻혀 카드 경계가 안 보인다. 기본 테두리색 1px만 다크에 둔다 */
+html[data-theme="dark"] .summary-card {
+  border: 1px solid var(--color-border-default);
+}
+html[data-theme="dark"] .summary-card:hover,
+html[data-theme="dark"] .summary-card--selected:hover,
+html[data-theme="dark"] .summary-card:not(.summary-card--selected):hover {
+  box-shadow: var(--shadow-card);
+  background: var(--glass);
+}
+html[data-theme="dark"] body[data-view="panel"] .summary-card:hover,
+html[data-theme="dark"] body[data-view="panel"] .summary-card--selected:hover,
+html[data-theme="dark"] body[data-view="panel"] .summary-card:not(.summary-card--selected):hover {
+  background: var(--glass-strong);
+}
+html[data-theme="dark"] .summary-card__title-btn:hover,
+html[data-theme="dark"] .summary-card .btn--text:hover {
+  text-decoration: none;
+}
+html[data-theme="dark"] .summary-card .btn--secondary:hover {
+  background: var(--glass-strong);
+  opacity: 1;
 }
 
 /* 모달 */
@@ -1173,9 +1198,7 @@ body[data-view="panel"] .summary-card--selected:hover {
       <button type="button" class="chat__switch-btn" data-action="switch-ai" data-ai="ChatGPT">ChatGPT</button>
       <button type="button" class="chat__switch-btn" data-action="switch-ai" data-ai="Claude">Claude</button>
       <button type="button" class="chat__switch-btn" data-action="switch-ai" data-ai="Gemini">Gemini</button>
-      <button type="button" class="chat__switch-btn" data-action="switch-ai" data-ai="Claude Code">Claude Code</button>
       <button type="button" class="chat__switch-btn" data-action="switch-ai" data-ai="Perplexity">Perplexity</button>
-      <button type="button" class="chat__switch-btn" data-action="switch-ai" data-ai="Lovable">Lovable</button>
     </div>
     <div class="chat__actions">
       <button type="button" class="btn btn--text" data-action="open-guide">시연 안내</button>
@@ -1255,9 +1278,7 @@ body[data-view="panel"] .summary-card--selected:hover {
         <button type="button" class="filter-chip" data-action="filter-ai" data-ai="ChatGPT" aria-pressed="false">ChatGPT</button>
         <button type="button" class="filter-chip" data-action="filter-ai" data-ai="Claude" aria-pressed="false">Claude</button>
         <button type="button" class="filter-chip" data-action="filter-ai" data-ai="Gemini" aria-pressed="false">Gemini</button>
-        <button type="button" class="filter-chip" data-action="filter-ai" data-ai="Claude Code" aria-pressed="false">Claude Code</button>
         <button type="button" class="filter-chip" data-action="filter-ai" data-ai="Perplexity" aria-pressed="false">Perplexity</button>
-        <button type="button" class="filter-chip" data-action="filter-ai" data-ai="Lovable" aria-pressed="false">Lovable</button>
       </div>
       <div class="filter-bar__sort" role="group" aria-label="정렬" data-tabs="underline">
         <span class="tabs-indicator tabs-indicator--underline" aria-hidden="true"></span>
@@ -1299,7 +1320,7 @@ body[data-view="panel"] .summary-card--selected:hover {
     </header>
     <div class="modal__body guide-copy">
       <ol>
-        <li><strong>전체 작업대</strong>를 열어 <strong>최신 순</strong>으로 여섯 가지 AI의 카드 20장을 봅니다.</li>
+        <li><strong>전체 작업대</strong>를 열어 <strong>최신 순</strong>으로 네 가지 AI의 카드 14장을 봅니다.</li>
         <li><strong>테마 순</strong>을 누르면 같은 주제끼리 묶입니다.</li>
         <li><strong>2박 3일 여행 일정 짜기</strong> 카드를 눌러 지난 대화를 그대로 다시 봅니다.</li>
         <li><strong>요약 수정</strong>에서 미정의 여행지를 <strong>옮기기 → 확정으로</strong> 옮기고 ‘경주’로 고쳐 저장합니다. 알림의 <strong>실행 취소</strong>도 눌러 봅니다.</li>
@@ -1577,112 +1598,6 @@ const cards = [
     ],
     sourceUrl: ""
   },
-  {
-    id: "c15", title: "카드 정렬 기능 코드 고치기", ai: "Claude Code", theme: "과제",
-    updatedAt: "2026-11-20T23:10", status: "draft",
-    confirmed: [
-      { text: "테마 순에서도 묶음 안은 최신 순", evidence: ["m3"] },
-      { text: "고른 정렬은 브라우저에 저장", evidence: ["m3"] }
-    ],
-    pending: [{ text: "정렬 버튼을 검색창 옆에 둘지", evidence: ["m5"] }],
-    next: [{ text: "카드 20장으로 정렬 확인하기", evidence: ["m4"] }],
-    messages: [
-      { id: "m1", role: "user", text: "테마 순으로 바꾸면 묶음 안의 카드 순서가 뒤죽박죽이야. 고쳐 줘." },
-      { id: "m2", role: "ai", text: "묶기 전에 날짜로 먼저 정렬하지 않아서 생긴 문제예요. 최신 순으로 정렬한 뒤 테마별로 묶도록 고쳤어요." },
-      { id: "m3", role: "user", text: "좋아. 묶음 안은 최신 순으로 두고, 고른 정렬은 다음에 열어도 그대로 남게 브라우저에 저장해 줘." },
-      { id: "m4", role: "ai", text: "저장까지 넣었어요. 카드 20장짜리 예시 데이터로 한 번 확인해 보세요." },
-      { id: "m5", role: "user", text: "정렬 버튼을 검색창 옆에 둘지는 조원들 의견 듣고 정할게." }
-    ],
-    sourceUrl: ""
-  },
-  {
-    id: "c16", title: "설문 결과 분석 코드 짜기", ai: "Claude Code", theme: "과제",
-    updatedAt: "2026-11-16T22:40", status: "check",
-    confirmed: [
-      { text: "응답 파일(CSV)을 파이썬으로 읽기", evidence: ["m3"] },
-      { text: "문항별 막대그래프로 보기", evidence: ["m3"] }
-    ],
-    pending: [{ text: "빈 응답 처리 방법", evidence: ["m4", "m5"] }],
-    next: [{ text: "가짜 응답 10개로 먼저 돌려 보기", evidence: ["m5"] }],
-    messages: [
-      { id: "m1", role: "user", text: "설문 응답이 모이면 바로 그래프를 볼 수 있게 분석 코드를 짜 두고 싶어." },
-      { id: "m2", role: "ai", text: "응답을 CSV로 내려받아 파이썬으로 읽고, 문항별로 그래프를 그리는 구조를 추천해요." },
-      { id: "m3", role: "user", text: "그렇게 하자. 그래프는 문항별 막대그래프면 충분해." },
-      { id: "m4", role: "ai", text: "빈 응답은 빼고 세는 쪽으로 코드를 짜 두었어요." },
-      { id: "m5", role: "user", text: "빈 응답을 뺄지는 아직 몰라. 일단 가짜 응답 10개로 돌려 보자." }
-    ],
-    sourceUrl: ""
-  },
-  {
-    id: "c17", title: "대시보드 데이터 불러오기 오류 잡기", ai: "Claude Code", theme: "업무",
-    updatedAt: "2026-11-18T11:05", status: "draft",
-    confirmed: [
-      { text: "원인: 날짜 형식이 파일마다 다름", evidence: ["m2"] },
-      { text: "날짜를 한 형식으로 맞춰서 읽기", evidence: ["m3"] }
-    ],
-    pending: [{ text: "지난 데이터까지 고칠지", evidence: ["m3"] }],
-    next: [{ text: "고친 코드를 테스트 서버에 올리기", evidence: ["m4"] }],
-    messages: [
-      { id: "m1", role: "user", text: "대시보드가 월요일마다 데이터를 못 불러와. 로그를 같이 봐 줘." },
-      { id: "m2", role: "ai", text: "월요일 파일만 날짜가 ‘2026/11/16’ 형식이고 나머지는 ‘2026-11-16’이라 읽다가 멈춰요." },
-      { id: "m3", role: "user", text: "날짜를 한 형식으로 맞춰서 읽게 고치자. 지난 데이터까지 고칠지는 데이터팀에 물어볼게." },
-      { id: "m4", role: "ai", text: "고쳤어요. 테스트 서버에 먼저 올려서 다음 월요일 파일로 확인해 보세요." }
-    ],
-    sourceUrl: ""
-  },
-  {
-    id: "c18", title: "REFLOW 시연 화면 만들기", ai: "Lovable", theme: "과제",
-    updatedAt: "2026-11-19T21:30", status: "draft",
-    confirmed: [
-      { text: "카드 요약은 확정 · 미정 · 다음 행동 세 칸", evidence: ["m3"] },
-      { text: "바로 가기는 카드 오른쪽 아래", evidence: ["m3"] }
-    ],
-    pending: [{ text: "다크 모드 넣을지", evidence: ["m5"] }],
-    next: [{ text: "조원들에게 링크 보내 의견 받기", evidence: ["m5"] }],
-    messages: [
-      { id: "m1", role: "user", text: "여러 AI 대화를 카드로 모아 보는 화면을 시연용으로 만들고 싶어." },
-      { id: "m2", role: "ai", text: "카드마다 AI 이름, 테마, 제목을 위에 두고, 아래에 요약을 넣는 구성으로 시작해 볼게요." },
-      { id: "m3", role: "user", text: "요약은 확정, 미정, 다음 행동 세 칸으로 나눠 줘. 바로 가기 버튼은 카드 오른쪽 아래에." },
-      { id: "m4", role: "ai", text: "반영했어요. 미리보기 링크로 확인해 보세요." },
-      { id: "m5", role: "user", text: "다크 모드는 넣을지 모르겠어. 조원들한테 링크 보내서 의견부터 받아 볼게." }
-    ],
-    sourceUrl: ""
-  },
-  {
-    id: "c19", title: "팀 회의록 공유 페이지 만들기", ai: "Lovable", theme: "업무",
-    updatedAt: "2026-11-15T10:15", status: "draft",
-    confirmed: [
-      { text: "회의마다 결정 사항을 맨 위에", evidence: ["m3"] },
-      { text: "회사 계정으로만 열람", evidence: ["m3"] }
-    ],
-    pending: [{ text: "댓글 기능 넣을지", evidence: ["m4"] }],
-    next: [{ text: "지난 회의록 세 개 옮기기", evidence: ["m5"] }],
-    messages: [
-      { id: "m1", role: "user", text: "팀 회의록을 한곳에서 볼 수 있는 간단한 페이지가 필요해." },
-      { id: "m2", role: "ai", text: "회의 날짜별 목록과 회의록 상세 화면 두 개로 만들어 볼게요." },
-      { id: "m3", role: "user", text: "회의록마다 결정 사항을 맨 위에 보여 줘. 열람은 회사 계정으로만 되게 하고." },
-      { id: "m4", role: "ai", text: "댓글 기능도 붙일 수 있어요. 넣을까요?" },
-      { id: "m5", role: "user", text: "댓글은 좀 더 생각해 볼게. 지난 회의록 세 개부터 옮겨 둘게." }
-    ],
-    sourceUrl: ""
-  },
-  {
-    id: "c20", title: "가족여행 안내 페이지 만들기", ai: "Lovable", theme: "여행",
-    updatedAt: "2026-11-20T20:40", status: "draft",
-    confirmed: [
-      { text: "일정 · 숙소 · 연락처 세 부분", evidence: ["m3"] },
-      { text: "부모님 휴대폰에 맞춰 글씨 크게", evidence: ["m3"] }
-    ],
-    pending: [{ text: "첫 화면에 넣을 여행지 사진", evidence: ["m4"] }],
-    next: [{ text: "여행지가 정해지면 사진 고르기", evidence: ["m4"] }],
-    messages: [
-      { id: "m1", role: "user", text: "가족 단톡방에 보낼 여행 안내 페이지를 만들고 싶어." },
-      { id: "m2", role: "ai", text: "한 페이지에 필요한 정보만 모으는 구성이 좋아요. 어떤 내용을 넣을까요?" },
-      { id: "m3", role: "user", text: "일정, 숙소, 연락처 세 부분이면 돼. 부모님 휴대폰에서 보기 좋게 글씨는 크게 해 줘." },
-      { id: "m4", role: "user", text: "첫 화면 사진은 여행지가 정해지면 고를게." }
-    ],
-    sourceUrl: ""
-  }
 ];
 
 /* ==========================================================================
@@ -2159,6 +2074,7 @@ function setPanel(open) {
 
 function setView(view) {
   state.view = view;
+  state.selectedId = null;
   renderView();
   renderCards(); // 패널(1열) ↔ 작업대(그리드) 레이아웃 클래스 갱신
   window.scrollTo(0, 0);
@@ -2266,7 +2182,7 @@ function goToSource(id) {
   editModal.classList.remove("is-closing");
   detailModal.classList.remove("is-closing");
   syncModalScrollLock();
-  state.selectedId = id;
+  state.selectedId = null;
   state.hostId = id;
   state.resumed = true;
   state.view = "panel";
@@ -2278,6 +2194,13 @@ function goToSource(id) {
   window.scrollTo(0, 0);
   $("chat-title").focus({ preventScroll: true });
 }
+
+document.addEventListener("pointerdown", (event) => {
+  if (!state.selectedId) return;
+  if (event.target.closest(".summary-card, dialog")) return;
+  state.selectedId = null;
+  renderCards();
+});
 
 document.addEventListener("click", (event) => {
   const target = event.target.closest("[data-action]");
