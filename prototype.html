@@ -337,7 +337,11 @@ body[data-panel="open"] .chat__intro { display: none; }
   max-width: 1200px; margin: 0 auto;
   padding: var(--space-4) var(--space-7);
 }
-.reflow__brand { font-size: var(--fs-h1); font-weight: 900; }
+.reflow__brand {
+  display: inline-flex; align-items: center; min-height: 32px;
+  font-size: var(--fs-h1); font-weight: 900;
+  color: inherit; text-decoration: none;
+}
 .reflow__header-meta {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3);
 }
@@ -1112,6 +1116,18 @@ body[data-view="panel"] .reflow {
     background: var(--color-bg-white);
     backdrop-filter: none; -webkit-backdrop-filter: none;
   }
+  /* 기본 칩 스타일보다 뒤에 둔다. 앞에 두면 flex-wrap: wrap이 다시 이긴다 */
+  .filter-bar__chips {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .filter-bar__chips::-webkit-scrollbar { display: none; }
+  .filter-chip { flex: none; scroll-snap-align: start; white-space: nowrap; }
 }
 .reflow__panel-head {
   background: var(--glass-strong);
@@ -1257,7 +1273,7 @@ html[data-theme="dark"] .summary-card .btn--secondary:hover {
   </div>
   <header class="reflow__header">
     <div class="reflow__header-inner">
-      <span class="reflow__brand">REFLOW</span>
+      <a class="reflow__brand" href="index.html">REFLOW</a>
       <div class="reflow__header-meta">
         <span class="reflow__course">시스템과 사용자 경험 · 7조</span>
         <div class="theme-toggle" role="group" aria-label="화면 테마" data-tabs="pill">
