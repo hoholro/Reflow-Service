@@ -1041,6 +1041,9 @@ html[data-theme="dark"] .theme-toggle .tabs-indicator--pill { background: var(--
   box-shadow: inset 0 0 0 1px var(--color-border-primary);
 }
 .task-row__title { font-weight: var(--fw-bold); }
+/* 연결된 AI: 브랜드 색 없이 회색 작은 글자로만 */
+.task-row__ais, .state__ais { font-size: var(--fs-small); color: var(--color-text-secondary); }
+.state__ais { margin-top: var(--space-1); }
 .task-row__meta, .next-item__meta, .conv-row__meta, .conv-item__meta {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2);
   font-size: var(--fs-small);
@@ -1338,7 +1341,7 @@ html[data-theme="dark"] body[data-view="panel"] .conv-board { border: 0; }
         </div>
         <div class="filter-bar__search board__search" role="search">
           <svg class="icon filter-bar__search-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3 3"/></svg>
-          <input class="filter-bar__input" id="search" type="search" placeholder="작업, 목표, 정한 것에서 찾기" aria-label="작업 검색" autocomplete="off">
+          <input class="filter-bar__input" id="search" type="search" placeholder="작업, AI, 목표, 정한 것에서 찾기" aria-label="작업 검색" autocomplete="off">
         </div>
         <p class="board__count" id="count" role="status"></p>
         <ul class="task-list" id="task-list"></ul>
@@ -1737,6 +1740,11 @@ function convsOf(taskId) {
   return conversations.filter((conv) => conv.taskId === taskId).sort(byRecent);
 }
 
+/* 작업에 연결된 AI: 최근 대화 순, 겹치지 않게 */
+function aisOf(taskId) {
+  return [...new Set(convsOf(taskId).map((conv) => conv.ai))];
+}
+
 function progressLabel(key) { return PROGRESS.find((item) => item.key === key).label; }
 
 /* 이어갈 대화: 남은 일 첫 줄의 근거가 있는 대화, 없으면 가장 최근 대화 */
@@ -1751,7 +1759,7 @@ function getVisibleTasks() {
   return tasks
     .filter((task) => {
       const lines = task.drafted ? SECTIONS.flatMap((s) => task[s.key].map((item) => item.text)) : [];
-      const haystack = [task.title, progressLabel(task.status), ...lines].join(" ").toLowerCase();
+      const haystack = [task.title, progressLabel(task.status), ...aisOf(task.id), ...lines].join(" ").toLowerCase();
       return tokens.every((token) => haystack.includes(token));
     })
     .sort((a, b) => PROGRESS_ORDER[a.status] - PROGRESS_ORDER[b.status] || b.updatedAt.localeCompare(a.updatedAt));
@@ -1795,7 +1803,7 @@ function renderCheckFlag(task) {
 /* 주소가 있는 대화는 원래 AI 화면을 새 창으로, 없으면 가상 채팅 화면으로 */
 function renderGoButton(conv, variant, label) {
   if (!conv) return "";
-  const aria = `${escapeHtml(conv.ai)} ‘${escapeHtml(conv.title)}’ 대화로 ${label === "이어가기" ? "이어가기" : "가기"}`;
+  const aria = `${escapeHtml(conv.ai)} ‘${escapeHtml(conv.title)}’ 대화로 ${label.endsWith("이어가기") ? "이어가기" : "가기"}`;
   if (conv.url) {
     return `<a class="btn ${variant}" href="${escapeHtml(conv.url)}" target="_blank" rel="noopener noreferrer" data-action="go-link" data-conv="${conv.id}" aria-label="${aria} (새 창)">${label}</a>`;
   }
@@ -1894,6 +1902,7 @@ function renderTaskList() {
   $("task-list").innerHTML = list.map((task) => `<li>
       <button type="button" class="task-row" data-action="select-task" data-task="${task.id}"${task.id === state.taskId ? ' aria-current="true"' : ""}>
         <span class="task-row__title">${escapeHtml(task.title)}</span>
+        <span class="task-row__ais">${escapeHtml(aisOf(task.id).join(" · "))}</span>
         <span class="task-row__meta">${renderProgress(task)}${renderCheckFlag(task)}<time datetime="${task.updatedAt}">${formatTime(task.updatedAt)}</time></span>
       </button>
     </li>`).join("");
@@ -1930,6 +1939,7 @@ function renderTaskState() {
   }
   const convs = convsOf(task.id);
   const head = `<h3 class="state__title">${escapeHtml(task.title)}</h3>
+    <p class="state__ais">${escapeHtml(aisOf(task.id).join(" · "))}</p>
     <div class="state__bar">
       ${renderStatusSelect(task, "status-select")}
       <p class="state__updated">마지막 갱신 <time datetime="${task.updatedAt}">${formatTime(task.updatedAt)}</time></p>
@@ -1981,7 +1991,8 @@ function renderNextButton(action) {
   const { task, kind } = action;
   if (kind === "draft") return `<button type="button" class="btn btn--secondary btn--small" data-action="draft" data-task="${task.id}">${hasAiDraft(task) ? "정리하기" : "적기"}</button>`;
   if (kind === "done") return `<button type="button" class="btn btn--secondary btn--small" data-action="mark-done" data-task="${task.id}">완료로 바꾸기</button>`;
-  return renderGoButton(resumeConvOf(task), "btn--secondary btn--small", "이어가기");
+  const conv = resumeConvOf(task);
+  return renderGoButton(conv, "btn--secondary btn--small", `${conv?.ai}에서 이어가기`);
 }
 
 function renderNext() {
