@@ -499,7 +499,6 @@
       .chat, .history, .state-card { padding: var(--space-4); }
       .msg { max-width: 94%; }
       .reply__form { flex-direction: column; }
-      .cand__meta { grid-template-columns: 1fr; }
     }
     /* 모달 — 기록 지우기 비밀번호 */
     .modal {
@@ -584,7 +583,7 @@
       <div class="field">
         <label class="field__label" for="code">참가자 코드</label>
         <input class="input" id="code" type="text" maxlength="20" autocomplete="off" placeholder="예: P01" aria-describedby="code-help code-error">
-        <p class="help" id="code-help">이름 대신 코드만 적어 주세요.</p>
+        <p class="help" id="code-help">이름 대신 코드만 적어 주세요. 팀원마다 번호 범위를 나눠 쓰면(예: P01~P06, P07~P12) 어느 기기에서 진행해도 네 순서가 고르게 나뉘어요.</p>
         <p class="error" id="code-error" hidden></p>
       </div>
       <fieldset class="field">
@@ -671,11 +670,12 @@
   </section>
 
   <!-- 6. 복귀: 같은 채팅 원문 + 새 후보 (B만 작업 상태 카드) -->
+  <!-- 복귀 화면은 등장 애니메이션을 넣지 않는다: 후보가 다 보이는 순간부터 시간을 재야 해서 -->
   <section class="screen screen--wide" data-screen="return" aria-labelledby="ret-title" hidden>
-    <p class="eyebrow" id="ret-eyebrow" data-enter="1"></p>
-    <h1 class="title title--sm" id="ret-title" tabindex="-1" data-enter="2">원래 작업으로 돌아왔어요</h1>
-    <p class="instruction" data-enter="3">앞서 정한 조건에 맞는 후보를 하나 골라주세요.</p>
-    <div class="return" data-enter="4">
+    <p class="eyebrow" id="ret-eyebrow"></p>
+    <h1 class="title title--sm" id="ret-title" tabindex="-1">원래 작업으로 돌아왔어요</h1>
+    <p class="instruction">앞서 정한 조건에 맞는 후보를 하나 골라주세요.</p>
+    <div class="return">
       <div class="return__context">
         <section class="state-card" id="state-card" aria-labelledby="state-title" hidden></section>
         <section aria-labelledby="history-label">
@@ -998,20 +998,38 @@ function recommendedOrder() {
   return Object.keys(counts).map(Number).sort((a, b) => counts[a] - counts[b] || a - b)[0];
 }
 
+/* 참가자 코드 끝 번호로 순서를 정한다: 1→1번, 2→2번, 3→3번, 4→4번, 5→1번 …
+   팀원마다 기기가 달라도 코드 번호만 겹치지 않으면 네 순서가 고르게 나뉜다 */
+function codeNumber(code) {
+  const match = code.trim().match(/(\d+)$/);
+  return match && Number(match[1]) > 0 ? Number(match[1]) : null;
+}
+
+function syncOrderFromCode() {
+  const n = codeNumber($("code").value);
+  const pick = n ? ((n - 1) % 4) + 1 : recommendedOrder();
+  const radio = $("setup-form").querySelector(`input[name="order"][value="${pick}"]`);
+  if (radio) radio.checked = true;
+  $("order-help").textContent = n
+    ? `코드 번호 ${n} → ${pick}번 순서예요. 꼭 필요할 때만 직접 바꿔 주세요.`
+    : "코드 끝에 번호를 붙이면(예: P07) 번호에 맞춰 순서가 정해져요. 번호가 없으면 이 기기에서 완료 인원이 가장 적은 순서를 골라요.";
+}
+
 function renderOrders() {
   const counts = completedByOrder();
-  const pick = recommendedOrder();
   $("orders").innerHTML = Object.entries(ORDERS).map(([key, rounds]) => `
     <label class="option">
-      <input type="radio" name="order" value="${key}"${Number(key) === pick ? " checked" : ""}>
+      <input type="radio" name="order" value="${key}">
       <span class="order__text">
         <span>${key}번</span>
         <span class="order__flow">1차 ${CONDITION_LABELS[rounds[0].condition]} · ${TASKS[rounds[0].task].short} → 2차 ${CONDITION_LABELS[rounds[1].condition]} · ${TASKS[rounds[1].task].short}</span>
       </span>
-      <span class="option__sub">완료 ${counts[key]}명</span>
+      <span class="option__sub">이 기기 완료 ${counts[key]}명</span>
     </label>`).join("");
-  $("order-help").textContent = `네 순서를 고르게 채우도록 완료 인원이 가장 적은 ${pick}번을 골라 두었어요.`;
+  syncOrderFromCode();
 }
+
+$("code").addEventListener("input", syncOrderFromCode);
 
 function renderRecords() {
   const done = sessions.filter((s) => s.status === "done" && !s.quick).length;
