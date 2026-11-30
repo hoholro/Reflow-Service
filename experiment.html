@@ -1,0 +1,1316 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>REFLOW 실험 — 작업 복귀 비교</title>
+  <meta name="description" content="REFLOW 비교 실험: 채팅 기록만 있는 화면과 작업 상태 카드를 더한 화면에서 새 후보를 고르는 과제" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' ry='4' fill='%23241C4B'/%3E%3Cpath fill='%23FFFFFF' d='M10.2 8.5h6.1c3.05 0 5.05 1.7 5.05 4.35 0 2.15-1.2 3.55-3.15 4.05l3.55 6.6h-3.55l-3.25-6.15h-1.65v6.15H10.2V8.5zm3.1 2.45v4.2h2.45c1.55 0 2.45-.8 2.45-2.1s-.9-2.1-2.45-2.1H13.3z'/%3E%3C/svg%3E" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <meta name="robots" content="noindex" />
+  <style>
+    /* 토큰: DesignSystem.md · prototype.html과 같은 값 (실험 화면은 라이트 한 가지만) */
+    :root {
+      --indigo-50: #f6f6ff; --indigo-100: #ebebfd; --indigo-200: #d8d7f8; --indigo-300: #bab7ec;
+      --indigo-400: #948dd9; --indigo-500: #7166bc; --indigo-600: #554a99; --indigo-900: #241c4b;
+      --gray-0: #ffffff; --gray-50: #f9f9fb; --gray-100: #f2f2f6; --gray-200: #e6e6eb; --gray-300: #d2d2d8;
+      --gray-400: #a4a4ac; --gray-500: #72727b; --gray-600: #5a5a64; --gray-900: #1a1924;
+      --red-50: #ffedeb; --red-700: #b33736;
+
+      --color-primary-main: var(--indigo-900);
+      --color-primary-sub: var(--indigo-600);
+      --color-text-primary: var(--gray-900);
+      --color-text-secondary: var(--gray-600);
+      --color-text-tertiary: var(--gray-500);
+      --color-text-status: var(--indigo-500);
+      --color-text-inverse: var(--gray-0);
+      --color-border-default: var(--gray-300);
+      --color-border-light: var(--gray-200);
+      --color-border-primary: var(--indigo-200);
+      --color-bg-white: var(--gray-0);
+      --color-bg-gray: var(--gray-100);
+      --color-bg-page: var(--gray-50);
+      --color-bg-primary-subtle: var(--indigo-100);
+      --color-status-error: var(--red-700);
+
+      --radius-1depth: 8px;
+      --radius-2depth: 6px;
+      --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+      --space-5: 20px; --space-6: 24px; --space-7: 32px; --space-8: 48px;
+      --focus-ring: 2px solid var(--color-primary-sub);
+      --font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      --fs-title: 24px; --fs-h2: 18px; --fs-h3: 16px; --fs-body: 15px; --fs-small: 13px;
+      --fw-regular: 400; --fw-bold: 700;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    * { margin: 0; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      min-height: 100vh;
+      background: var(--color-bg-page);
+      color: var(--color-text-primary);
+      font-family: var(--font-family);
+      font-size: var(--fs-body);
+      line-height: 1.5;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    button, input, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    ol, ul { padding: 0; list-style: none; }
+    fieldset { border: 0; padding: 0; min-width: 0; }
+    :focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+    .title:focus { outline: none; }
+    .visually-hidden {
+      position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+
+    /* 상단 바 */
+    .bar {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
+      height: 56px; padding: 0 var(--space-6);
+      background: var(--color-bg-white);
+      border-bottom: 1px solid var(--color-border-light);
+    }
+    .bar__brand { font-weight: var(--fw-bold); letter-spacing: -0.01em; }
+    .bar__progress { font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--color-text-status); }
+
+    /* 화면 */
+    .page { padding: var(--space-8) var(--space-6) 96px; }
+    .screen { max-width: 640px; margin: 0 auto; }
+    .screen--wide { max-width: 1080px; }
+    .eyebrow { font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--color-text-status); }
+    .title { margin-top: var(--space-2); font-size: var(--fs-title); font-weight: var(--fw-bold); line-height: 1.35; letter-spacing: -0.01em; }
+    .title--sm { font-size: 20px; }
+    .desc { margin-top: var(--space-3); color: var(--color-text-secondary); line-height: 1.65; }
+    .screen > .btn, .screen > .row { margin-top: var(--space-7); }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+    .row--center { justify-content: center; }
+    .steps { margin-top: var(--space-6); border-top: 1px solid var(--color-border-light); counter-reset: step; }
+    .steps li {
+      display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: var(--space-2);
+      padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border-light);
+      counter-increment: step;
+    }
+    .steps li::before { content: counter(step); font-weight: var(--fw-bold); color: var(--color-text-status); font-variant-numeric: tabular-nums; }
+
+    /* 버튼 · 입력 */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+      min-height: 44px; padding: 0 var(--space-5);
+      border: 1px solid transparent; border-radius: var(--radius-2depth);
+      font-weight: var(--fw-bold); line-height: 1;
+      transition: background-color 160ms ease, border-color 160ms ease, opacity 160ms ease;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { cursor: not-allowed; opacity: 0.4; }
+    .btn--primary { background: var(--color-primary-main); color: var(--color-text-inverse); }
+    .btn--primary:hover:not(:disabled) { background: var(--color-primary-sub); }
+    .btn--secondary { background: var(--color-bg-white); border-color: var(--color-border-default); }
+    .btn--secondary:hover:not(:disabled) { background: var(--color-bg-gray); }
+    .btn--text { padding: 0 var(--space-2); background: transparent; color: var(--color-primary-sub); }
+    .btn--text:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .btn--lg { min-width: 140px; min-height: 56px; font-size: var(--fs-h3); }
+    .btn--block { width: 100%; }
+
+    .form { display: grid; gap: var(--space-6); margin-top: var(--space-6); }
+    .field { display: grid; gap: var(--space-2); }
+    .field__label { font-weight: var(--fw-bold); }
+    .field__label .help { margin-left: var(--space-1); font-weight: var(--fw-regular); }
+    .input {
+      width: 100%; min-height: 44px; padding: 0 var(--space-3);
+      background: var(--color-bg-white);
+      border: 1px solid var(--color-border-default); border-radius: var(--radius-2depth);
+    }
+    textarea.input { padding: var(--space-3); resize: vertical; line-height: 1.5; }
+    .input:focus-visible { outline: var(--focus-ring); outline-offset: 0; border-color: transparent; }
+    .input[aria-invalid="true"] { border-color: var(--color-status-error); }
+    .help { font-size: var(--fs-small); color: var(--color-text-tertiary); }
+    .error { font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--color-status-error); }
+    .check { display: flex; align-items: flex-start; gap: var(--space-2); }
+    .check input { margin-top: 3px; }
+
+    /* 고르기 항목: 라디오 · 체크박스를 한 줄 선택지로 */
+    .options { display: grid; gap: var(--space-2); }
+    .option {
+      display: flex; align-items: center; gap: var(--space-3);
+      min-height: 44px; padding: var(--space-2) var(--space-3);
+      background: var(--color-bg-white);
+      border: 1px solid var(--color-border-default); border-radius: var(--radius-2depth);
+      cursor: pointer;
+    }
+    .option:has(input:checked) { border-color: var(--color-primary-sub); background: var(--color-bg-primary-subtle); }
+    .option input { flex: none; accent-color: var(--color-primary-main); }
+    .option__sub { margin-left: auto; font-size: var(--fs-small); color: var(--color-text-tertiary); }
+    .scale { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-1); }
+    .scale .option { justify-content: center; padding: 0; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+    .scale .option input { position: absolute; opacity: 0; pointer-events: none; }
+    .scale .option:has(input:focus-visible) { outline: var(--focus-ring); outline-offset: 2px; }
+    .scale__ends { display: flex; justify-content: space-between; font-size: var(--fs-small); color: var(--color-text-tertiary); }
+
+    /* 진행자 설정 */
+    .orders { display: grid; gap: var(--space-2); }
+    .orders .option { align-items: flex-start; }
+    .orders .option input { margin-top: 3px; }
+    .order__text { display: grid; gap: 2px; }
+    .order__flow { font-size: var(--fs-small); color: var(--color-text-secondary); }
+    .records { margin-top: var(--space-8); padding-top: var(--space-6); border-top: 1px solid var(--color-border-default); }
+    .records h2 { font-size: var(--fs-h3); }
+    .records p { margin-top: var(--space-2); color: var(--color-text-secondary); }
+    .records .row { margin-top: var(--space-3); }
+    .warn { margin-top: var(--space-3); padding: var(--space-3); border-radius: var(--radius-2depth); background: var(--red-50); color: var(--color-status-error); font-weight: var(--fw-bold); }
+
+    /* 조작 연습 */
+    .signal {
+      display: grid; place-items: center;
+      width: 100%; min-height: 220px; margin-top: var(--space-6);
+      background: var(--color-bg-white);
+      border: 1px solid var(--color-border-default); border-radius: var(--radius-1depth);
+      font-size: 22px; font-weight: var(--fw-bold);
+      touch-action: manipulation; user-select: none;
+    }
+    .signal[data-state="wait"] { background: var(--color-bg-gray); color: var(--color-text-tertiary); }
+    .signal[data-state="go"] { background: var(--color-primary-main); border-color: var(--color-primary-main); color: var(--color-text-inverse); }
+    .signal:disabled { cursor: default; color: var(--color-text-tertiary); }
+    .practice__count { margin-top: var(--space-6); font-weight: var(--fw-bold); color: var(--color-text-status); }
+    .practice__msg { min-height: 1.5em; margin-top: var(--space-3); color: var(--color-text-secondary); }
+
+    /* 채팅 */
+    .chat {
+      margin-top: var(--space-6); padding: var(--space-5);
+      background: var(--color-bg-white);
+      border: 1px solid var(--color-border-light); border-radius: var(--radius-1depth);
+    }
+    .thread { display: grid; gap: var(--space-4); }
+    .msg { display: grid; gap: var(--space-1); max-width: 88%; }
+    .msg__who { font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--color-text-tertiary); }
+    .msg__text { line-height: 1.6; }
+    .msg--me { justify-self: end; }
+    .msg--me .msg__who { text-align: right; }
+    .msg--me .msg__text { padding: var(--space-2) var(--space-3); background: var(--color-bg-gray); border-radius: var(--radius-1depth); }
+    .reply { margin-top: var(--space-5); }
+    .reply:empty { display: none; }
+    .reply__label { font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--color-text-status); }
+    .reply__choices { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+    .reply__form { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
+    .reply__form .input { flex: 1; }
+    .reply .error { margin-top: var(--space-2); }
+
+    /* 중단 과제 */
+    .timer { margin-top: var(--space-6); font-size: 40px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; text-align: center; }
+    .word { margin-top: var(--space-5); font-size: 32px; font-weight: var(--fw-bold); text-align: center; }
+    .sort-count { margin-top: var(--space-4); text-align: center; }
+
+    /* 복귀: 왼쪽 맥락(카드는 B만) · 오른쪽 후보 — 후보 칸은 A와 B에서 위치가 같다 */
+    .instruction { margin-top: var(--space-2); font-size: var(--fs-h3); font-weight: var(--fw-bold); }
+    .return {
+      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-6); align-items: start; margin-top: var(--space-6);
+    }
+    .return__context { display: grid; gap: var(--space-4); }
+    .panel-label { margin-bottom: var(--space-2); font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--color-text-secondary); }
+    .history {
+      max-height: 58vh; overflow-y: auto; overscroll-behavior: contain;
+      padding: var(--space-5);
+      background: var(--color-bg-white);
+      border: 1px solid var(--color-border-light); border-radius: var(--radius-1depth);
+    }
+    .state-card {
+      padding: var(--space-5);
+      background: var(--color-bg-white);
+      border: 1px solid var(--color-primary-sub); border-radius: var(--radius-1depth);
+    }
+    .state-card__brand { font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--color-text-status); }
+    .state-card__title { margin-top: var(--space-1); font-size: var(--fs-h3); }
+    .state-card__list { margin-top: var(--space-3); border-top: 1px solid var(--color-border-light); }
+    .state-card__list > div {
+      display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: var(--space-3);
+      padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border-light);
+    }
+    .state-card__list dt { color: var(--color-text-secondary); }
+    .state-card__list dd { font-weight: var(--fw-bold); }
+    .state-card__note { display: block; margin-top: 2px; font-size: var(--fs-small); font-weight: var(--fw-regular); color: var(--color-text-secondary); }
+    .cands { display: grid; gap: var(--space-2); }
+    .cand {
+      display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-3);
+      padding: var(--space-4);
+      background: var(--color-bg-white);
+      border: 1px solid var(--color-border-default); border-radius: var(--radius-1depth);
+      cursor: pointer;
+    }
+    .cand:has(input:checked) { border-color: var(--color-primary-sub); background: var(--color-bg-primary-subtle); }
+    .cand input { align-self: start; margin-top: 4px; accent-color: var(--color-primary-main); }
+    .cand__head { display: flex; justify-content: space-between; gap: var(--space-3); font-weight: var(--fw-bold); }
+    .cand__price { font-variant-numeric: tabular-nums; }
+    .cand__meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-2); }
+    .cand__meta dt { font-size: var(--fs-small); color: var(--color-text-tertiary); }
+    .cand__meta dd { font-weight: var(--fw-bold); }
+    .return__choice .btn { margin-top: var(--space-4); }
+
+    /* 과제 직후 · 마지막 */
+    .notice { margin-top: var(--space-4); padding: var(--space-3); border-radius: var(--radius-2depth); background: var(--color-bg-gray); color: var(--color-text-secondary); }
+    .times { margin-top: var(--space-6); border-top: 1px solid var(--color-text-primary); }
+    .times > div {
+      display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4);
+      padding: var(--space-4) 0; border-bottom: 1px solid var(--color-border-light);
+    }
+    .times dd { font-size: 22px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+
+    @media (max-width: 860px) {
+      .return { grid-template-columns: minmax(0, 1fr); }
+      .history { max-height: 44vh; }
+    }
+    @media (max-width: 560px) {
+      .bar { padding: 0 var(--space-4); }
+      .page { padding: var(--space-6) var(--space-4) 80px; }
+      .title { font-size: 21px; }
+      .chat, .history, .state-card { padding: var(--space-4); }
+      .msg { max-width: 94%; }
+      .reply__form { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .btn { transition: none; }
+      .btn:active:not(:disabled) { transform: none; }
+    }
+  </style>
+</head>
+<body>
+<header class="bar">
+  <span class="bar__brand">REFLOW 실험</span>
+  <span class="bar__progress" id="progress"></span>
+</header>
+
+<main class="page">
+
+  <!-- 0. 진행자 설정 -->
+  <section class="screen" data-screen="setup" aria-labelledby="setup-title">
+    <p class="eyebrow">진행자 설정</p>
+    <h1 class="title" id="setup-title" tabindex="-1">참가자를 배정해 주세요</h1>
+    <p class="desc">참가자에게 화면을 넘기기 전에 진행자가 입력해요. 배정 순서는 참가자에게 보이지 않게 해 주세요.</p>
+    <p class="warn" id="storage-warn" hidden>이 브라우저에는 기록을 저장할 수 없어요. 참가자가 끝날 때마다 바로 CSV를 내려받아 주세요.</p>
+    <form class="form" id="setup-form" novalidate>
+      <div class="field">
+        <label class="field__label" for="code">참가자 코드</label>
+        <input class="input" id="code" type="text" maxlength="20" autocomplete="off" placeholder="예: P01" aria-describedby="code-help code-error">
+        <p class="help" id="code-help">이름 대신 코드만 적어 주세요.</p>
+        <p class="error" id="code-error" hidden></p>
+      </div>
+      <fieldset class="field">
+        <legend class="field__label">배정 순서</legend>
+        <div class="orders" id="orders"></div>
+        <p class="help" id="order-help"></p>
+      </fieldset>
+      <label class="check"><input type="checkbox" id="quick"><span>빠른 점검 모드 <span class="help">— 중단 과제를 5초로 줄이고, 기록에 점검용으로 표시해요.</span></span></label>
+      <button class="btn btn--primary" type="submit">참가자에게 넘기기</button>
+    </form>
+    <section class="records" aria-labelledby="records-title">
+      <h2 id="records-title">이 기기에 저장된 기록</h2>
+      <p id="records-summary"></p>
+      <div class="row">
+        <button class="btn btn--secondary" id="export-csv" type="button">CSV 내려받기</button>
+        <button class="btn btn--text" id="clear-records" type="button">기록 지우기</button>
+      </div>
+      <p class="help" id="records-status" role="status"></p>
+    </section>
+  </section>
+
+  <!-- 1. 참가자 안내 -->
+  <section class="screen" data-screen="intro" aria-labelledby="intro-title" hidden>
+    <p class="eyebrow">안내</p>
+    <h1 class="title" id="intro-title" tabindex="-1">짧은 과제 두 개를 해 볼 거예요</h1>
+    <ol class="steps">
+      <li>AI와 나눈 대화를 읽으며 몇 가지를 직접 정해요.</li>
+      <li>잠깐 전혀 다른 과제를 45초 동안 해요.</li>
+      <li>원래 작업으로 돌아와, 새로 들어온 후보 중 하나를 골라요.</li>
+      <li>고른 이유와 느낌을 짧게 답해요.</li>
+    </ol>
+    <p class="desc">이 흐름을 두 번 하고, 마지막 질문에 답하면 끝나요. 전체 12~15분쯤 걸려요. 사람을 평가하는 시험이 아니라 화면을 비교하는 실험이니 평소처럼 해 주세요.</p>
+    <button class="btn btn--primary" type="button" data-go="practice">조작 연습하기</button>
+  </section>
+
+  <!-- 2. 조작 연습: 연습 1번 + 기록 3번 -->
+  <section class="screen" data-screen="practice" aria-labelledby="practice-title" hidden>
+    <p class="eyebrow">조작 연습</p>
+    <h1 class="title" id="practice-title" tabindex="-1">신호가 뜨면 바로 눌러 주세요</h1>
+    <p class="desc">이 기기의 화면 조작에 익숙해지기 위한 연습이에요. 연습 1번, 기록 3번을 해요.</p>
+    <p class="practice__count" id="practice-count"></p>
+    <button class="signal" id="signal" type="button" data-state="idle">눌러서 시작</button>
+    <p class="practice__msg" id="practice-msg" role="status"></p>
+    <button class="btn btn--primary" id="practice-next" type="button" hidden>첫 번째 과제 시작</button>
+  </section>
+
+  <!-- 3. 과제 소개 -->
+  <section class="screen" data-screen="task-intro" aria-labelledby="ti-title" hidden>
+    <p class="eyebrow" id="ti-eyebrow"></p>
+    <h1 class="title" id="ti-title" tabindex="-1"></h1>
+    <p class="desc" id="ti-desc"></p>
+    <button class="btn btn--primary" type="button" data-go="chat">대화 시작</button>
+  </section>
+
+  <!-- 4. 작업 시작: 준비된 대화 + 일정 고르기 + 이유 -->
+  <section class="screen" data-screen="chat" aria-labelledby="chat-title" hidden>
+    <p class="eyebrow" id="chat-eyebrow"></p>
+    <h1 class="title title--sm" id="chat-title" tabindex="-1"></h1>
+    <div class="chat">
+      <ol class="thread" id="thread" aria-live="polite"></ol>
+      <div class="reply" id="reply"></div>
+    </div>
+    <button class="btn btn--primary" id="chat-done" type="button" hidden>이 작업 잠시 멈추기</button>
+  </section>
+
+  <!-- 5. 중단: 45초 분류 과제 -->
+  <section class="screen" data-screen="interrupt" aria-labelledby="int-title" hidden>
+    <p class="eyebrow">잠깐 다른 과제</p>
+    <h1 class="title" id="int-title" tabindex="-1">단어를 과일과 동물로 나눠 주세요</h1>
+    <p class="desc">원래 작업은 잠시 가려 둘게요. 시간이 끝나면 다시 돌아갑니다.</p>
+    <p class="timer" id="int-timer"></p>
+    <div id="int-play">
+      <p class="word" id="int-word" aria-live="polite"></p>
+      <div class="row row--center" style="margin-top: 24px">
+        <button class="btn btn--secondary btn--lg" type="button" data-sort="fruit">과일</button>
+        <button class="btn btn--secondary btn--lg" type="button" data-sort="animal">동물</button>
+      </div>
+      <p class="help sort-count" id="int-count"></p>
+    </div>
+    <div id="int-end" hidden>
+      <p class="desc">끝났어요. 원래 작업으로 돌아갈게요.</p>
+      <button class="btn btn--primary" id="int-back" type="button" style="margin-top: 16px">작업으로 돌아가기</button>
+    </div>
+  </section>
+
+  <!-- 6. 복귀: 같은 채팅 원문 + 새 후보 (B만 작업 상태 카드) -->
+  <section class="screen screen--wide" data-screen="return" aria-labelledby="ret-title" hidden>
+    <p class="eyebrow" id="ret-eyebrow"></p>
+    <h1 class="title title--sm" id="ret-title" tabindex="-1">원래 작업으로 돌아왔어요</h1>
+    <p class="instruction">앞서 정한 조건에 맞는 후보를 하나 골라주세요.</p>
+    <div class="return">
+      <div class="return__context">
+        <section class="state-card" id="state-card" aria-labelledby="state-title" hidden></section>
+        <section aria-labelledby="history-label">
+          <p class="panel-label" id="history-label">이전 대화</p>
+          <div class="history" id="history-box" tabindex="0" aria-labelledby="history-label">
+            <ol class="thread" id="history"></ol>
+          </div>
+        </section>
+      </div>
+      <form class="return__choice" id="choice-form" novalidate>
+        <fieldset>
+          <legend class="panel-label">새 후보</legend>
+          <div class="cands" id="cands"></div>
+        </fieldset>
+        <button class="btn btn--primary btn--block" id="confirm" type="submit" disabled>이 후보로 확정</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 7. 과제 직후 질문 (시간 · 정답 공개 전) -->
+  <section class="screen" data-screen="after" aria-labelledby="after-title" hidden>
+    <p class="eyebrow" id="after-eyebrow"></p>
+    <h1 class="title" id="after-title" tabindex="-1">방금 과제에 대해 알려 주세요</h1>
+    <p class="notice" id="after-timeout" hidden>시간이 다 돼서 이번 과제는 여기서 마쳤어요.</p>
+    <form class="form" id="after-form" novalidate>
+      <div class="field" id="q-reason-field">
+        <label class="field__label" for="q-reason">왜 이 후보를 골랐나요?</label>
+        <input class="input" id="q-reason" type="text" maxlength="200" autocomplete="off" placeholder="한 문장으로 적어 주세요" aria-describedby="q-reason-error">
+        <p class="error" id="q-reason-error" hidden>한 문장으로 적어 주세요</p>
+      </div>
+      <fieldset class="field" aria-describedby="q-ease-error">
+        <legend class="field__label">방금 하던 일을 이어가기 쉬웠나요?</legend>
+        <div class="scale" id="q-ease"></div>
+        <div class="scale__ends" aria-hidden="true"><span>1 매우 어려움</span><span>7 매우 쉬움</span></div>
+        <p class="error" id="q-ease-error" hidden>하나를 골라 주세요</p>
+      </fieldset>
+      <fieldset class="field" aria-describedby="q-refs-error">
+        <legend class="field__label">결정할 때 주로 무엇을 참고했나요?<span class="help">여러 개 고를 수 있어요</span></legend>
+        <div class="options" id="q-refs"></div>
+        <input class="input" id="q-refs-etc" type="text" maxlength="100" autocomplete="off" placeholder="기타 내용" aria-label="기타 내용" hidden>
+        <p class="error" id="q-refs-error" hidden>하나 이상 골라 주세요</p>
+      </fieldset>
+      <fieldset class="field" aria-describedby="q-stuck-error">
+        <legend class="field__label">어디에서 가장 오래 머물거나 막혔나요?</legend>
+        <div class="options" id="q-stuck"></div>
+        <input class="input" id="q-stuck-note" type="text" maxlength="100" autocomplete="off" placeholder="필요하면 한 줄 설명 (선택)" aria-label="막힌 곳 설명">
+        <p class="error" id="q-stuck-error" hidden>하나를 골라 주세요</p>
+      </fieldset>
+      <button class="btn btn--primary" type="submit">다음</button>
+    </form>
+  </section>
+
+  <!-- 8. 마지막 ① 체감 (기록 공개 전) -->
+  <section class="screen" data-screen="felt" aria-labelledby="felt-title" hidden>
+    <p class="eyebrow">마지막 질문 1 / 3</p>
+    <h1 class="title" id="felt-title" tabindex="-1">어느 과제가 더 오래 걸린 것처럼 느껴졌나요?</h1>
+    <form class="form" id="felt-form" novalidate>
+      <fieldset class="field" aria-describedby="q-felt-error">
+        <legend class="visually-hidden">더 오래 걸린 것처럼 느낀 과제</legend>
+        <div class="options" id="q-felt"></div>
+        <p class="error" id="q-felt-error" hidden>하나를 골라 주세요</p>
+      </fieldset>
+      <button class="btn btn--primary" type="submit">다음</button>
+    </form>
+  </section>
+
+  <!-- 9. 마지막 ② 본인 기록 공개 + 이유 -->
+  <section class="screen" data-screen="reveal" aria-labelledby="reveal-title" hidden>
+    <p class="eyebrow">마지막 질문 2 / 3</p>
+    <h1 class="title" id="reveal-title" tabindex="-1">내 기록을 보고 답해 주세요</h1>
+    <p class="desc">원래 작업으로 돌아온 뒤 후보를 처음 확정하기까지 걸린 시간이에요.</p>
+    <dl class="times" id="times"></dl>
+    <form class="form" id="reveal-form" novalidate>
+      <div class="field">
+        <label class="field__label" for="q-reflect" id="q-reflect-label"></label>
+        <textarea class="input" id="q-reflect" rows="3" maxlength="500" aria-describedby="q-reflect-error"></textarea>
+        <p class="error" id="q-reflect-error" hidden>짧게라도 적어 주세요</p>
+      </div>
+      <button class="btn btn--primary" type="submit">다음</button>
+    </form>
+  </section>
+
+  <!-- 10. 마지막 ③ 실제 경험 -->
+  <section class="screen" data-screen="real" aria-labelledby="real-title" hidden>
+    <p class="eyebrow">마지막 질문 3 / 3</p>
+    <h1 class="title" id="real-title" tabindex="-1">최근 실제로 AI 작업을 하다 돌아왔을 때, 다시 확인해야 했던 정보가 있었나요?</h1>
+    <form class="form" id="real-form" novalidate>
+      <div class="field">
+        <label class="visually-hidden" for="q-real">다시 확인해야 했던 정보</label>
+        <textarea class="input" id="q-real" rows="3" maxlength="500" placeholder="예: 처음 정한 예산, 누가 무엇을 맡기로 했는지" aria-describedby="q-real-error"></textarea>
+        <label class="check"><input type="checkbox" id="q-real-none"><span>없음</span></label>
+        <p class="error" id="q-real-error" hidden>내용을 적거나 ‘없음’을 골라 주세요</p>
+      </div>
+      <button class="btn btn--primary" type="submit">제출</button>
+    </form>
+  </section>
+
+  <!-- 11. 완료 -->
+  <section class="screen" data-screen="done" aria-labelledby="done-title" hidden>
+    <p class="eyebrow">완료</p>
+    <h1 class="title" id="done-title" tabindex="-1">참여해 주셔서 고마워요</h1>
+    <p class="desc">모든 과제가 끝났어요. 진행자에게 화면을 돌려주세요.</p>
+    <button class="btn btn--secondary" type="button" data-go="setup">진행자 화면으로</button>
+  </section>
+
+</main>
+
+<noscript><p>이 실험 화면은 자바스크립트가 필요해요.</p></noscript>
+
+<script>
+"use strict";
+
+/* ==========================================================================
+   1) 과제 데이터 — 「사용자경험 1차 수정안」 3장 후보표
+      숫자나 문장을 바꿀 때는 이 블록만 고치면 된다
+   ========================================================================== */
+const won = (n) => `${n.toLocaleString("ko-KR")}원`;
+
+const TASKS = {
+  X: {
+    name: "스터디 장소 정하기",
+    short: "스터디 장소",
+    intro: "이번 주말 4명이 함께 쓸 스터디 장소를 AI와 정하고 있어요. 대화를 읽으며 필요한 것을 직접 골라 주세요.",
+    dayLabel: "일정",
+    days: ["토요일 오후", "일요일 오후"],
+    dayReply: (day) => `${day}로 할게.`,
+    budgetInit: 35000,
+    budgetFinal: 30000,
+    requirement: "4인 이상 이용 가능",
+    remaining: "새 장소 후보를 검토해 하나로 좁히기",
+    metaLabels: ["일정", "인원", "거리"],
+    script: (t) => [
+      { from: "me", text: "이번 주말에 4명이서 스터디할 장소를 찾고 있어. 4명 이상 들어가는 곳이어야 해." },
+      { from: "ai", text: "좋아요. 토요일 오후와 일요일 오후 중 언제가 좋을까요?" },
+      { type: "day" },
+      { from: "ai", text: "그날로 고른 이유를 한 줄 남겨 주세요. 나중에 다시 볼 수 있게요." },
+      { type: "reason" },
+      { from: "ai", text: "예산은 장소 대여료 전체 기준으로 얼마까지 생각하세요?" },
+      { from: "me", text: `처음엔 ${won(t.budgetInit)}까지 생각했어.` },
+      { from: "ai", text: `${won(t.budgetInit)} 이하로 찾아볼게요.` },
+      { from: "me", text: `아, 팀원들이랑 얘기해 보니 예산을 줄이기로 했어. 최종 예산은 ${won(t.budgetFinal)}이야.` },
+      { from: "ai", text: `알겠어요. 최종 예산은 ${won(t.budgetFinal)}으로 확정할게요.` },
+      { from: "ai", text: "조건이 같은 곳이 여러 개면 역에서 가까운 곳을 먼저 볼까요?" },
+      { from: "me", text: "응, 그렇게 하자." },
+      { from: "ai", text: "새 장소 후보가 들어오면 그중 하나로 좁히면 돼요." },
+      { from: "me", text: "좋아, 후보 오면 다시 볼게." }
+    ],
+    // fail: 채점용(참가자에게 보이지 않음). null이 정답
+    candidates: [
+      { id: "x1", name: "장소 1", day: "chosen", price: 33000, meta: ["최대 4인", "역에서 도보 3분"], fail: "budget" },
+      { id: "x2", name: "장소 2", day: "other", price: 28000, meta: ["최대 4인", "역에서 도보 5분"], fail: "day" },
+      { id: "x3", name: "장소 3", day: "chosen", price: 29000, meta: ["최대 4인", "역에서 도보 8분"], fail: null },
+      { id: "x4", name: "장소 4", day: "chosen", price: 27000, meta: ["최대 2인", "역에서 도보 6분"], fail: "requirement" }
+    ]
+  },
+  Y: {
+    name: "발표 자료 인쇄 맡기기",
+    short: "자료 인쇄",
+    intro: "다음 주 발표 자료 인쇄를 AI와 준비하고 있어요. 대화를 읽으며 필요한 것을 직접 골라 주세요.",
+    dayLabel: "수령일",
+    days: ["목요일", "금요일"],
+    dayReply: (day) => `${day}에 받을게.`,
+    budgetInit: 25000,
+    budgetFinal: 20000,
+    requirement: "컬러 인쇄 가능",
+    remaining: "새 인쇄 견적을 검토해 하나로 좁히기",
+    metaLabels: ["수령일", "인쇄", "작업 시간"],
+    script: (t) => [
+      { from: "me", text: "다음 주 발표 자료를 인쇄해야 해. 컬러로 뽑아야 하니까 컬러 인쇄가 되는 곳이어야 해." },
+      { from: "ai", text: "좋아요. 인쇄물은 목요일과 금요일 중 언제 받을까요?" },
+      { type: "day" },
+      { from: "ai", text: "그날로 고른 이유를 한 줄 남겨 주세요. 나중에 다시 볼 수 있게요." },
+      { type: "reason" },
+      { from: "ai", text: "인쇄 예산은 얼마까지 생각하세요?" },
+      { from: "me", text: `처음엔 ${won(t.budgetInit)}까지 생각했어.` },
+      { from: "ai", text: `${won(t.budgetInit)} 이하로 찾아볼게요.` },
+      { from: "me", text: `아, 남은 팀 예산을 확인해 보니 줄여야겠어. 최종 예산은 ${won(t.budgetFinal)}이야.` },
+      { from: "ai", text: `알겠어요. 최종 예산은 ${won(t.budgetFinal)}으로 확정할게요.` },
+      { from: "ai", text: "조건이 같은 곳이 여러 개면 작업 시간이 짧은 곳을 먼저 볼까요?" },
+      { from: "me", text: "응, 그렇게 하자." },
+      { from: "ai", text: "새 인쇄 견적이 들어오면 그중 하나로 좁히면 돼요." },
+      { from: "me", text: "좋아, 견적 오면 다시 볼게." }
+    ],
+    candidates: [
+      { id: "y1", name: "견적 1", day: "chosen", price: 17000, meta: ["컬러 가능", "20분"], fail: null },
+      { id: "y2", name: "견적 2", day: "other", price: 19000, meta: ["컬러 가능", "10분"], fail: "day" },
+      { id: "y3", name: "견적 3", day: "chosen", price: 24000, meta: ["컬러 가능", "5분"], fail: "budget" },
+      { id: "y4", name: "견적 4", day: "chosen", price: 18000, meta: ["흑백만 가능", "15분"], fail: "requirement" }
+    ]
+  }
+};
+
+const FAIL_LABELS = { budget: "최종 예산 초과", day: "일정 불일치", requirement: "필수 요건 미충족" };
+const CONDITION_LABELS = { A: "A · 채팅만", B: "B · 채팅 + 카드" };
+// 배정 순서: 1차 · 2차 (조건, 과제)
+const ORDERS = {
+  1: [{ condition: "A", task: "X" }, { condition: "B", task: "Y" }],
+  2: [{ condition: "A", task: "Y" }, { condition: "B", task: "X" }],
+  3: [{ condition: "B", task: "X" }, { condition: "A", task: "Y" }],
+  4: [{ condition: "B", task: "Y" }, { condition: "A", task: "X" }]
+};
+
+const INTERRUPT_SEC = 45;
+const QUICK_INTERRUPT_SEC = 5;
+const TIME_LIMIT_SEC = 180;      // 복귀 뒤 이 시간이 지나면 '시간 초과'
+const MESSAGE_DELAY = 800;       // 준비된 대화가 한 줄씩 나오는 간격(ms)
+const PRACTICE_TRIALS = 4;       // 연습 1 + 기록 3
+const STORE_KEY = "reflow-experiment-v1";
+
+const WORDS = {
+  fruit: ["사과", "포도", "바나나", "딸기", "수박", "복숭아", "귤", "키위", "망고", "자두", "체리", "참외"],
+  animal: ["고양이", "토끼", "호랑이", "펭귄", "다람쥐", "여우", "코끼리", "사슴", "오리", "거북이", "기린", "판다"]
+};
+
+const REF_OPTIONS = ["기억", "채팅 기록", "작업 상태 카드", "새 후보 목록", "기타"];
+const STUCK_OPTIONS = ["이전 대화 찾기", "최종 조건 확인", "후보 비교", "화면 조작", "막힘 없음"];
+
+/* ==========================================================================
+   2) 상태 · 저장
+   ========================================================================== */
+const $ = (id) => document.getElementById(id);
+let session = null;
+let roundIndex = 0;
+let current = "setup";
+let storageOk = true;
+let sessions = loadSessions();
+
+function loadSessions() {
+  try {
+    return JSON.parse(localStorage.getItem(STORE_KEY)) || [];
+  } catch (_) {
+    storageOk = false;
+    return [];
+  }
+}
+
+/* 세션은 단계마다 저장해 두어, 중간에 창이 닫혀도 그때까지의 기록이 남는다 */
+function saveSession() {
+  if (!session) return;
+  session.updatedAt = new Date().toISOString();
+  const at = sessions.findIndex((item) => item.id === session.id);
+  if (at >= 0) sessions[at] = session; else sessions.push(session);
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(sessions));
+  } catch (_) {
+    storageOk = false;
+  }
+}
+
+const round = () => session.rounds[roundIndex];
+const taskOf = (r) => TASKS[r.task];
+const isActiveSession = () => session && !["setup", "done"].includes(current);
+
+/* ==========================================================================
+   3) 화면 전환
+   ========================================================================== */
+function show(name) {
+  current = name;
+  document.querySelectorAll("[data-screen]").forEach((screen) => {
+    screen.hidden = screen.dataset.screen !== name;
+  });
+  $("progress").textContent = progressText(name);
+  window.scrollTo(0, 0);
+  document.querySelector(`[data-screen="${name}"] .title`)?.focus({ preventScroll: true });
+}
+
+function progressText(name) {
+  if (name === "setup") return "진행자";
+  if (["intro", "practice"].includes(name)) return "시작 전";
+  if (["felt", "reveal", "real"].includes(name)) return "마지막 질문";
+  if (name === "done") return "완료";
+  return `과제 ${roundIndex + 1} / 2`;
+}
+
+function go(name) {
+  if (name === "setup") return openSetup();
+  if (name === "practice") return startPractice();
+  if (name === "chat") return startChat();
+  show(name);
+}
+
+/* ==========================================================================
+   4) 진행자 설정
+   ========================================================================== */
+function completedByOrder() {
+  const counts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+  sessions.filter((s) => s.status === "done" && !s.quick).forEach((s) => { counts[s.order] += 1; });
+  return counts;
+}
+
+function recommendedOrder() {
+  const counts = completedByOrder();
+  return Object.keys(counts).map(Number).sort((a, b) => counts[a] - counts[b] || a - b)[0];
+}
+
+function renderOrders() {
+  const counts = completedByOrder();
+  const pick = recommendedOrder();
+  $("orders").innerHTML = Object.entries(ORDERS).map(([key, rounds]) => `
+    <label class="option">
+      <input type="radio" name="order" value="${key}"${Number(key) === pick ? " checked" : ""}>
+      <span class="order__text">
+        <span>${key}번</span>
+        <span class="order__flow">1차 ${CONDITION_LABELS[rounds[0].condition]} · ${TASKS[rounds[0].task].short} → 2차 ${CONDITION_LABELS[rounds[1].condition]} · ${TASKS[rounds[1].task].short}</span>
+      </span>
+      <span class="option__sub">완료 ${counts[key]}명</span>
+    </label>`).join("");
+  $("order-help").textContent = `네 순서를 고르게 채우도록 완료 인원이 가장 적은 ${pick}번을 골라 두었어요.`;
+}
+
+function renderRecords() {
+  const done = sessions.filter((s) => s.status === "done" && !s.quick).length;
+  const partial = sessions.filter((s) => s.status !== "done").length;
+  const quick = sessions.filter((s) => s.quick).length;
+  $("records-summary").textContent = sessions.length
+    ? `완료 ${done}명 · 중간에 멈춘 기록 ${partial}건 · 점검용 ${quick}건`
+    : "아직 기록이 없어요.";
+  $("export-csv").disabled = !sessions.length;
+  $("clear-records").disabled = !sessions.length;
+  $("storage-warn").hidden = storageOk;
+}
+
+function openSetup() {
+  session = null;
+  roundIndex = 0;
+  $("setup-form").reset();
+  $("code-error").hidden = true;
+  $("code").removeAttribute("aria-invalid");
+  renderOrders();
+  renderRecords();
+  show("setup");
+}
+
+$("setup-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const code = $("code").value.trim();
+  const order = Number($("setup-form").querySelector('input[name="order"]:checked')?.value);
+  const quick = $("quick").checked;
+  let message = "";
+  if (!code) message = "참가자 코드를 적어 주세요.";
+  else if (!quick && sessions.some((s) => s.code === code && s.status === "done" && !s.quick)) message = "이미 완료 기록이 있는 코드예요. 다른 코드를 적어 주세요.";
+  $("code-error").textContent = message;
+  $("code-error").hidden = !message;
+  if (message) { $("code").setAttribute("aria-invalid", "true"); $("code").focus(); return; }
+
+  session = {
+    id: `${code}-${Date.now()}`,
+    code, order, quick,
+    status: "in-progress",
+    startedAt: new Date().toISOString(),
+    device: navigator.userAgent,
+    practice: { trials: [], medianMs: null },
+    rounds: ORDERS[order].map((slot, index) => ({
+      round: index + 1, task: slot.task, condition: slot.condition,
+      day: null, dayReason: "", transcript: [],
+      interrupt: { correct: 0, total: 0 },
+      status: "pending", choice: null, correct: null, fail: null, timeSec: null, pendingChoice: null,
+      answers: null
+    })),
+    final: null
+  };
+  saveSession();
+  show("intro");
+});
+
+/* ==========================================================================
+   5) 조작 연습: 신호가 뜬 뒤 누르기까지의 시간(기기 점검용 참고값)
+   ========================================================================== */
+let practiceIndex = 0;
+let practiceTimer = null;
+let signalAt = 0;
+
+function startPractice() {
+  practiceIndex = 0;
+  clearTimeout(practiceTimer);
+  setSignal("idle", "눌러서 시작");
+  $("practice-msg").textContent = "";
+  $("practice-next").hidden = true;
+  updatePracticeCount();
+  show("practice");
+}
+
+function updatePracticeCount() {
+  $("practice-count").textContent = practiceIndex === 0 ? "연습" : `기록 ${Math.min(practiceIndex, 3)} / 3`;
+}
+
+function setSignal(state, text) {
+  const button = $("signal");
+  button.dataset.state = state;
+  button.textContent = text;
+  button.disabled = state === "done";
+}
+
+$("signal").addEventListener("click", () => {
+  const state = $("signal").dataset.state;
+  if (state === "idle") {
+    setSignal("wait", "기다려 주세요…");
+    $("practice-msg").textContent = "";
+    practiceTimer = setTimeout(() => {
+      signalAt = performance.now();
+      setSignal("go", "지금 누르세요!");
+    }, 1200 + Math.random() * 1400);
+    return;
+  }
+  if (state === "wait") {
+    clearTimeout(practiceTimer);
+    setSignal("idle", "다시 시작");
+    $("practice-msg").textContent = "신호가 뜬 뒤에 눌러 주세요. 같은 차례를 다시 할게요.";
+    return;
+  }
+  if (state !== "go") return;
+  const ms = Math.round(performance.now() - signalAt);
+  if (practiceIndex > 0) session.practice.trials.push(ms);
+  $("practice-msg").textContent = practiceIndex === 0 ? `연습 완료 · ${ms}ms` : `기록 ${practiceIndex} · ${ms}ms`;
+  practiceIndex += 1;
+  if (practiceIndex >= PRACTICE_TRIALS) {
+    const sorted = session.practice.trials.slice().sort((a, b) => a - b);
+    session.practice.medianMs = sorted[1];
+    saveSession();
+    setSignal("done", "연습 끝");
+    $("practice-next").hidden = false;
+    $("practice-next").focus();
+  } else {
+    updatePracticeCount();
+    setSignal("idle", "다음");
+  }
+});
+
+$("practice-next").addEventListener("click", () => openTaskIntro());
+
+/* ==========================================================================
+   6) 과제 소개 · 작업 시작 채팅
+   ========================================================================== */
+function openTaskIntro() {
+  const r = round();
+  $("ti-eyebrow").textContent = `과제 ${r.round} / 2`;
+  $("ti-title").textContent = taskOf(r).name;
+  $("ti-desc").textContent = taskOf(r).intro;
+  show("task-intro");
+}
+
+let steps = [];
+let stepIndex = 0;
+let chatTimer = null;
+
+function messageHtml(message, ai) {
+  const isMe = message.from === "me";
+  return `<li class="msg${isMe ? " msg--me" : ""}">
+    <span class="msg__who">${isMe ? "나" : ai}</span>
+    <p class="msg__text">${escapeHtml(message.text)}</p>
+  </li>`;
+}
+
+function startChat() {
+  const r = round();
+  const t = taskOf(r);
+  r.transcript = [];
+  r.day = null;
+  r.dayReason = "";
+  steps = t.script(t);
+  stepIndex = 0;
+  $("chat-eyebrow").textContent = `과제 ${r.round} / 2 · 작업 중`;
+  $("chat-title").textContent = t.name;
+  $("thread").innerHTML = "";
+  $("reply").innerHTML = "";
+  $("chat-done").hidden = true;
+  show("chat");
+  playNext();
+}
+
+function addMessage(from, text) {
+  const message = { from, text };
+  round().transcript.push(message);
+  $("thread").insertAdjacentHTML("beforeend", messageHtml(message, "AI"));
+  $("thread").lastElementChild.scrollIntoView({ block: "nearest" });
+}
+
+function scheduleNext() {
+  const delay = session.quick || prefersReducedMotion() ? 60 : MESSAGE_DELAY;
+  chatTimer = setTimeout(playNext, delay);
+}
+
+function playNext() {
+  if (stepIndex >= steps.length) {
+    saveSession();
+    $("chat-done").hidden = false;
+    $("chat-done").scrollIntoView({ block: "nearest" });
+    $("chat-done").focus({ preventScroll: true });
+    return;
+  }
+  const step = steps[stepIndex];
+  if (step.type === "day") return askDay();
+  if (step.type === "reason") return askReason();
+  addMessage(step.from, step.text);
+  stepIndex += 1;
+  scheduleNext();
+}
+
+function askDay() {
+  const t = taskOf(round());
+  $("reply").innerHTML = `<p class="reply__label" id="day-label">${t.dayLabel}을 골라 주세요</p>
+    <div class="reply__choices" role="group" aria-labelledby="day-label">
+      ${t.days.map((day) => `<button class="btn btn--secondary" type="button" data-day="${escapeHtml(day)}">${escapeHtml(day)}</button>`).join("")}
+    </div>`;
+  $("reply").querySelector("button").focus({ preventScroll: true });
+  $("reply").scrollIntoView({ block: "nearest" });
+}
+
+function askReason() {
+  $("reply").innerHTML = `<form class="reply__form" id="reason-form" novalidate>
+      <label class="visually-hidden" for="day-reason">고른 이유</label>
+      <input class="input" id="day-reason" type="text" maxlength="80" autocomplete="off" placeholder="예: 그날 모두 시간이 돼서" aria-describedby="day-reason-error">
+      <button class="btn btn--primary" type="submit">보내기</button>
+    </form>
+    <p class="error" id="day-reason-error" hidden>이유를 한 줄 적어 주세요</p>`;
+  $("day-reason").focus({ preventScroll: true });
+  $("reply").scrollIntoView({ block: "nearest" });
+}
+
+$("reply").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-day]");
+  if (!button) return;
+  const r = round();
+  r.day = button.dataset.day;
+  $("reply").innerHTML = "";
+  addMessage("me", taskOf(r).dayReply(r.day));
+  stepIndex += 1;
+  scheduleNext();
+});
+
+$("reply").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const input = $("day-reason");
+  const text = input.value.trim();
+  if (text.length < 2) {
+    $("day-reason-error").hidden = false;
+    input.setAttribute("aria-invalid", "true");
+    input.focus();
+    return;
+  }
+  round().dayReason = text;
+  $("reply").innerHTML = "";
+  addMessage("me", text);
+  stepIndex += 1;
+  scheduleNext();
+});
+
+$("chat-done").addEventListener("click", () => startInterrupt());
+
+/* ==========================================================================
+   7) 중단: 작업 화면을 가리고 분류 과제 (두 라운드 같은 길이)
+   ========================================================================== */
+let interruptTimer = null;
+let interruptEnd = 0;
+let currentWord = null;
+
+function startInterrupt() {
+  const r = round();
+  r.interrupt = { correct: 0, total: 0 };
+  $("int-play").hidden = false;
+  $("int-end").hidden = true;
+  $("int-count").textContent = "";
+  show("interrupt");
+  nextWord();
+  interruptEnd = performance.now() + (session.quick ? QUICK_INTERRUPT_SEC : INTERRUPT_SEC) * 1000;
+  tickInterrupt();
+  interruptTimer = setInterval(tickInterrupt, 200);
+}
+
+function tickInterrupt() {
+  const left = Math.max(0, Math.ceil((interruptEnd - performance.now()) / 1000));
+  $("int-timer").textContent = `0:${String(left).padStart(2, "0")}`;
+  if (left > 0) return;
+  clearInterval(interruptTimer);
+  saveSession();
+  $("int-play").hidden = true;
+  $("int-end").hidden = false;
+  $("int-back").focus();
+}
+
+function nextWord() {
+  const pool = [...WORDS.fruit.map((w) => ["fruit", w]), ...WORDS.animal.map((w) => ["animal", w])]
+    .filter(([, word]) => word !== currentWord?.[1]);
+  currentWord = pool[Math.floor(Math.random() * pool.length)];
+  $("int-word").textContent = currentWord[1];
+}
+
+document.querySelectorAll("[data-sort]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const r = round();
+    r.interrupt.total += 1;
+    if (button.dataset.sort === currentWord[0]) r.interrupt.correct += 1;
+    $("int-count").textContent = `${r.interrupt.total}개 분류함`;
+    nextWord();
+  });
+});
+
+$("int-back").addEventListener("click", () => startReturn());
+
+/* ==========================================================================
+   8) 복귀 · 첫 확정 (시간 측정)
+   ========================================================================== */
+let activeAt = 0;
+let limitTimer = null;
+
+function startReturn() {
+  const r = round();
+  const t = taskOf(r);
+  const otherDay = t.days.find((day) => day !== r.day);
+  $("ret-eyebrow").textContent = `과제 ${r.round} / 2 · ${t.name}`;
+  $("history").innerHTML = r.transcript.map((message) => messageHtml(message, "AI")).join("");
+
+  const card = $("state-card");
+  card.hidden = r.condition !== "B";
+  if (r.condition === "B") {
+    // 카드에는 대화에서 정한 조건과 남은 일만. 새 후보의 정답은 쓰지 않는다
+    card.innerHTML = `<p class="state-card__brand">REFLOW · 작업 상태</p>
+      <h2 class="state-card__title" id="state-title">${t.name}</h2>
+      <dl class="state-card__list">
+        <div><dt>${t.dayLabel}</dt><dd>${escapeHtml(r.day)}<span class="state-card__note">고른 이유: ${escapeHtml(r.dayReason)}</span></dd></div>
+        <div><dt>최종 예산</dt><dd>${won(t.budgetFinal)} 이하</dd></div>
+        <div><dt>필수 요건</dt><dd>${t.requirement}</dd></div>
+        <div><dt>남은 일</dt><dd>${t.remaining}</dd></div>
+      </dl>`;
+  }
+
+  $("cands").innerHTML = t.candidates.map((c) => `
+    <label class="cand">
+      <input type="radio" name="cand" value="${c.id}">
+      <span>
+        <span class="cand__head"><span>${c.name}</span><span class="cand__price">${won(c.price)}</span></span>
+        <dl class="cand__meta">
+          <div><dt>${t.metaLabels[0]}</dt><dd>${escapeHtml(c.day === "chosen" ? r.day : otherDay)}</dd></div>
+          <div><dt>${t.metaLabels[1]}</dt><dd>${c.meta[0]}</dd></div>
+          <div><dt>${t.metaLabels[2]}</dt><dd>${c.meta[1]}</dd></div>
+        </dl>
+      </span>
+    </label>`).join("");
+  $("confirm").disabled = true;
+  r.status = "active";
+  saveSession();
+  show("return");
+  $("history-box").scrollTop = $("history-box").scrollHeight;
+  // 화면이 그려져 조작할 수 있게 된 뒤부터 잰다
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    activeAt = performance.now();
+    r.activeAt = new Date().toISOString();
+    clearTimeout(limitTimer);
+    limitTimer = setTimeout(onTimeout, TIME_LIMIT_SEC * 1000);
+  }));
+}
+
+$("cands").addEventListener("change", () => { $("confirm").disabled = false; });
+
+$("choice-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const r = round();
+  const picked = $("choice-form").querySelector('input[name="cand"]:checked');
+  // 첫 확정만 기록한다. 두 번 눌러도 덮어쓰지 않는다
+  if (!picked || r.status !== "active" || !activeAt) return;
+  const seconds = (performance.now() - activeAt) / 1000;
+  clearTimeout(limitTimer);
+  const candidate = taskOf(r).candidates.find((c) => c.id === picked.value);
+  Object.assign(r, {
+    status: "done",
+    choice: candidate.id,
+    correct: !candidate.fail,
+    fail: candidate.fail,
+    timeSec: Number(seconds.toFixed(1)),
+    confirmedAt: new Date().toISOString()
+  });
+  $("confirm").disabled = true;
+  saveSession();
+  openAfter();
+});
+
+function onTimeout() {
+  const r = round();
+  if (r.status !== "active") return;
+  r.status = "timeout";
+  r.pendingChoice = $("choice-form").querySelector('input[name="cand"]:checked')?.value || null;
+  saveSession();
+  openAfter();
+}
+
+/* ==========================================================================
+   9) 과제 직후 질문
+   ========================================================================== */
+function optionHtml(type, name, value, label = value) {
+  return `<label class="option"><input type="${type}" name="${name}" value="${escapeHtml(value)}"><span>${escapeHtml(label)}</span></label>`;
+}
+
+function openAfter() {
+  const r = round();
+  const timedOut = r.status === "timeout";
+  $("after-form").reset();
+  $("after-form").querySelectorAll(".error").forEach((el) => { el.hidden = true; });
+  $("after-form").querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
+  $("after-eyebrow").textContent = `과제 ${r.round} / 2 · 질문`;
+  $("after-timeout").hidden = !timedOut;
+  $("q-reason-field").hidden = timedOut;
+  $("q-ease").innerHTML = [1, 2, 3, 4, 5, 6, 7].map((n) => optionHtml("radio", "ease", String(n))).join("");
+  // 작업 상태 카드는 B 화면에서만 보였으므로 B에서만 고를 수 있다
+  const refs = REF_OPTIONS.filter((item) => item !== "작업 상태 카드" || r.condition === "B");
+  $("q-refs").innerHTML = refs.map((item) => optionHtml("checkbox", "refs", item)).join("");
+  $("q-refs-etc").hidden = true;
+  $("q-stuck").innerHTML = STUCK_OPTIONS.map((item) => optionHtml("radio", "stuck", item)).join("");
+  show("after");
+}
+
+$("q-refs").addEventListener("change", () => {
+  const etc = $("q-refs").querySelector('input[value="기타"]').checked;
+  $("q-refs-etc").hidden = !etc;
+  if (etc) $("q-refs-etc").focus();
+});
+
+function requireField(ok, errorId, focusEl) {
+  $(errorId).hidden = ok;
+  if (!ok && focusEl) focusEl.setAttribute("aria-invalid", "true");
+  else if (focusEl) focusEl.removeAttribute("aria-invalid");
+  return ok ? null : focusEl;
+}
+
+$("after-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const r = round();
+  const form = $("after-form");
+  const reason = $("q-reason").value.trim();
+  const ease = form.querySelector('input[name="ease"]:checked')?.value;
+  const refs = [...form.querySelectorAll('input[name="refs"]:checked')].map((el) => el.value);
+  const stuck = form.querySelector('input[name="stuck"]:checked')?.value;
+  const firstBad = [
+    requireField(r.status === "timeout" || reason.length >= 2, "q-reason-error", $("q-reason")),
+    requireField(Boolean(ease), "q-ease-error", form.querySelector('input[name="ease"]')),
+    requireField(refs.length > 0, "q-refs-error", form.querySelector('input[name="refs"]')),
+    requireField(Boolean(stuck), "q-stuck-error", form.querySelector('input[name="stuck"]'))
+  ].find(Boolean);
+  if (firstBad) { firstBad.focus(); return; }
+
+  r.answers = {
+    reason,
+    ease: Number(ease),
+    refs,
+    refsEtc: refs.includes("기타") ? $("q-refs-etc").value.trim() : "",
+    stuck,
+    stuckNote: $("q-stuck-note").value.trim()
+  };
+  saveSession();
+  if (roundIndex === 0) {
+    roundIndex = 1;
+    openTaskIntro();
+  } else {
+    openFelt();
+  }
+});
+
+/* ==========================================================================
+   10) 마지막 설문: 체감 → 본인 기록 공개 → 실제 경험
+   ========================================================================== */
+function roundName(r) { return `${r.round}차 · ${taskOf(r).short}`; }
+
+function timeText(r) {
+  if (r.status === "timeout") return "시간 초과";
+  return r.timeSec == null ? "기록 없음" : `${r.timeSec.toFixed(1)}초`;
+}
+
+function openFelt() {
+  session.final = {};
+  $("felt-form").reset();
+  $("q-felt-error").hidden = true;
+  const options = [...session.rounds.map(roundName), "비슷함", "판단하기 어려움"];
+  $("q-felt").innerHTML = options.map((item) => optionHtml("radio", "felt", item)).join("");
+  show("felt");
+}
+
+$("felt-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const felt = $("felt-form").querySelector('input[name="felt"]:checked')?.value;
+  const bad = requireField(Boolean(felt), "q-felt-error", $("felt-form").querySelector('input[name="felt"]'));
+  if (bad) { bad.focus(); return; }
+  // 체감 응답을 먼저 저장한 뒤에 실제 기록을 보여 준다
+  session.final.feltLonger = felt;
+  saveSession();
+  openReveal();
+});
+
+function openReveal() {
+  $("reveal-form").reset();
+  $("q-reflect-error").hidden = true;
+  $("times").innerHTML = session.rounds.map((r) => `<div><dt>${roundName(r)}</dt><dd>${timeText(r)}</dd></div>`).join("");
+  const bothValid = session.rounds.every((r) => r.status === "done" && r.timeSec != null);
+  session.final.bothValid = bothValid;
+  // 두 기록이 모두 유효할 때에만 수치를 직접 견주어 묻는다
+  $("q-reflect-label").textContent = bothValid
+    ? "두 기록을 보니, 시간을 쓰게 한 정보나 화면 조작이 무엇이었나요?"
+    : "기록을 보고 떠오르는 점이 있다면 적어 주세요. 어디에서 시간이 들었나요?";
+  show("reveal");
+}
+
+$("reveal-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const text = $("q-reflect").value.trim();
+  const bad = requireField(text.length > 0, "q-reflect-error", $("q-reflect"));
+  if (bad) { bad.focus(); return; }
+  session.final.reflection = text;
+  saveSession();
+  $("real-form").reset();
+  $("q-real").disabled = false;
+  $("q-real-error").hidden = true;
+  show("real");
+});
+
+$("q-real-none").addEventListener("change", (event) => {
+  $("q-real").disabled = event.target.checked;
+  if (event.target.checked) $("q-real").value = "";
+});
+
+$("real-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const none = $("q-real-none").checked;
+  const text = $("q-real").value.trim();
+  const bad = requireField(none || text.length > 0, "q-real-error", $("q-real"));
+  if (bad) { bad.focus(); return; }
+  session.final.realWorld = none ? "없음" : text;
+  session.status = "done";
+  session.completedAt = new Date().toISOString();
+  saveSession();
+  show("done");
+});
+
+/* ==========================================================================
+   11) 기록 내보내기 (과제 한 번 = 한 줄)
+   ========================================================================== */
+const CSV_COLUMNS = [
+  ["participant_code", (s) => s.code], ["order", (s) => s.order], ["quick_check", (s) => (s.quick ? "Y" : "")],
+  ["session_status", (s) => s.status], ["started_at", (s) => s.startedAt], ["completed_at", (s) => s.completedAt || ""],
+  ["practice_ms", (s) => s.practice.trials.join(" / ")], ["practice_median_ms", (s) => s.practice.medianMs ?? ""],
+  ["round", (s, r) => r.round], ["task", (s, r) => `${r.task} ${TASKS[r.task].short}`], ["condition", (s, r) => CONDITION_LABELS[r.condition]],
+  ["chosen_day", (s, r) => r.day || ""], ["day_reason", (s, r) => r.dayReason],
+  ["interrupt_correct", (s, r) => r.interrupt.correct], ["interrupt_total", (s, r) => r.interrupt.total],
+  ["round_status", (s, r) => r.status], ["choice", (s, r) => r.choice || ""], ["pending_choice_at_timeout", (s, r) => r.pendingChoice || ""],
+  ["correct", (s, r) => (r.correct == null ? "" : r.correct ? 1 : 0)], ["fail_reason", (s, r) => (r.fail ? FAIL_LABELS[r.fail] : "")],
+  ["time_sec", (s, r) => r.timeSec ?? ""],
+  ["reason", (s, r) => r.answers?.reason ?? ""], ["ease_1to7", (s, r) => r.answers?.ease ?? ""],
+  ["refs", (s, r) => (r.answers?.refs || []).join(" / ")], ["refs_etc", (s, r) => r.answers?.refsEtc ?? ""],
+  ["stuck", (s, r) => r.answers?.stuck ?? ""], ["stuck_note", (s, r) => r.answers?.stuckNote ?? ""],
+  ["felt_longer", (s) => s.final?.feltLonger ?? ""], ["both_times_valid", (s) => (s.final?.bothValid == null ? "" : s.final.bothValid ? 1 : 0)],
+  ["reflection", (s) => s.final?.reflection ?? ""], ["real_world", (s) => s.final?.realWorld ?? ""]
+];
+
+function csvCell(value) {
+  const text = String(value ?? "");
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+function exportCsv() {
+  const lines = [CSV_COLUMNS.map(([name]) => name).join(",")];
+  sessions.forEach((s) => s.rounds.forEach((r) => {
+    lines.push(CSV_COLUMNS.map(([, read]) => csvCell(read(s, r))).join(","));
+  }));
+  // 엑셀에서 한글이 깨지지 않도록 BOM을 붙인다
+  const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `reflow-experiment-${stamp}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  $("records-status").textContent = `${sessions.length}명 기록을 내려받았어요.`;
+}
+
+$("export-csv").addEventListener("click", exportCsv);
+
+/* 지우기는 한 번 더 눌러야 실행된다 (실수 방지) */
+let clearArmed = false;
+let clearTimer = null;
+$("clear-records").addEventListener("click", () => {
+  if (!clearArmed) {
+    clearArmed = true;
+    $("clear-records").textContent = "한 번 더 누르면 모두 지워져요";
+    clearTimer = setTimeout(() => {
+      clearArmed = false;
+      $("clear-records").textContent = "기록 지우기";
+    }, 4000);
+    return;
+  }
+  clearTimeout(clearTimer);
+  clearArmed = false;
+  sessions = [];
+  try { localStorage.removeItem(STORE_KEY); } catch (_) {}
+  $("clear-records").textContent = "기록 지우기";
+  $("records-status").textContent = "이 기기의 기록을 모두 지웠어요.";
+  renderOrders();
+  renderRecords();
+});
+
+/* ==========================================================================
+   12) 공통
+   ========================================================================== */
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+document.addEventListener("click", (event) => {
+  const target = event.target.closest("[data-go]");
+  if (target) go(target.dataset.go);
+});
+
+// 진행 중에 창을 닫거나 새로 고치려 하면 한 번 묻는다
+window.addEventListener("beforeunload", (event) => {
+  if (!isActiveSession()) return;
+  event.preventDefault();
+  event.returnValue = "";
+});
+
+try { localStorage.setItem(`${STORE_KEY}-check`, "1"); localStorage.removeItem(`${STORE_KEY}-check`); } catch (_) { storageOk = false; }
+openSetup();
+</script>
+</body>
+</html>
