@@ -1031,11 +1031,16 @@ function startFromLink() {
   const n = codeNumber(given);
   const order = n ? ((n - 1) % 4) + 1 : 1 + crypto.getRandomValues(new Uint8Array(1))[0] % 4;
   const code = given || randomCode();
+  // 같은 기기에서 같은 번호로 과제를 보다 그만둔 횟수. 다시 하면 답을 알고 풀게 되어 분석 때 따로 본다
+  const priorAttempts = given
+    ? sessions.filter((s) => s.code === given && s.status !== "done" && s.rounds?.some((r) => r.chatStartedAt)).length
+    : 0;
   session = {
     id: `${code}-${Date.now()}`,
     code, order,
     assignedBy: n ? "code" : "random",
     quick: params.get("quick") === "1",
+    priorAttempts: storageOk ? priorAttempts : null,
     status: "in-progress",
     startedAt: new Date().toISOString(),
     device: navigator.userAgent,
@@ -1207,7 +1212,7 @@ $("signal").addEventListener("click", () => {
     $("practice-next").focus();
   } else {
     updatePracticeCount();
-    setSignal("idle", "다음");
+    setSignal("idle", "눌러서 기록 시작");
   }
 });
 
@@ -1242,6 +1247,8 @@ function startChat() {
   r.transcript = [];
   r.day = null;
   r.dayReason = "";
+  r.chatStartedAt = new Date().toISOString();
+  saveSession();
   steps = t.script(t);
   stepIndex = 0;
   $("chat-eyebrow").textContent = `과제 ${r.round} / 2 · 작업 중`;
@@ -1624,6 +1631,7 @@ $("real-form").addEventListener("submit", (event) => {
    ========================================================================== */
 const CSV_COLUMNS = [
   ["participant_code", (s) => s.code], ["order", (s) => s.order], ["assigned_by", (s) => (s.assignedBy === "code" ? "코드 번호" : s.assignedBy === "random" ? "무작위" : "")], ["quick_check", (s) => (s.quick ? "Y" : "")],
+  ["prior_attempts", (s) => s.priorAttempts ?? ""],
   ["session_status", (s) => s.status], ["started_at", (s) => s.startedAt], ["completed_at", (s) => s.completedAt || ""],
   ["practice_ms", (s) => s.practice.trials.join(" / ")], ["practice_median_ms", (s) => s.practice.medianMs ?? ""],
   ["round", (s, r) => r.round], ["task", (s, r) => `${r.task} ${TASKS[r.task].short}`], ["condition", (s, r) => CONDITION_LABELS[r.condition]],
