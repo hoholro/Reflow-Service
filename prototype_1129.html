@@ -1360,14 +1360,18 @@ body[data-view="panel"] .filter-bar[data-step="task"] { display: none; }
 html[data-theme="dark"] .filter-bar { border: 1px solid var(--color-border-default); }
 html[data-theme="dark"] body[data-view="panel"] .filter-bar { border: 0; }
 
-/* 태블릿: 목록과 다음 행동을 왼쪽에 쌓고, 상태는 오른쪽에 길게 */
+/* 태블릿: 목록은 왼쪽에 길게, 오른쪽에 상태 → 다음 행동을 쌓아 이어가기가 스크롤 없이 보이게 한다 */
 @media (min-width: 761px) and (max-width: 1100px) {
   .board {
     grid-template-columns: 260px minmax(0, 1fr);
-    grid-template-areas: "list state" "next state";
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "list state" "list next";
   }
   .board__col--state { border-right: 0; }
-  .board__col--next { border-top: 1px solid var(--color-border-light); }
+  .board__col--next {
+    border-left: 1px solid var(--color-border-light);
+    border-top: 1px solid var(--color-border-light);
+  }
 }
 
 /* 패널 · 휴대폰: 한 칸씩 들어가며 본다 (목록 → 상태) */
