@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="여러 AI 대화의 목표 · 정한 것 · 남은 일과 진행 상태를 한눈에 보고 다음 작업을 이어가는 REFLOW 시연용 프로토타입">
 <meta name="color-scheme" content="light dark">
-<title>REFLOW · 작업 상태 프로토타입</title>
+<title>REFLOW</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' ry='4' fill='%23241C4B'/%3E%3Cpath fill='%23FFFFFF' d='M10.2 8.5h6.1c3.05 0 5.05 1.7 5.05 4.35 0 2.15-1.2 3.55-3.15 4.05l3.55 6.6h-3.55l-3.25-6.15h-1.65v6.15H10.2V8.5zm3.1 2.45v4.2h2.45c1.55 0 2.45-.8 2.45-2.1s-.9-2.1-2.45-2.1H13.3z'/%3E%3C/svg%3E" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
@@ -337,7 +337,11 @@ body[data-panel="open"] .chat__intro { display: none; }
   max-width: 1200px; margin: 0 auto;
   padding: var(--space-4) var(--space-7);
 }
-.reflow__brand { font-size: var(--fs-h1); font-weight: 900; }
+.reflow__brand {
+  display: inline-flex; align-items: center; min-height: 32px;
+  font-size: var(--fs-h1); font-weight: 900;
+  color: inherit; text-decoration: none;
+}
 .reflow__header-meta {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3);
 }
@@ -386,6 +390,41 @@ body[data-panel="open"] .chat__intro { display: none; }
 body[data-view="workspace"] { background: var(--color-bg-gray); }
 body[data-view="workspace"] .chat,
 body[data-view="workspace"] .reflow__panel-head { display: none; }
+
+/* 채팅 ↔ 전체 작업대: 갑자기 끊기지 않게 짧게 페이드·슬라이드 */
+body[data-view-anim] .chat {
+  transition:
+    opacity var(--duration-drawer) var(--ease-out),
+    transform var(--duration-drawer) var(--ease-in-out);
+}
+body.is-view-leaving[data-view-anim="to-workspace"] .chat {
+  opacity: 0;
+  transform: translateY(-12px);
+  pointer-events: none;
+}
+body.is-view-entering[data-view-anim="to-panel"] .chat {
+  opacity: 0;
+  transform: translateY(12px);
+}
+body.is-view-leaving[data-view="panel"][data-view-anim="to-workspace"] .reflow {
+  transition: opacity var(--duration-drawer) var(--ease-out);
+  opacity: 0;
+  pointer-events: none;
+}
+body[data-view="workspace"][data-view-anim] .reflow {
+  transition:
+    opacity var(--duration-drawer) var(--ease-out),
+    transform var(--duration-drawer) var(--ease-in-out);
+}
+body.is-view-leaving[data-view="workspace"][data-view-anim="to-panel"] .reflow {
+  opacity: 0;
+  transform: translateY(-12px);
+  pointer-events: none;
+}
+body.is-view-entering[data-view="workspace"][data-view-anim="to-workspace"] .reflow {
+  opacity: 0;
+  transform: translateY(12px);
+}
 
 body[data-view="panel"] .reflow {
   position: fixed; top: 0; right: 0; bottom: 0; z-index: 2;
@@ -854,10 +893,24 @@ html[data-modal-open] .chat__thread {
   body[data-view="panel"] .reflow,
   body[data-view="panel"][data-panel="open"] .reflow,
   body[data-view="panel"] .chat__top,
-  body[data-view="panel"] .chat__main {
+  body[data-view="panel"] .chat__main,
+  body[data-view="panel"] .board[data-step-dir],
+  body[data-view="workspace"] .board[data-step-dir],
+  #task-state,
+  body[data-view-anim] .chat,
+  body.is-view-leaving[data-view="panel"][data-view-anim="to-workspace"] .reflow,
+  body[data-view="workspace"][data-view-anim] .reflow {
     transition: none;
   }
-  body[data-view="panel"] .reflow { transform: none; }
+  body[data-view="panel"] .reflow,
+  body[data-view="panel"] .board[data-step-dir],
+  body[data-view="workspace"] .board[data-step-dir],
+  #task-state.is-swap-leaving,
+  #task-state.is-swap-entering,
+  body[data-view-anim] .chat,
+  body[data-view="workspace"][data-view-anim] .reflow { transform: none; }
+  .state__convs-summary::after,
+  .state__convs-panel { transition: none; }
   .modal__box,
   .modal__scrim,
   .toast,
@@ -1018,7 +1071,7 @@ html[data-theme="dark"] .theme-toggle .tabs-indicator--pill { background: var(--
 }
 .board__col--next { grid-area: next; }
 .board__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.board__heading { display: flex; align-items: baseline; gap: var(--space-2); font-size: var(--fs-h3); }
+.board__heading { display: flex; align-items: baseline; gap: var(--space-2); font-size: var(--fs-h1); }
 .board__col--state > .board__heading,
 .board__col--next > .board__heading { margin-bottom: var(--space-4); }
 .board__col--list > .board__head { margin-bottom: var(--space-3); }
@@ -1063,7 +1116,20 @@ html[data-theme="dark"] .theme-toggle .tabs-indicator--pill { background: var(--
 .check-flag[data-check="draft"],
 .check-flag[data-check="none"] { font-weight: var(--fw-bold); color: var(--color-status-warning); }
 
-/* 02 작업 상태 */
+/* 02 작업 상태 — 목록에서 작업을 고를 때 내용만 짧게 바꿈 */
+#task-state {
+  transition:
+    opacity var(--duration-ui) var(--ease-out),
+    transform var(--duration-ui) var(--ease-in-out);
+}
+#task-state.is-swap-leaving {
+  opacity: 0;
+  transform: translateY(8px);
+}
+#task-state.is-swap-entering {
+  opacity: 0;
+  transform: translateY(-8px);
+}
 .state__title { font-size: var(--fs-h2); }
 .state__bar {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
@@ -1109,10 +1175,55 @@ html[data-theme="dark"] .theme-toggle .tabs-indicator--pill { background: var(--
 [data-kind="decided"] > .summary-card__label .summary-card__dot { background: var(--color-primary-point); }
 [data-kind="remaining"] > .summary-card__label .summary-card__dot { background: var(--color-primary-sub); }
 
-/* 관련 대화 */
+/* 관련 대화 — 아코디언(접기/펼치기) */
 .state__convs { margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--color-border-light); }
-.state__convs-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.conv-rows { display: grid; margin-top: var(--space-2); }
+.state__convs-summary {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+  width: 100%; padding: 0;
+  border: 0; background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font: inherit; font-weight: var(--fw-bold);
+  color: inherit;
+}
+.state__convs-summary::after {
+  content: "";
+  flex: none;
+  width: 6px; height: 6px;
+  margin-right: 2px;
+  border-right: 1.5px solid var(--color-text-secondary);
+  border-bottom: 1.5px solid var(--color-text-secondary);
+  transform: rotate(45deg);
+  transition: transform var(--duration-ui) var(--ease-out);
+}
+.state__convs.is-open > .state__convs-summary::after {
+  transform: rotate(-135deg);
+}
+.state__convs-summary:hover .summary-card__label { color: var(--color-primary-sub); }
+.state__convs-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: 0;
+  transition:
+    grid-template-rows var(--duration-modal) var(--ease-in-out),
+    opacity var(--duration-ui) var(--ease-out),
+    margin-top var(--duration-ui) ease;
+}
+.state__convs.is-open > .state__convs-panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: var(--space-3);
+}
+.state__convs-panel-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+.state__convs-actions {
+  display: flex; justify-content: flex-end;
+  margin-top: var(--space-3);
+}
+.conv-rows { display: grid; }
 .conv-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; }
 .conv-row + .conv-row { border-top: 1px solid var(--color-border-light); }
 .conv-row__info { display: grid; gap: 2px; min-width: 0; }
@@ -1132,7 +1243,10 @@ html[data-theme="dark"] .theme-toggle .tabs-indicator--pill { background: var(--
   text-decoration: underline; text-underline-offset: 2px;
 }
 .next-item__task:hover { color: var(--color-text-primary); }
-.next-item > .btn { margin-top: var(--space-2); }
+.next-item > .btn {
+  justify-self: end;
+  margin-top: var(--space-2);
+}
 
 /* 채팅 끝의 REFLOW 제안 (덱 9장 · 01 작업 중단) */
 .chat__reflow {
@@ -1277,20 +1391,56 @@ body[data-view="panel"] .conv-board {
   backdrop-filter: none; -webkit-backdrop-filter: none;
 }
 body[data-view="panel"] .board__col { padding: 0; border: 0; }
-body[data-view="panel"] .board__col--next { margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--color-border-light); }
+body[data-view="panel"] .board__col--next {
+  margin-top: var(--space-6);
+  padding: var(--space-5);
+  border-radius: var(--radius-1depth);
+  background: color-mix(in srgb, var(--color-bg-gray) 72%, transparent);
+}
+/* 목록만 → 작업 고르면 02 상태 + 03 다음 행동 (01↔02 사이가 비지 않게) */
 body[data-view="panel"] .board[data-step="list"] .board__col--state,
-body[data-view="panel"] .board[data-step="task"] .board__col--list,
-body[data-view="panel"] .board[data-step="task"] .board__col--next { display: none; }
+body[data-view="panel"] .board[data-step="list"] .board__col--next,
+body[data-view="panel"] .board[data-step="task"] .board__col--list { display: none; }
 body[data-view="panel"] .board__back { display: inline-flex; }
+/* 목록 ↔ 상태: 한 칸씩 들어갈 때 살짝 미끄러지며 바뀜 */
+body[data-view="panel"] .board[data-step-dir] {
+  transition:
+    opacity var(--duration-modal) var(--ease-out),
+    transform var(--duration-modal) var(--ease-in-out);
+}
+body[data-view="panel"] .board.is-step-leaving[data-step-dir="back"],
+body[data-view="panel"] .board.is-step-entering[data-step-dir="forward"] {
+  opacity: 0;
+  transform: translateX(12px);
+}
+body[data-view="panel"] .board.is-step-leaving[data-step-dir="forward"],
+body[data-view="panel"] .board.is-step-entering[data-step-dir="back"] {
+  opacity: 0;
+  transform: translateX(-12px);
+}
 @media (max-width: 760px) {
   body[data-view="workspace"] .board { display: block; }
   body[data-view="workspace"] .board__col { padding: var(--space-4); border: 0; }
-  body[data-view="workspace"] .board__col--next { border-top: 1px solid var(--color-border-light); }
   body[data-view="workspace"] .board[data-step="list"] .board__col--state,
-  body[data-view="workspace"] .board[data-step="task"] .board__col--list,
-  body[data-view="workspace"] .board[data-step="task"] .board__col--next { display: none; }
+  body[data-view="workspace"] .board[data-step="list"] .board__col--next,
+  body[data-view="workspace"] .board[data-step="task"] .board__col--list { display: none; }
   body[data-view="workspace"] .board__back { display: inline-flex; }
   body[data-view="workspace"] .filter-bar[data-step="task"] { display: none; }
+  body[data-view="workspace"] .board[data-step-dir] {
+    transition:
+      opacity var(--duration-modal) var(--ease-out),
+      transform var(--duration-modal) var(--ease-in-out);
+  }
+  body[data-view="workspace"] .board.is-step-leaving[data-step-dir="back"],
+  body[data-view="workspace"] .board.is-step-entering[data-step-dir="forward"] {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  body[data-view="workspace"] .board.is-step-leaving[data-step-dir="forward"],
+  body[data-view="workspace"] .board.is-step-entering[data-step-dir="back"] {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
   .filter-bar__search { flex-basis: 100%; }
   .filter-bar__count { width: 100%; margin-left: 0; }
   .conv-board { padding: var(--space-4); }
@@ -1366,7 +1516,7 @@ html[data-theme="dark"] body[data-view="panel"] .conv-board { border: 0; }
   </div>
   <header class="reflow__header">
     <div class="reflow__header-inner">
-      <span class="reflow__brand">REFLOW</span>
+      <a class="reflow__brand" href="index.html">REFLOW</a>
       <div class="reflow__header-meta">
         <span class="reflow__course">사용자 경험과 시스템 · 7조</span>
         <div class="theme-toggle" role="group" aria-label="화면 테마" data-tabs="pill">
@@ -1698,7 +1848,8 @@ const state = {
   hostId: "v01",        // 가상 채팅 화면에 떠 있는 대화
   resumed: false,       // REFLOW에서 이어 왔는지
   drafts: {},           // 가상 채팅에 입력한 메시지
-  chatMounted: false
+  chatMounted: false,
+  convsOpen: false      // 관련 대화 아코디언(기본 접힘)
 };
 
 const $ = (id) => document.getElementById(id);
@@ -2042,18 +2193,22 @@ function renderTaskState() {
       ${renderStatusSelect(task, "status-select")}
       <p class="state__updated">마지막 갱신 <time datetime="${task.updatedAt}">${formatTime(task.updatedAt)}</time></p>
     </div>`;
-  const convSection = `<section class="state__convs" aria-labelledby="convs-title">
-      <div class="state__convs-head">
-        <h4 class="summary-card__label" id="convs-title">관련 대화<span class="state__hint">${convs.length}개</span></h4>
-        ${mode === "task" && !condition ? `<button type="button" class="btn btn--text btn--small" data-action="add-conv" data-task="${task.id}">대화 연결</button>` : ""}
+  const convSection = `<section class="state__convs${state.convsOpen ? " is-open" : ""}" id="task-convs">
+      <button type="button" class="state__convs-summary" data-action="toggle-convs" aria-expanded="${state.convsOpen}" aria-controls="task-convs-panel">
+        <span class="summary-card__label" id="convs-title">관련 대화<span class="state__hint">${convs.length}개</span></span>
+      </button>
+      <div class="state__convs-panel" id="task-convs-panel"${state.convsOpen ? "" : " inert"}>
+        <div class="state__convs-panel-inner">
+          <ul class="conv-rows">${convs.map((conv) => `<li class="conv-row">
+              <div class="conv-row__info">
+                <span class="conv-row__title">${escapeHtml(conv.title)}</span>
+                <span class="conv-row__meta">${escapeHtml(conv.ai)} · <time datetime="${conv.at}">${formatTime(conv.at)}</time></span>
+              </div>
+              ${renderGoButton(conv, "btn--text btn--small", "대화로 가기")}
+            </li>`).join("")}</ul>
+          ${mode === "task" && !condition ? `<div class="state__convs-actions"><button type="button" class="btn btn--secondary btn--small" data-action="add-conv" data-task="${task.id}">대화 연결</button></div>` : ""}
+        </div>
       </div>
-      <ul class="conv-rows">${convs.map((conv) => `<li class="conv-row">
-          <div class="conv-row__info">
-            <span class="conv-row__title">${escapeHtml(conv.title)}</span>
-            <span class="conv-row__meta">${escapeHtml(conv.ai)} · <time datetime="${conv.at}">${formatTime(conv.at)}</time></span>
-          </div>
-          ${renderGoButton(conv, "btn--text btn--small", "대화로 가기")}
-        </li>`).join("")}</ul>
     </section>`;
 
   if (!task.drafted) {
@@ -2517,11 +2672,51 @@ function setPanel(open) {
   (open ? $("panel-close") : $("panel-toggle")).focus();
 }
 
+/* 채팅 ↔ 전체 작업대 전환을 drawer 길이에 맞춰 페이드 */
 function setView(view) {
-  state.view = view;
-  renderView();
-  renderBoard();
-  window.scrollTo(0, 0);
+  if (view === state.view) return;
+
+  const apply = () => {
+    state.view = view;
+    renderView();
+    renderBoard();
+    window.scrollTo(0, 0);
+  };
+
+  const body = document.body;
+  if (prefersReducedMotion()) {
+    body.classList.remove("is-view-leaving", "is-view-entering");
+    body.removeAttribute("data-view-anim");
+    apply();
+    return;
+  }
+  if (body.classList.contains("is-view-leaving") || body.classList.contains("is-view-entering")) {
+    body.classList.remove("is-view-leaving", "is-view-entering");
+    body.removeAttribute("data-view-anim");
+    apply();
+    return;
+  }
+
+  const dir = view === "workspace" ? "to-workspace" : "to-panel";
+  let finished = false;
+  const finishLeave = () => {
+    if (finished) return;
+    finished = true;
+    body.classList.remove("is-view-leaving");
+    body.classList.add("is-view-entering");
+    apply();
+    void body.offsetWidth;
+    requestAnimationFrame(() => {
+      body.classList.remove("is-view-entering");
+      window.setTimeout(() => {
+        if (body.dataset.viewAnim === dir) body.removeAttribute("data-view-anim");
+      }, 360);
+    });
+  };
+
+  body.dataset.viewAnim = dir;
+  body.classList.add("is-view-leaving");
+  window.setTimeout(finishLeave, 320);
 }
 
 function openChat(id) {
@@ -2543,24 +2738,128 @@ function showTask(id) {
   $("col-state-title").focus({ preventScroll: true });
 }
 
-function selectTask(id) {
-  state.taskId = id;
-  state.step = "task";
-  renderBoard();
-  track("select-task", { task: id });
-  if (isDrillIn()) {
-    $("reflow").scrollTop = 0;
-    window.scrollTo(0, 0);
-    $("col-state-title").focus({ preventScroll: true });
-  } else {
-    document.querySelector(`.task-row[data-task="${id}"]`)?.focus();
+/* 패널·휴대폰: 목록 ↔ 상태 전환을 짧게 페이드·슬라이드 */
+function changeStep(next, after) {
+  const board = $("board");
+  const apply = () => {
+    state.step = next;
+    renderBoard();
+    after?.();
+  };
+  if (!isDrillIn() || prefersReducedMotion() || state.step === next || !board) {
+    apply();
+    return;
   }
+  if (board.classList.contains("is-step-leaving") || board.classList.contains("is-step-entering")) {
+    board.classList.remove("is-step-leaving", "is-step-entering");
+    board.removeAttribute("data-step-dir");
+    apply();
+    return;
+  }
+
+  const dir = next === "list" ? "back" : "forward";
+  let finished = false;
+  const finishLeave = () => {
+    if (finished) return;
+    finished = true;
+    board.removeEventListener("transitionend", onLeaveEnd);
+    apply();
+    board.classList.remove("is-step-leaving");
+    board.classList.add("is-step-entering");
+    void board.offsetWidth;
+    requestAnimationFrame(() => {
+      board.classList.remove("is-step-entering");
+      const clearDir = (event) => {
+        if (event && event.target !== board) return;
+        board.removeEventListener("transitionend", clearDir);
+        board.removeAttribute("data-step-dir");
+      };
+      board.addEventListener("transitionend", clearDir);
+      window.setTimeout(clearDir, 320);
+    });
+  };
+  const onLeaveEnd = (event) => {
+    if (event.target !== board || event.propertyName !== "opacity") return;
+    finishLeave();
+  };
+
+  board.dataset.stepDir = dir;
+  board.classList.add("is-step-leaving");
+  board.addEventListener("transitionend", onLeaveEnd);
+  window.setTimeout(finishLeave, 320);
+}
+
+/* 같은 화면에서 다른 작업을 고르면 상태 칸만 페이드·슬라이드 */
+function swapTaskState(id, after) {
+  const box = $("task-state");
+  const apply = () => {
+    state.taskId = id;
+    state.step = "task";
+    renderBoard();
+    after?.();
+  };
+  if (!box || prefersReducedMotion() || id === state.taskId) {
+    apply();
+    return;
+  }
+  if (box.classList.contains("is-swap-leaving") || box.classList.contains("is-swap-entering")) {
+    box.classList.remove("is-swap-leaving", "is-swap-entering");
+    apply();
+    return;
+  }
+
+  let finished = false;
+  const finishLeave = () => {
+    if (finished) return;
+    finished = true;
+    box.removeEventListener("transitionend", onLeaveEnd);
+    apply();
+    box.classList.remove("is-swap-leaving");
+    box.classList.add("is-swap-entering");
+    void box.offsetWidth;
+    requestAnimationFrame(() => {
+      box.classList.remove("is-swap-entering");
+    });
+  };
+  const onLeaveEnd = (event) => {
+    if (event.target !== box || event.propertyName !== "opacity") return;
+    finishLeave();
+  };
+
+  box.classList.add("is-swap-leaving");
+  box.addEventListener("transitionend", onLeaveEnd);
+  window.setTimeout(finishLeave, 240);
+}
+
+function selectTask(id) {
+  track("select-task", { task: id });
+  const afterFocus = () => {
+    if (isDrillIn()) {
+      $("reflow").scrollTop = 0;
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+      $("col-state-title").focus({ preventScroll: true });
+    } else {
+      const row = document.querySelector(`.task-row[data-task="${id}"]`);
+      row?.focus();
+      row?.scrollIntoView({ block: "nearest", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    }
+  };
+
+  /* 패널·휴대폰: 목록 → 상태 화면 전환 */
+  if (isDrillIn() && state.step !== "task") {
+    state.taskId = id;
+    changeStep("task", afterFocus);
+    return;
+  }
+
+  /* 데스크톱(또는 이미 상태 화면): 고른 작업 내용만 부드럽게 교체 */
+  swapTaskState(id, afterFocus);
 }
 
 function backToList() {
-  state.step = "list";
-  renderBoard();
-  document.querySelector(`.task-row[data-task="${state.taskId}"]`)?.focus();
+  changeStep("list", () => {
+    document.querySelector(`.task-row[data-task="${state.taskId}"]`)?.focus();
+  });
 }
 
 /* 덱 9장 01: AI가 정리한 상태 초안을 만든다. 초안이 없는(새로 추가한) 작업은 직접 적는다 */
@@ -2808,6 +3107,17 @@ document.addEventListener("click", (event) => {
     case "filter-ai": toggleAi(target.dataset.ai); break;
     case "select-task": selectTask(taskId); break;
     case "back-to-list": backToList(); break;
+    case "toggle-convs": {
+      state.convsOpen = !state.convsOpen;
+      const root = $("task-convs");
+      if (!root) break;
+      root.classList.toggle("is-open", state.convsOpen);
+      const trigger = root.querySelector('[data-action="toggle-convs"]');
+      const panel = $("task-convs-panel");
+      trigger?.setAttribute("aria-expanded", String(state.convsOpen));
+      panel?.toggleAttribute("inert", !state.convsOpen);
+      break;
+    }
     case "show-task": showTask(taskId); break;
     case "reset-search":
       state.query = "";
