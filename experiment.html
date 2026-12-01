@@ -474,6 +474,7 @@
     }
     .times { margin-top: var(--space-6); border-top: 1px solid var(--color-text-primary); }
     .notice--before { margin-top: var(--space-6); }
+    .consent { margin-top: var(--space-5); }
     .notice__title { font-weight: var(--fw-bold); color: var(--color-text-primary); }
     .notice__list { margin-top: var(--space-2); padding-left: 1.2em; list-style: disc; display: grid; gap: var(--space-1); }
     .notice__list strong { color: var(--color-text-primary); }
@@ -627,7 +628,9 @@
         <li>15분쯤 방해받지 않는 곳에서 해 주시면 좋아요.</li>
       </ul>
     </div>
-    <button class="btn btn--primary" type="button" data-go="practice" data-enter="4">조작 연습하기</button>
+    <!-- 끝나면 기록이 팀 시트로 자동 전송되므로 시작 전에 동의를 받는다 -->
+    <label class="check consent" data-enter="4"><input type="checkbox" id="consent"><span>실험 기록(고른 후보, 걸린 시간, 적은 답변)이 이름 없이 7조 과제 분석용 시트에 저장되는 데 동의합니다.</span></label>
+    <button class="btn btn--primary" id="intro-start" type="button" data-go="practice" data-enter="4" disabled>조작 연습하기</button>
   </section>
 
   <!-- 2. 조작 연습: 연습 1번 + 기록 3번 -->
@@ -928,6 +931,8 @@ const TIME_LIMIT_SEC = 180;      // 복귀 뒤 이 시간이 지나면 '시간 �
 const MESSAGE_DELAY = 800;       // 준비된 대화가 한 줄씩 나오는 간격(ms)
 // 체험 후 설문 주소 — 효정님 설문에 '결과 코드' 장문형 문항을 하나 추가해 주세요
 const SURVEY_URL = "https://docs.google.com/forms/d/e/1FAIpQLScA2IM2czcNMh4IhheT9FaCTzMiAIF3naXokFHL3eCCBnGOgQ/viewform";
+// 팀 스프레드시트(Apps Script 웹 앱). 실험을 마치면 과제별로 한 줄씩 추가된다
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbx9szS2vaOcCSkgGIYVoZ5Shl8wRCn6KuGPO9h0axCLyL8rSkF17lrwLwmcVx8L1jbQUw/exec";
 const RESULT_PREFIX = "RF1";
 const PRACTICE_TRIALS = 4;       // 연습 1 + 기록 3
 const STORE_KEY = "reflow-experiment-v1";
@@ -1339,6 +1344,12 @@ $("reply").addEventListener("submit", (event) => {
 
 $("chat-done").addEventListener("click", () => startInterrupt());
 
+$("consent").addEventListener("change", (event) => {
+  $("intro-start").disabled = !event.target.checked;
+  session.consentAt = event.target.checked ? new Date().toISOString() : null;
+  saveSession();
+});
+
 /* ==========================================================================
    7) 중단: 작업 화면을 가리고 분류 과제 (두 라운드 같은 길이)
    ========================================================================== */
@@ -1552,6 +1563,21 @@ $("after-form").addEventListener("submit", (event) => {
   }
 });
 
+/* 끝난 기록을 팀 시트로 보낸다. 응답 내용은 읽을 수 없어서(no-cors) 결과 코드도 그대로 남겨 둔다 */
+function sendToSheet(s) {
+  if (!SHEET_URL || !s.consentAt) return;
+  const rows = s.rounds.map((r) => CSV_COLUMNS.map(([, read]) => read(s, r) ?? ""));
+  s.sheetSentAt = new Date().toISOString();
+  saveSession();
+  fetch(SHEET_URL, {
+    method: "POST",
+    mode: "no-cors",
+    keepalive: true,
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ rows })
+  }).catch(() => {});
+}
+
 /* ==========================================================================
    10) 마지막 설문: 체감 → 본인 기록 공개 → 실제 경험
    ========================================================================== */
@@ -1623,6 +1649,7 @@ $("real-form").addEventListener("submit", (event) => {
   session.status = "done";
   session.completedAt = new Date().toISOString();
   saveSession();
+  sendToSheet(session);
   openDone();
 });
 
