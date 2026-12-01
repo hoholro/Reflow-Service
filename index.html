@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>REFLOW — 프로토타입 사용 가이드</title>
-  <meta name="description" content="REFLOW 프로토타입 사용 가이드 — 여러 AI에 흩어진 대화를 카드로 모아 보고, 하던 대화로 돌아가는 흐름을 3분 안에 따라 해 봅니다" />
+  <meta name="description" content="REFLOW 프로토타입 사용 가이드 — 여러 AI에 흩어진 대화를 작업 상태로 정리하고, 하던 대화로 이어가는 흐름을 3분 안에 따라 해 봅니다" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' ry='4' fill='%23241C4B'/%3E%3Cpath fill='%23FFFFFF' d='M10.2 8.5h6.1c3.05 0 5.05 1.7 5.05 4.35 0 2.15-1.2 3.55-3.15 4.05l3.55 6.6h-3.55l-3.25-6.15h-1.65v6.15H10.2V8.5zm3.1 2.45v4.2h2.45c1.55 0 2.45-.8 2.45-2.1s-.9-2.1-2.45-2.1H13.3z'/%3E%3C/svg%3E" type="image/svg+xml">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <script>
@@ -262,6 +262,24 @@
     }
     .status-badge[data-status="check"] { background: var(--color-status-warning-bg); color: var(--color-status-warning); }
     .status-badge[data-status="edited"] { background: var(--color-bg-primary-subtle); color: var(--color-primary-sub); }
+    /* 진행 상태 · 확인 여부 — prototype_1129.html과 같은 색 */
+    .status-badge[data-progress="review"] { background: var(--color-bg-primary-subtle); color: var(--color-primary-sub); }
+    .status-badge[data-progress="waiting"] { background: var(--color-status-warning-bg); color: var(--color-status-warning); }
+    .status-badge[data-progress="hold"] { background: var(--color-bg-gray); color: var(--color-text-secondary); }
+    .status-badge[data-progress="done"] { background: var(--color-status-success-bg); color: var(--color-status-success); }
+    .check-flag { font-size: var(--fs-small); color: var(--color-text-secondary); white-space: nowrap; }
+    .check-flag[data-check="draft"] { font-weight: var(--fw-bold); color: var(--color-status-warning); }
+    .badges { display: inline-flex; align-items: center; gap: var(--space-2); }
+    .state-check {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: var(--space-2) var(--space-3);
+      padding: var(--space-3);
+      border-radius: var(--radius-2depth);
+      background: var(--color-status-warning-bg); color: var(--color-status-warning);
+      font-size: var(--fs-small); line-height: var(--lh-base);
+    }
+    .state-check p { flex: 1 1 200px; }
+    .state-check--done { padding: 0; background: none; color: var(--color-text-secondary); }
     .ai-label { font-size: var(--fs-small); color: var(--color-text-secondary); }
 
     /* ── 미니 카드 (요약 카드 축소판: 섹션마다 한 줄) ── */
@@ -588,7 +606,7 @@
       border: 0; border-radius: var(--radius-1depth);
       overflow: hidden;
     }
-    /* 패널 옆 가짜 채팅 — prototype.html .chat__* 구조를 축소해 맞춤 */
+    /* 패널 옆 가짜 채팅 — prototype_1129.html .chat__* 구조를 축소해 맞춤 */
     .mock-chat {
       position: absolute; inset: 0;
       display: flex; flex-direction: column; min-width: 0;
@@ -665,7 +683,34 @@
     }
     .chip--on { background: var(--color-primary-main); color: var(--color-text-inverse); font-weight: var(--fw-bold); box-shadow: none; }
     .mock-filter .count { margin-left: auto; }
-    .mock-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--space-4); margin-top: var(--space-5); }
+    /* 전체 작업대 축소판 — prototype_1129.html의 작업 목록 · 작업 상태 · 다음 행동 */
+    .mock-workspace__title { margin-bottom: var(--space-4); font-size: var(--fs-h1); font-weight: var(--fw-bold); }
+    .mock-board {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
+      align-items: start; gap: var(--space-4); margin-top: var(--space-5);
+    }
+    .mock-col { display: grid; gap: var(--space-3); padding: var(--space-4); background: var(--glass-strong); border-radius: var(--radius-1depth); }
+    .mock-col__head { display: flex; gap: var(--space-2); font-weight: var(--fw-bold); }
+    .mock-col__head span { color: var(--color-text-status); }
+    .mock-tasks, .mock-next { display: grid; list-style: none; }
+    .mock-task { display: grid; gap: 2px; padding: var(--space-3); border-radius: var(--radius-2depth); }
+    .mock-task.is-current { background: var(--color-bg-primary-subtle); }
+    .mock-task__title { font-weight: var(--fw-bold); }
+    .mock-task__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-1); font-size: var(--fs-small); color: var(--color-text-secondary); }
+    .mock-panel .mock-task + .mock-task { border-top: 1px solid var(--color-border-light); border-radius: 0; }
+    .mock-next li { display: grid; justify-items: start; gap: var(--space-1); padding: var(--space-3) 0; }
+    .mock-next li:first-child { padding-top: 0; }
+    .mock-next li + li { border-top: 1px solid var(--color-border-light); }
+    .mock-next__text { font-weight: var(--fw-bold); }
+    .mock-next__detail, .mock-next__task { font-size: var(--fs-small); color: var(--color-text-secondary); }
+    .mock-chat__reflow {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3);
+      margin-top: var(--space-6); padding: var(--space-3) var(--space-4);
+      border: 1px solid var(--color-border-primary); border-radius: var(--radius-1depth);
+      font-size: var(--fs-body); line-height: var(--lh-base);
+    }
+    .mock-chat__reflow p { flex: 1 1 240px; }
+    .mock-chat__reflow strong { display: block; font-size: var(--fs-small); color: var(--color-text-status); }
     .views-stage[data-view="workspace"] .mock-chat,
     .views-stage[data-view="workspace"] .mock-panel { display: none; }
     .views-stage[data-view="workspace"] .mock-workspace { display: block; }
@@ -801,7 +846,8 @@
       .mock-workspace { padding: var(--space-4); }
       .mock-filter .mock-search { width: 100%; }
       .mock-filter .count { margin-left: 0; }
-      .mock-grid { grid-template-columns: 1fr; }
+      .mock-board { grid-template-columns: 1fr; }
+      .mock-board .mock-col:not(:first-child) { display: none; }
       .message { grid-template-columns: 1fr; gap: var(--space-1); }
     }
     @media (max-width: 400px) {
@@ -824,7 +870,7 @@
         <li><a href="#faq">자주 묻는 질문</a></li>
       </ol>
     </nav>
-    <a class="btn btn--primary" href="prototype.html">프로토타입 열기</a>
+    <a class="btn btn--primary" href="prototype_1129.html">프로토타입 열기</a>
   </div>
 </header>
 
@@ -838,10 +884,10 @@
       </h1>
 
       <div class="hero__foot">
-        <p class="hero__lead lead" data-enter>REFLOW 프로토타입 사용 가이드입니다. 3분이면 카드로 보고, 근거를 확인하고, 하던 대화로 돌아가는 흐름을 한 번씩 따라 해 볼 수 있어요.</p>
+        <p class="hero__lead lead" data-enter>REFLOW 프로토타입 사용 가이드입니다. 3분이면 작업 상태를 정리하고, 근거를 확인하고, 하던 대화로 이어가는 흐름을 한 번씩 따라 해 볼 수 있어요.</p>
         <div class="hero__actions" data-enter>
           <a class="btn btn--text" href="#before">가이드 시작 ↓</a>
-          <a class="btn btn--primary btn--lg" href="prototype.html">프로토타입 열기</a>
+          <a class="btn btn--primary btn--lg" href="prototype_1129.html">프로토타입 열기</a>
         </div>
       </div>
     </div>
@@ -866,14 +912,14 @@
                 <span class="gather-step__num">2</span>
                 <div>
                   <h3 class="gather-step__title">모임</h3>
-                  <div class="gather-step__desc"><p>대화 하나가 카드 한 장이 됩니다.</p></div>
+                  <div class="gather-step__desc"><p>대화가 작업 상태로 정리됩니다.</p></div>
                 </div>
               </li>
               <li class="gather-step">
                 <span class="gather-step__num">3</span>
                 <div>
                   <h3 class="gather-step__title">이어짐</h3>
-                  <div class="gather-step__desc"><p>바로 가기로 원래 대화에 돌아갑니다.</p></div>
+                  <div class="gather-step__desc"><p>이어가기로 원래 대화에 돌아갑니다.</p></div>
                 </div>
               </li>
             </ol>
@@ -893,17 +939,17 @@
         <li class="step reveal">
           <span class="step__num">1</span>
           <h3 class="step__title display-3">이런 상황이에요</h3>
-          <p class="step__desc">여러 AI와 나눈 대화가 흩어진 채 며칠이 지났고, 하던 일을 다시 이어 가려는 참이라고 생각해 주세요.</p>
+          <p class="step__desc">여러 AI를 오가며 발표 준비, 보고서, 여행 계획을 하다가 잠시 멈췄고, 하던 일을 다시 이어 가려는 참이라고 생각해 주세요.</p>
         </li>
         <li class="step reveal">
           <span class="step__num">2</span>
           <h3 class="step__title display-3">준비할 것은 없어요</h3>
-          <p class="step__desc">로그인이나 설치 없이 브라우저에서 바로 열려요. 휴대폰도 되지만, 카드를 한눈에 보려면 PC가 편해요.</p>
+          <p class="step__desc">로그인이나 설치 없이 브라우저에서 바로 열려요. 휴대폰도 되지만, 작업 현황을 한눈에 보려면 PC가 편해요.</p>
         </li>
         <li class="step reveal">
           <span class="step__num">3</span>
           <h3 class="step__title display-3">마음껏 눌러 보세요</h3>
-          <p class="step__desc">대화와 카드는 모두 시연용 예시예요. 무엇을 바꿔도 새로고침하면 처음 상태로 돌아가요.</p>
+          <p class="step__desc">대화와 작업은 모두 시연용 예시예요. 무엇을 바꿔도 새로고침하면 처음 상태로 돌아가요.</p>
         </li>
       </ol>
     </div>
@@ -914,8 +960,8 @@
     <div class="container">
       <header class="section-head"><span class="section-head__num">02</span><span>화면 구성</span></header>
       <div class="intro">
-        <h2 class="display-2 reveal" id="screen-title">화면은 두 가지,<br />카드는 한 종류.</h2>
-        <p class="lead reveal">하던 대화 옆에서 잠깐 볼 때는 패널, 모든 카드를 볼 때는 전체 작업대를 씁니다.</p>
+        <h2 class="display-2 reveal" id="screen-title">화면은 두 가지,<br />작업 상태는 한 종류.</h2>
+        <p class="lead reveal">하던 대화 옆에서 잠깐 볼 때는 패널, 모든 작업을 한 화면에서 볼 때는 전체 작업대를 씁니다.</p>
       </div>
       <div class="views-bar">
         <div class="segmented" role="group" aria-label="보기 선택">
@@ -927,83 +973,84 @@
       <div class="views-stage" id="viewsStage" data-view="panel" aria-hidden="true">
         <div class="mock-chat">
           <div class="mock-chat__body">
-            <p class="mock-chat__context">가상 채팅 화면 · Claude</p>
-            <h3 class="mock-chat__title">조별 발표 자료 마감 맞추기</h3>
+            <p class="mock-chat__context">가상 채팅 화면 · ChatGPT</p>
+            <h3 class="mock-chat__title">발표 구성안 A·B 비교</h3>
             <ol class="mock-chat__thread" aria-label="현재 대화">
               <li class="mock-turn mock-turn--user">
                 <span class="mock-turn__role">나</span>
-                <p class="mock-turn__text">조별 발표 슬라이드를 모으는 일정을 짜줘. 발표는 다음 주 월요일이야.</p>
+                <p class="mock-turn__text">다음 주 발표 구성을 짜야 해. 15분 안에 우리 실험 설계가 왜 필요한지 설득하는 게 목적이야.</p>
               </li>
               <li class="mock-turn">
-                <span class="mock-turn__role">Claude</span>
-                <p class="mock-turn__text">금요일 오전까지 각자 슬라이드를 올리고 주말에 합치는 일정은 어떨까요?</p>
+                <span class="mock-turn__role">ChatGPT</span>
+                <p class="mock-turn__text">A안은 연구 배경 → 실험 → 결과, B안은 문제 장면 → 설계 → 검증 계획 순서예요.</p>
               </li>
               <li class="mock-turn mock-turn--user">
                 <span class="mock-turn__role">나</span>
-                <p class="mock-turn__text">마감은 금요일 오전 대신 목요일 20시로 확정할게.</p>
-              </li>
-              <li class="mock-turn">
-                <span class="mock-turn__role">Claude</span>
-                <p class="mock-turn__text">알겠어요. 공지에는 목요일 20시만 넣을게요.</p>
+                <p class="mock-turn__text">A안은 빼자. 아직 실험 결과가 없어서 뒷부분이 비어. B안으로 검토해 볼게.</p>
               </li>
             </ol>
+            <div class="mock-chat__reflow">
+              <p><strong>REFLOW</strong>‘팀 과제 발표 구성’ 작업 · 검토 중 · 확인 전</p>
+              <span class="btn btn--secondary btn--sm">상태 보기</span>
+            </div>
           </div>
           <div class="mock-chat__composer">
             <div class="mock-chat__composer-box">이 대화에서 이어서 쓸 내용</div>
           </div>
         </div>
         <aside class="mock-panel">
-          <div class="mock-panel__head"><p class="mock-panel__title">REFLOW</p><p class="count">카드 14개</p></div>
-          <div class="mock-search">카드 찾기</div>
+          <div class="mock-panel__head"><p class="mock-panel__title">REFLOW</p><p class="count">작업 5개</p></div>
+          <div class="mock-search">작업, AI, 목표, 정한 것에서 찾기</div>
           <div class="mock-panel__list" id="panelList"></div>
         </aside>
         <div class="mock-workspace">
+          <p class="mock-workspace__title">작업 현황</p>
           <div class="mock-filter">
-            <div class="mock-search">카드 찾기</div>
+            <div class="mock-search">작업, AI, 목표, 정한 것에서 찾기</div>
             <span class="chip">ChatGPT</span><span class="chip">Claude</span><span class="chip">Gemini</span><span class="chip">Perplexity</span>
-            <span class="segmented segmented--mock"><span class="segmented__btn" aria-pressed="true">최신 순</span><span class="segmented__btn">테마 순</span></span>
-            <span class="count">카드 14개</span>
+            <span class="count">작업 5개</span>
           </div>
-          <div class="mock-grid" id="workspaceGrid"></div>
+          <div class="mock-board" id="workspaceBoard"></div>
         </div>
       </div>
 
-      <!-- 카드 읽는 법: 번호는 오른쪽 설명과 짝을 이룬다 -->
+      <!-- 작업 상태 읽는 법: 번호는 오른쪽 설명과 짝을 이룬다 -->
       <div class="anatomy">
         <div class="anatomy__card reveal" aria-hidden="true">
           <article class="summary-card">
             <div class="summary-card__meta">
-              <span class="ai-label"><span class="anno">1</span>ChatGPT · 여행 · 11월 21일 08:30</span>
-              <span class="anatomy__badge"><span class="anno">2</span><span class="status-badge" data-status="draft">요약 초안</span></span>
+              <span class="ai-label">ChatGPT · Perplexity · 11월 27일 09:12</span>
+              <span class="anatomy__badge"><span class="anno">1</span><span class="badges"><span class="status-badge" data-progress="review">검토 중</span><span class="check-flag" data-check="draft">확인 전</span></span></span>
             </div>
-            <h3 class="summary-card__title">2박 3일 여행 일정 짜기</h3>
+            <h3 class="summary-card__title">팀 과제 발표 구성</h3>
+            <div class="state-check"><p><span class="anno">2</span><strong>AI가 정리한 초안이에요.</strong> 항목을 눌러 근거를 확인해 주세요.</p><span class="btn btn--secondary btn--sm">확인했어요</span></div>
             <section class="summary-section">
-              <p class="summary-section__label"><span class="anno">3</span><span class="dot dot--confirmed"></span>확정</p>
-              <ul class="summary-section__list"><li class="anatomy__line">날짜: 11월 28일~30일 (2박 3일)</li></ul>
+              <p class="summary-section__label"><span class="anno">3</span><span class="dot dot--confirmed"></span>목표</p>
+              <ul class="summary-section__list"><li class="anatomy__line">15분 안에 실험 설계가 왜 필요한지 설득하기</li></ul>
             </section>
             <section class="summary-section">
-              <p class="summary-section__label"><span class="anno">4</span><span class="dot dot--pending"></span>미정</p>
-              <ul class="summary-section__list"><li class="anatomy__line">여행지: 제주 또는 경주</li></ul>
+              <p class="summary-section__label"><span class="anno">4</span><span class="dot dot--pending"></span>정한 것</p>
+              <ul class="summary-section__list"><li class="anatomy__line">B안(문제 장면 → 설계 → 검증 계획)으로 검토</li></ul>
             </section>
             <section class="summary-section">
-              <p class="summary-section__label"><span class="anno">5</span><span class="dot dot--next"></span>다음 행동</p>
-              <ul class="summary-section__list"><li class="anatomy__line">가족과 여행지 정하기</li></ul>
+              <p class="summary-section__label"><span class="anno">5</span><span class="dot dot--next"></span>남은 일</p>
+              <ul class="summary-section__list"><li class="anatomy__line">B안 검토하기 (장면별 시간 배분)</li></ul>
             </section>
             <div class="summary-card__actions">
-              <div class="anatomy__actions"><span class="anno">6</span><span class="btn btn--text">근거 보기</span><span class="btn btn--text">요약 수정</span></div>
-              <span class="btn btn--secondary btn--sm">바로 가기 →</span>
+              <div class="anatomy__actions"><span class="anno">6</span><span class="btn btn--text">상태 수정</span><span class="btn btn--text">근거 보기</span></div>
+              <span class="btn btn--secondary btn--sm">대화로 가기</span>
             </div>
           </article>
         </div>
         <div class="anatomy__legend reveal">
-          <h3 class="anatomy__heading display-3">카드 읽는 법</h3>
+          <h3 class="anatomy__heading display-3">작업 상태 읽는 법</h3>
           <ol class="anatomy__list">
-            <li class="anatomy__item"><span class="anno">1</span><div><h4>AI · 테마 · 마지막 대화 시각</h4><p>어느 AI에서 나눈 어떤 주제의 대화인지 알려 줘요.</p></div></li>
-            <li class="anatomy__item"><span class="anno">2</span><div><h4>상태</h4><p>‘요약 초안’은 AI가 정리한 그대로, ‘확인 필요’는 원문과 다를 수 있는 요약, ‘사용자 수정’은 내가 고친 요약이에요.</p></div></li>
-            <li class="anatomy__item"><span class="anno">3</span><div><h4>확정</h4><p>대화에서 이미 정한 것.</p></div></li>
-            <li class="anatomy__item"><span class="anno">4</span><div><h4>미정</h4><p>아직 정하지 못한 것.</p></div></li>
-            <li class="anatomy__item"><span class="anno">5</span><div><h4>다음 행동</h4><p>이어서 하면 되는 일.</p></div></li>
-            <li class="anatomy__item"><span class="anno">6</span><div><h4>근거 보기 · 요약 수정 · 바로 가기</h4><p>요약의 근거가 된 원문을 보고, 틀린 요약을 고치고, 원래 대화로 돌아가요.</p></div></li>
+            <li class="anatomy__item"><span class="anno">1</span><div><h4>진행 상태 · 확인 여부</h4><p>‘검토 중 · 응답 대기 · 보류 · 완료’는 내가 고르는 진행 상태예요. ‘확인 전’은 AI 초안을 아직 확인하지 않았다는 뜻이에요.</p></div></li>
+            <li class="anatomy__item"><span class="anno">2</span><div><h4>AI 초안 확인</h4><p>항목이 맞으면 확인했어요를 눌러요. ‘확인함’으로 바뀌고, 내가 고치면 ‘내가 고침’이 돼요.</p></div></li>
+            <li class="anatomy__item"><span class="anno">3</span><div><h4>목표</h4><p>무엇을 하려 했나.</p></div></li>
+            <li class="anatomy__item"><span class="anno">4</span><div><h4>정한 것</h4><p>어디까지 정했나.</p></div></li>
+            <li class="anatomy__item"><span class="anno">5</span><div><h4>남은 일</h4><p>무엇부터 할까.</p></div></li>
+            <li class="anatomy__item"><span class="anno">6</span><div><h4>상태 수정 · 근거 보기 · 대화로 가기</h4><p>틀린 항목을 고치고, 근거가 된 원문을 보고, 관련 대화로 돌아가요. 다음 행동의 ‘이어가기’도 같은 대화로 데려가요.</p></div></li>
           </ol>
         </div>
       </div>
@@ -1018,65 +1065,64 @@
         <h2 class="display-2 reveal" id="tutorial-title">다섯 단계로<br />따라 해 보세요.</h2>
         <div class="intro__side reveal">
           <p class="lead">프로토타입을 새 창으로 열어 두고, 아래 순서대로 눌러 보세요.</p>
-          <a class="btn btn--primary" href="prototype.html" target="_blank" rel="noopener">프로토타입 새 창으로 열기</a>
+          <a class="btn btn--primary" href="prototype_1129.html" target="_blank" rel="noopener">프로토타입 새 창으로 열기</a>
         </div>
       </div>
       <ol class="guide-rows">
         <li class="guide-row reveal">
           <span class="guide-row__num">1</span>
           <div class="guide-row__main">
-            <h3 class="display-3">REFLOW 열기</h3>
-            <p>처음에는 가상 AI 채팅 화면이 보여요. 오른쪽 위 <strong>REFLOW 열기</strong>를 누르면 카드 패널이 열려요. 맨 위 탭으로 ChatGPT · Claude · Gemini · Perplexity 화면도 바꿔 볼 수 있어요.</p>
+            <h3 class="display-3">상태 초안 정리하기</h3>
+            <p>처음에는 ChatGPT의 <strong>발표 구성안 A·B 비교</strong> 대화가 보여요. 대화 끝의 <strong>상태 초안 정리</strong>를 누르면 AI가 목표 · 정한 것 · 남은 일로 정리한 초안과 함께 REFLOW 패널이 열려요.</p>
           </div>
           <div class="guide-row__specimen" aria-hidden="true">
-            <span class="segmented segmented--mock"><span class="segmented__btn" aria-pressed="true">ChatGPT</span><span class="segmented__btn">Claude</span><span class="segmented__btn">Gemini</span></span>
-            <span class="btn btn--primary btn--sm">REFLOW 열기</span>
+            <span class="btn btn--primary btn--sm">상태 초안 정리</span>
           </div>
         </li>
         <li class="guide-row reveal">
           <span class="guide-row__num">2</span>
           <div class="guide-row__main">
-            <h3 class="display-3">카드 찾기</h3>
-            <p><strong>전체 작업대</strong>로 넓히면 카드 14장이 한눈에 보여요. 검색어, AI 칩, <strong>테마 순</strong>으로 좁혀 보세요. 테마 순을 누르면 여행 카드끼리 모여요.</p>
+            <h3 class="display-3">근거 확인하기</h3>
+            <p>정한 것의 ‘A안 제외’ 줄을 누르면 그 말이 나온 원래 대화가 강조된 창이 열려요. 초안이 맞으면 <strong>확인했어요</strong>를 눌러요.</p>
           </div>
           <div class="guide-row__specimen" aria-hidden="true">
-            <span class="chip chip--on">ChatGPT</span><span class="chip">Claude</span>
-            <span class="segmented segmented--mock"><span class="segmented__btn">최신 순</span><span class="segmented__btn" aria-pressed="true">테마 순</span></span>
+            <span class="specimen-quote">A안은 빼자. 아직 실험 결과가 없어서 뒷부분이 비어.</span>
           </div>
         </li>
         <li class="guide-row reveal">
           <span class="guide-row__num">3</span>
           <div class="guide-row__main">
-            <h3 class="display-3">근거 확인하기</h3>
-            <p><strong>2박 3일 여행 일정 짜기</strong> 카드를 열고, 미정의 ‘여행지: 제주 또는 경주’ 줄을 눌러요. 그 말이 나온 원래 대화가 강조돼요.</p>
+            <h3 class="display-3">상태 고치기</h3>
+            <p><strong>상태 수정</strong>에서 줄을 고치거나 <strong>옮기기</strong>로 다른 칸에 옮긴 뒤 저장해요. 고친 상태는 ‘내가 고침’으로 표시돼요. 잘못 바꿨다면 알림의 <strong>실행 취소</strong>를 누르면 돼요.</p>
           </div>
           <div class="guide-row__specimen" aria-hidden="true">
-            <span class="specimen-quote">여행지는 가족이랑 얘기해 보고 정할게.</span>
+            <span class="mock-select">정한 것으로</span>
+            <span class="check-flag" data-check="edited">내가 고침</span>
           </div>
         </li>
         <li class="guide-row reveal">
           <span class="guide-row__num">4</span>
           <div class="guide-row__main">
-            <h3 class="display-3">요약 고치기</h3>
-            <p><strong>요약 수정</strong>에서 여행지 줄을 <strong>옮기기 → 확정으로</strong> 옮기고, ‘여행지: 경주’로 고쳐 저장해요. 잘못 바꿨다면 알림의 <strong>실행 취소</strong>를 누르면 돼요.</p>
+            <h3 class="display-3">전체 작업대 살피기</h3>
+            <p><strong>전체 작업대</strong>에서 작업 목록 · 작업 상태 · 다음 행동을 한 화면에 봐요. AI 칩으로 좁혀 보고, 남은 일이 없는 <strong>부산 여행 준비</strong>는 다음 행동의 <strong>완료로 바꾸기</strong>로 직접 바꿔요.</p>
           </div>
           <div class="guide-row__specimen" aria-hidden="true">
-            <span class="mock-select">확정으로</span>
-            <span class="status-badge" data-status="edited">사용자 수정</span>
+            <span class="chip chip--on">ChatGPT</span><span class="chip">Claude</span>
+            <span class="btn btn--secondary btn--sm">완료로 바꾸기</span>
           </div>
         </li>
         <li class="guide-row reveal">
           <span class="guide-row__num">5</span>
           <div class="guide-row__main">
-            <h3 class="display-3">대화로 돌아가기</h3>
-            <p><strong>바로 가기</strong>를 누르면 ChatGPT의 그 대화가 열려요. 아래 입력창에 이어서 써 보세요.</p>
+            <h3 class="display-3">대화로 이어가기</h3>
+            <p>다음 행동의 ‘B안 검토하기’에서 <strong>ChatGPT에서 이어가기</strong>를 누르면 그 대화로 돌아가요. 아래 입력창에 이어서 써 보세요.</p>
           </div>
           <div class="guide-row__specimen" aria-hidden="true">
-            <span class="btn btn--secondary btn--sm">바로 가기 →</span>
+            <span class="btn btn--secondary btn--sm">ChatGPT에서 이어가기</span>
           </div>
         </li>
       </ol>
-      <p class="guide-tip reveal">막히면 프로토타입의 <strong>시연 안내</strong>를 눌러 보세요. <strong>여행 카드 열기</strong>로 3단계 카드까지 바로 데려다줘요.</p>
+      <p class="guide-tip reveal">다른 AI에서 나눈 대화는 작업 목록의 <strong>대화 추가</strong>로 작업에 연결할 수 있어요. 막히면 프로토타입의 <strong>시연 안내</strong>에서 <strong>1단계 시작</strong>을 눌러 보세요.</p>
     </div>
   </section>
 
@@ -1086,24 +1132,24 @@
       <header class="section-head"><span class="section-head__num">04</span><span>연습하기</span></header>
       <div class="intro">
         <h2 class="display-2 reveal" id="demo-title">여기서 먼저<br />연습해 보세요.</h2>
-        <p class="lead reveal">카드의 줄을 누르면 원래 대화가 강조되고, 바로 가기를 누르면 그 대화에서 이어서 쓸 수 있어요.</p>
+        <p class="lead reveal">항목을 누르면 근거가 된 원래 대화가 강조되고, 이어가기를 누르면 그 대화에서 이어서 쓸 수 있어요.</p>
       </div>
       <div class="demo">
         <div class="demo__side reveal">
-          <p class="demo__hint">카드의 줄을 눌러 보세요</p>
-          <article class="summary-card" id="demoCard" aria-label="요약 카드 예시"></article>
+          <p class="demo__hint">항목을 눌러 보세요</p>
+          <article class="summary-card" id="demoCard" aria-label="작업 상태 예시"></article>
           <p class="demo__status" id="demoStatus" role="status" aria-live="polite"></p>
         </div>
         <div class="demo__transcript reveal">
           <section class="transcript" id="transcript" data-resumed="false" aria-label="원래 대화">
             <div class="transcript__head">
-              <p class="transcript__title"><span class="ai-label">ChatGPT</span>&nbsp;&nbsp;심리학 과제 주제 정하기</p>
+              <p class="transcript__title"><span class="ai-label">Claude</span>&nbsp;&nbsp;주간 보고서 수치 정리</p>
               <p class="transcript__state" id="transcriptState">원래 대화</p>
             </div>
             <ol class="transcript__body" id="transcriptBody"></ol>
             <form class="transcript__composer" id="composer">
               <label class="sr-only" for="composerInput">대화 이어서 입력</label>
-              <input class="field" id="composerInput" type="text" autocomplete="off" placeholder="바로 가기를 누르면 여기서 이어집니다" disabled />
+              <input class="field" id="composerInput" type="text" autocomplete="off" placeholder="이어가기를 누르면 여기서 이어집니다" disabled />
               <button class="btn btn--secondary" type="submit" id="composerSend" disabled>보내기</button>
             </form>
           </section>
@@ -1121,7 +1167,7 @@
         <div class="faq__list reveal">
           <details class="faq-item" open>
             <summary>실제 AI와 연결되나요?<span class="faq-item__mark" aria-hidden="true"></span></summary>
-            <p>아니요. AI 화면과 대화는 모두 시연용 예시예요. 실제 서비스에서는 카드에 대화 주소를 연결해 두면, 바로 가기로 그 대화를 엽니다.</p>
+            <p>아니요. AI 화면과 대화는 모두 시연용 예시예요. 실제 서비스에서는 작업에 대화 주소를 연결해 두면, 이어가기로 그 AI의 대화를 엽니다.</p>
           </details>
           <details class="faq-item">
             <summary>바꾼 내용이 남나요?<span class="faq-item__mark" aria-hidden="true"></span></summary>
@@ -1129,7 +1175,7 @@
           </details>
           <details class="faq-item">
             <summary>휴대폰에서도 되나요?<span class="faq-item__mark" aria-hidden="true"></span></summary>
-            <p>네. 휴대폰에서는 패널이 화면 전체로 열리고, 맨 위 AI 탭과 필터는 옆으로 밀어서 넘겨요. 카드를 여러 장 견주어 보려면 PC가 편해요.</p>
+            <p>네. 휴대폰에서는 패널이 화면 전체로 열리고, 작업을 누르면 작업 상태로 넘어가요. ‘← 작업 목록’으로 돌아오면 돼요. 여러 작업을 견주어 보려면 PC가 편해요.</p>
           </details>
           <details class="faq-item">
             <summary>로그인 정보가 필요한가요?<span class="faq-item__mark" aria-hidden="true"></span></summary>
@@ -1152,8 +1198,8 @@
         <div class="cta__side reveal">
           <p class="lead">준비됐다면 프로토타입을 열고 다섯 단계를 따라 해 보세요.</p>
           <div class="cta__actions">
-            <a class="btn btn--primary btn--lg" href="prototype.html">프로토타입 열기</a>
-            <a class="btn btn--secondary btn--lg" href="prototype.html?view=workspace">전체 작업대로 열기</a>
+            <a class="btn btn--primary btn--lg" href="prototype_1129.html">프로토타입 열기</a>
+            <a class="btn btn--secondary btn--lg" href="prototype_1129.html?view=workspace">전체 작업대로 열기</a>
           </div>
         </div>
       </div>
@@ -1178,87 +1224,98 @@
   "use strict";
 
   /* ================================================================
-     1) 더미 데이터 — 프로토타입(prototype.html)과 같은 카드
+     1) 더미 데이터 — 프로토타입(prototype_1129.html)과 같은 작업 · 대화
      ================================================================ */
-  var STATUS_LABELS = { draft: "요약 초안", check: "확인 필요", edited: "사용자 수정" };
+  var PROGRESS_LABELS = { review: "검토 중", waiting: "응답 대기", hold: "보류", done: "완료" };
+  var CHECK_LABELS = { draft: "확인 전", checked: "확인함", edited: "내가 고침" };
 
-  // 스크롤 장면: 창 모양일 때 보이는 대화(window)와 카드로 바뀐 뒤의 요약
+  // 스크롤 장면: 창 모양일 때 보이는 대화(window)와 작업 상태로 정리된 뒤의 모습
   var FLOW_CARDS = [
     {
-      title: "심리학 과제 주제 정하기", ai: "ChatGPT", theme: "과제", status: "draft",
-      confirmed: "주제: 작업기억과 멀티태스킹", pending: "실험 참가자 수", next: "선행 논문 3편 찾기",
+      title: "팀 과제 발표 구성", ais: "ChatGPT · Perplexity", progress: "review",
+      goal: "15분 안에 실험 설계가 왜 필요한지 설득하기", decided: "B안(문제 장면 → 설계 → 검증 계획)으로 검토", remaining: "B안 검토하기 (장면별 시간 배분)",
+      ai: "ChatGPT", conv: "발표 구성안 A·B 비교", next: "ChatGPT에서 이어가기",
       window: [
-        ["user", "주제는 작업기억과 멀티태스킹으로 정할게."],
-        ["ai", "형식은 문헌 정리와 간단한 실험 중에 고를 수 있어요."],
-        ["user", "실험으로 하자. 참가자 수는 조원들이랑 정할게."]
+        ["user", "15분 안에 실험 설계가 왜 필요한지 설득하고 싶어."],
+        ["ai", "A안은 배경 → 실험 → 결과, B안은 문제 장면 → 설계 → 검증 계획이에요."],
+        ["user", "A안은 빼자. B안으로 검토해 볼게."]
       ]
     },
     {
-      title: "조별 발표 자료 마감 맞추기", ai: "Claude", theme: "과제", status: "check",
-      confirmed: "마감: 금요일 오전까지 슬라이드 올리기", pending: "리허설 시간", next: "각자 맡은 슬라이드를 한 파일에 합치기",
+      title: "주간 업무 보고서", ais: "Claude · Gemini", progress: "waiting",
+      goal: "금요일 오후까지 팀장님께 주간 보고서 내기", decided: "처리 완료 23건, 방문자 지난주 대비 12% 증가", remaining: "팀장님 답 확인 — 신규 고객 수 포함 여부",
+      ai: "Claude", conv: "주간 보고서 수치 정리", next: "Claude에서 이어가기",
       window: [
-        ["user", "조별 발표 슬라이드 모으는 일정을 짜줘."],
-        ["ai", "금요일 오전까지 올리고 주말에 합치면 어떨까요?"],
-        ["user", "마감은 목요일 20시로 확정할게."]
+        ["user", "이번 주 보고서 정리 도와줘. 금요일 오후까지 내야 해."],
+        ["ai", "월~목 기준 처리 완료는 23건, 방문자는 12% 늘었어요."],
+        ["user", "신규 고객 수도 넣을지 물어봤어. 답 오면 마저 쓸게."]
       ]
     },
     {
-      title: "가족여행 숙소 조건 정리", ai: "Gemini", theme: "여행", status: "draft",
-      confirmed: "여행지: 경주", pending: "1박 예산 상한", next: "역 근처 후보 세 곳의 취소 조건 비교하기",
+      title: "부산 여행 준비", ais: "Gemini · Perplexity", progress: "hold",
+      goal: "12월 둘째 주말 부산 1박 숙소 정하기", decided: "서면역 7분 거리, 조식 포함 숙소로 예약", remaining: "",
+      ai: "Gemini", conv: "부산 숙소 조건 비교", next: "완료로 바꾸기",
       window: [
-        ["user", "부모님과 2박 3일, 제주와 경주 중에 고민이야."],
-        ["ai", "역과 방문지 사이 거리를 함께 보면 좋아요."],
-        ["user", "경주로 정했어. 12월 12일부터야."]
+        ["user", "12월 둘째 주말 부산 1박, 서면역 근처면 좋겠어."],
+        ["ai", "역에서 3분인 곳과 7분 거리에 조식 포함인 곳이 있어요."],
+        ["user", "친구가 된대서 조식 포함인 곳으로 예약했어."]
       ]
     },
     {
-      title: "경쟁 서비스 자료 조사", ai: "Perplexity", theme: "업무", status: "draft",
-      confirmed: "비교 기준: 요약 제공, 원본 이동, 지원 AI 수", pending: "조사할 서비스 개수", next: "비교 표 틀 만들기",
+      title: "스터디 영어 발표", ais: "Claude", progress: "review",
+      goal: "영어 발표 원고를 3분 분량으로 맞추기", decided: "두 번째 사례 빼기", remaining: "표시한 문장 다섯 개 소리 내어 연습하기",
+      ai: "Claude", conv: "영어 발표 원고 다듬기", next: "Claude에서 이어가기",
       window: [
-        ["user", "AI 대화 정리 서비스가 이미 있는지 조사할래."],
-        ["ai", "내보내기, 폴더 정리, 확장 방식으로 나눠 볼 수 있어요."],
-        ["user", "기준은 요약, 원본 이동, 지원 AI 수로 하자."]
+        ["user", "스터디 영어 발표 원고를 3분 분량으로 줄이고 싶어."],
+        ["ai", "사례 하나를 빼면 3분에 맞출 수 있어요."],
+        ["user", "두 번째 사례를 빼자. 연습할 문장도 골라줘."]
       ]
     }
   ];
 
-  // 전체 작업대 미리보기 — 최신 순
-  var WORKSPACE_CARDS = [
-    { title: "조별 발표 자료 마감 맞추기", ai: "Claude", theme: "과제", status: "check", confirmed: "마감: 금요일 오전까지 슬라이드 올리기", pending: "리허설 시간", next: "각자 맡은 슬라이드를 한 파일에 합치기" },
-    { title: "분기 보고서 첫 장 다듬기", ai: "Claude", theme: "업무", status: "draft", confirmed: "첫 장은 핵심 결과 세 줄", pending: "비교 기준: 전년 또는 전분기", next: "팀장 피드백 받아 첫 장 문구 고치기" },
-    { title: "부모님과 갈 식당 찾기", ai: "ChatGPT", theme: "여행", status: "edited", confirmed: "입식 좌석", pending: "예약할 식당", next: "숙소 주변 후보 두 곳 확인하기" },
-    { title: "경주 이동 동선 알아보기", ai: "Perplexity", theme: "여행", status: "draft", confirmed: "역에서 숙소까지 택시 이용", pending: "", next: "둘째 날 가고 싶은 곳 목록 적기" },
-    { title: "심리학 과제 주제 정하기", ai: "ChatGPT", theme: "과제", status: "draft", confirmed: "주제: 작업기억과 멀티태스킹", pending: "실험 참가자 수", next: "선행 논문 3편 찾기" },
-    { title: "영어 회의 메일 답장 쓰기", ai: "Gemini", theme: "업무", status: "check", confirmed: "순서: 요청 확인, 일정 제안, 다음 단계", pending: "첫 인사의 격식 수준", next: "답장 초안 쓰기" }
+  // 작업 목록 — prototype_1129.html과 같은 순서(진행 상태 → 최근 순)
+  var TASK_ROWS = [
+    { title: "팀 과제 발표 구성", ais: "ChatGPT · Perplexity", progress: "review", check: "draft", at: "11월 27일 09:12" },
+    { title: "스터디 영어 발표", ais: "Claude", progress: "review", check: "edited", at: "11월 26일 21:20" },
+    { title: "주간 업무 보고서", ais: "Claude · Gemini", progress: "waiting", check: "checked", at: "11월 27일 09:32" },
+    { title: "부산 여행 준비", ais: "Gemini · Perplexity", progress: "hold", check: "draft", at: "11월 27일 09:56" },
+    { title: "12월 이사 준비", ais: "ChatGPT", progress: "done", check: "checked", at: "11월 25일 20:40" }
+  ];
+
+  // 다음 행동 — 완료가 아닌 작업마다 하나씩
+  var NEXT_ACTIONS = [
+    { text: "B안 검토하기 (장면별 시간 배분)", task: "팀 과제 발표 구성", progress: "review", button: "ChatGPT에서 이어가기" },
+    { text: "표시한 문장 다섯 개 소리 내어 연습하기", task: "스터디 영어 발표", progress: "review", button: "Claude에서 이어가기" },
+    { text: "대기 중인 업무 확인", detail: "팀장님 답 확인 — 신규 고객 수 포함 여부", task: "주간 업무 보고서", progress: "waiting", button: "Claude에서 이어가기" },
+    { text: "완료 상태 직접 변경", detail: "남은 일이 없어요", task: "부산 여행 준비", progress: "hold", button: "완료로 바꾸기" }
   ];
 
   var DEMO_CARD = {
-    title: "심리학 과제 주제 정하기", ai: "ChatGPT", theme: "과제", updatedAt: "11월 18일 21:30", status: "draft",
-    confirmed: [
-      { text: "주제: 작업기억과 멀티태스킹", evidence: ["m3"] },
-      { text: "형식: 간단한 실험", evidence: ["m5"] }
+    title: "주간 업무 보고서", ai: "Claude", progress: "waiting", updatedAt: "11월 27일 09:24", check: "draft",
+    goal: [{ text: "금요일 오후까지 팀장님께 주간 보고서 내기", evidence: ["m1"] }],
+    decided: [
+      { text: "보고 기간 월~목, 문의 건수 대신 처리 완료 건수", evidence: ["m3"] },
+      { text: "처리 완료 23건, 방문자 지난주 대비 12% 증가", evidence: ["m4"] }
     ],
-    pending: [{ text: "실험 참가자 수", evidence: ["m5"] }],
-    next: [{ text: "선행 논문 3편 찾기", evidence: ["m6"] }],
+    remaining: [{ text: "팀장님 답 확인 — 신규 고객 수 포함 여부", evidence: ["m5"] }],
     messages: [
-      { id: "m1", role: "user", text: "심리학 수업 기말 과제 주제를 정해야 해. 인지심리 쪽으로 하고 싶어." },
-      { id: "m2", role: "ai", text: "작업기억, 주의 전환, 멀티태스킹처럼 일상과 이어지는 주제가 다루기 좋아요. 관심 있는 상황이 있나요?" },
-      { id: "m3", role: "user", text: "AI 창 여러 개를 오가며 일할 때가 궁금해. 주제는 작업기억과 멀티태스킹으로 정할게." },
-      { id: "m4", role: "ai", text: "좋아요. 형식은 문헌 정리와 간단한 실험 중에서 고를 수 있어요." },
-      { id: "m5", role: "user", text: "간단한 실험으로 하자. 참가자를 몇 명 모을지는 조원들이랑 얘기해 보고 정할게." },
-      { id: "m6", role: "ai", text: "그럼 먼저 선행 논문 3편을 찾아서 실험 절차를 참고해 보세요." }
+      { id: "m1", role: "user", text: "이번 주 업무 보고서 정리 도와줘. 금요일 오후까지 팀장님께 내야 해." },
+      { id: "m2", role: "ai", text: "지난주 양식대로면 방문자 수, 문의 건수, 처리 중인 요청 세 가지 수치를 넣으면 돼요." },
+      { id: "m3", role: "user", text: "조건이 바뀌었어. 이번 주부터 보고 기간은 월~목이고, 문의 건수 대신 처리 완료 건수를 넣으래." },
+      { id: "m4", role: "ai", text: "그럼 월~목 기준 처리 완료는 23건이고, 방문자는 지난주 같은 기간보다 12% 늘었어요." },
+      { id: "m5", role: "user", text: "신규 고객 수도 넣어야 하는지 팀장님께 물어봤어. 답 오면 마저 쓸게." }
     ]
   };
 
   var SECTIONS = [
-    { key: "confirmed", label: "확정", dot: "dot--confirmed" },
-    { key: "pending", label: "미정", dot: "dot--pending" },
-    { key: "next", label: "다음 행동", dot: "dot--next" }
+    { key: "goal", label: "목표", dot: "dot--confirmed" },
+    { key: "decided", label: "정한 것", dot: "dot--pending" },
+    { key: "remaining", label: "남은 일", dot: "dot--next" }
   ];
 
   var VIEW_CAPTIONS = {
     panel: "AI 채팅 화면 위 오른쪽에 열리는 패널",
-    workspace: "검색 · AI별 필터 · 정렬로 모든 카드를 찾는 전체 작업대"
+    workspace: "작업 목록 · 작업 상태 · 다음 행동을 한 화면에 보는 전체 작업대"
   };
 
   /* ================================================================
@@ -1267,10 +1324,10 @@
   var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var state = {
     demo: {
-      status: DEMO_CARD.status,
-      confirmed: DEMO_CARD.confirmed.slice(),
-      pending: DEMO_CARD.pending.slice(),
-      next: DEMO_CARD.next.slice(),
+      check: DEMO_CARD.check,
+      goal: DEMO_CARD.goal.slice(),
+      decided: DEMO_CARD.decided.slice(),
+      remaining: DEMO_CARD.remaining.slice(),
       selected: null,
       editing: false,
       resumed: false
@@ -1286,20 +1343,37 @@
     });
   }
 
-  function miniCardHtml(card, withFoot) {
-    var rows = SECTIONS.map(function (s) {
+  function progressHtml(key) {
+    return '<span class="status-badge" data-progress="' + key + '">' + PROGRESS_LABELS[key] + "</span>";
+  }
+
+  function checkHtml(key) {
+    return '<span class="check-flag" data-check="' + key + '">' + CHECK_LABELS[key] + "</span>";
+  }
+
+  function miniRowsHtml(card) {
+    return SECTIONS.map(function (s) {
       var value = card[s.key];
       return '<div class="mini-row"><dt><span class="dot ' + s.dot + '"></span>' + s.label + "</dt>" +
         (value ? "<dd>" + escapeHtml(value) + "</dd>" : '<dd class="is-empty">아직 없음</dd>') + "</div>";
     }).join("");
+  }
+
+  function miniCardHtml(card, withFoot) {
     var foot = withFoot
-      ? '<div class="mini-card__foot"><span>근거 보기 · 요약 수정</span><span class="btn btn--secondary btn--sm go-btn">바로 가기 →</span></div>'
+      ? '<div class="mini-card__foot"><span>근거 보기 · 상태 수정</span><span class="btn btn--secondary btn--sm go-btn">' + escapeHtml(card.next) + "</span></div>"
       : "";
     return '<article class="mini-card">' +
-      '<div class="mini-card__meta"><span class="ai-label">' + escapeHtml(card.ai) + " · " + escapeHtml(card.theme) + "</span>" +
-      '<span class="status-badge" data-status="' + card.status + '">' + STATUS_LABELS[card.status] + "</span></div>" +
+      '<div class="mini-card__meta"><span class="ai-label">' + escapeHtml(card.ais) + "</span>" + progressHtml(card.progress) + "</div>" +
       '<h3 class="mini-card__title">' + escapeHtml(card.title) + "</h3>" +
-      '<dl class="mini-card__rows">' + rows + "</dl>" + foot + "</article>";
+      '<dl class="mini-card__rows">' + miniRowsHtml(card) + "</dl>" + foot + "</article>";
+  }
+
+  function taskRowHtml(task, current) {
+    return '<li class="mock-task' + (current ? " is-current" : "") + '">' +
+      '<p class="mock-task__title">' + escapeHtml(task.title) + "</p>" +
+      '<p class="ai-label">' + escapeHtml(task.ais) + "</p>" +
+      '<p class="mock-task__meta">' + progressHtml(task.progress) + checkHtml(task.check) + "<span>" + task.at + "</span></p></li>";
   }
 
   function renderFlowItems() {
@@ -1311,8 +1385,8 @@
       }).join("");
       return '<div class="flow-item" style="z-index:' + (i + 1) + '">' +
         '<div class="flow-item__window window">' +
-          '<div class="window__bar"><span class="ai-label">' + escapeHtml(card.ai) + '</span><span class="window__title">' + escapeHtml(card.title) + "</span>" +
-            (i === 0 ? '<span class="window__resume">바로 가기로 돌아옴</span>' : "") + "</div>" +
+          '<div class="window__bar"><span class="ai-label">' + escapeHtml(card.ai) + '</span><span class="window__title">' + escapeHtml(card.conv) + "</span>" +
+            (i === 0 ? '<span class="window__resume">이어가기로 돌아옴</span>' : "") + "</div>" +
           '<div class="window__body">' + bubbles + "</div>" +
         "</div>" +
         '<div class="flow-item__card">' + miniCardHtml(card, true) + "</div>" +
@@ -1322,9 +1396,26 @@
 
   function renderViews() {
     var panelList = document.getElementById("panelList");
-    var grid = document.getElementById("workspaceGrid");
-    if (panelList) panelList.innerHTML = WORKSPACE_CARDS.slice(0, 3).map(function (c) { return miniCardHtml(c, true); }).join("");
-    if (grid) grid.innerHTML = WORKSPACE_CARDS.map(function (c) { return miniCardHtml(c, true); }).join("");
+    var board = document.getElementById("workspaceBoard");
+    if (panelList) panelList.innerHTML = '<ul class="mock-tasks">' + TASK_ROWS.map(function (t, i) { return taskRowHtml(t, i === 0); }).join("") + "</ul>";
+    if (!board) return;
+    var first = FLOW_CARDS[0];
+    board.innerHTML =
+      '<section class="mock-col"><p class="mock-col__head"><span>01</span>작업 목록</p><ul class="mock-tasks">' +
+        TASK_ROWS.map(function (t, i) { return taskRowHtml(t, i === 0); }).join("") + "</ul></section>" +
+      '<section class="mock-col"><p class="mock-col__head"><span>02</span>작업 상태</p>' +
+        '<div class="mini-card__meta"><span class="ai-label">' + escapeHtml(first.ais) + '</span><span class="badges">' + progressHtml(first.progress) + checkHtml("draft") + "</span></div>" +
+        '<h3 class="mini-card__title">' + escapeHtml(first.title) + "</h3>" +
+        '<dl class="mini-card__rows">' + miniRowsHtml(first) + "</dl>" +
+        '<div class="mini-card__foot"><span>상태 수정 · 근거 보기</span><span>관련 대화 2개</span></div></section>' +
+      '<section class="mock-col"><p class="mock-col__head"><span>03</span>다음 행동</p><ul class="mock-next">' +
+        NEXT_ACTIONS.map(function (a) {
+          return "<li>" +
+            '<p class="mock-next__text">' + escapeHtml(a.text) + "</p>" +
+            (a.detail ? '<p class="mock-next__detail">' + escapeHtml(a.detail) + "</p>" : "") +
+            '<p class="mock-next__task">' + escapeHtml(a.task) + " · " + PROGRESS_LABELS[a.progress] + "</p>" +
+            '<span class="btn btn--secondary btn--sm">' + escapeHtml(a.button) + "</span></li>";
+        }).join("") + "</ul></section>";
   }
 
   function renderDemoCard() {
@@ -1332,9 +1423,13 @@
     if (!card) return;
     var d = state.demo;
     var head =
-      '<div class="summary-card__meta"><span class="ai-label">' + DEMO_CARD.ai + " · " + DEMO_CARD.theme + " · " + DEMO_CARD.updatedAt + "</span>" +
-      '<span class="status-badge" data-status="' + d.status + '">' + STATUS_LABELS[d.status] + "</span></div>" +
+      '<div class="summary-card__meta"><span class="ai-label">' + DEMO_CARD.ai + " · " + DEMO_CARD.updatedAt + "</span>" +
+      '<span class="badges">' + progressHtml(DEMO_CARD.progress) + checkHtml(d.check) + "</span></div>" +
       '<h3 class="summary-card__title">' + escapeHtml(DEMO_CARD.title) + "</h3>";
+    var check = d.check === "draft"
+      ? '<div class="state-check"><p><strong>AI가 정리한 초안이에요.</strong> 항목을 눌러 근거를 확인해 주세요.</p>' +
+        '<button class="btn btn--secondary btn--sm" type="button" data-action="check">확인했어요</button></div>'
+      : '<p class="state-check state-check--done">' + (d.check === "edited" ? "내가 고친 상태예요" : "확인한 상태예요") + "</p>";
 
     if (d.editing) {
       var fields = SECTIONS.map(function (s) {
@@ -1367,11 +1462,11 @@
         '<ul class="summary-section__list">' + list + "</ul></section>";
     }).join("");
 
-    card.innerHTML = head + body +
+    card.innerHTML = head + check + body +
       '<div class="summary-card__actions">' +
-        '<div><button class="btn btn--text" type="button" data-action="evidence">근거 보기</button>' +
-        '<button class="btn btn--text" type="button" data-action="edit">요약 수정</button></div>' +
-        '<button class="btn btn--primary" type="button" data-action="go">바로 가기 →</button>' +
+        '<div><button class="btn btn--text" type="button" data-action="edit">상태 수정</button>' +
+        '<button class="btn btn--text" type="button" data-action="evidence">근거 보기</button></div>' +
+        '<button class="btn btn--primary" type="button" data-action="go">' + DEMO_CARD.ai + "에서 이어가기</button>" +
       "</div>";
   }
 
@@ -1415,7 +1510,7 @@
     if (first) {
       var body = document.getElementById("transcriptBody");
       body.scrollTo({ top: Math.max(0, first.offsetTop - body.offsetTop - 16), behavior: reducedMotion ? "auto" : "smooth" });
-      setStatus("근거 메시지 " + ids.length + "개를 강조했어요.");
+      setStatus("근거가 된 원문 " + ids.length + "개를 강조했어요.");
     } else {
       setStatus("");
     }
@@ -1435,12 +1530,12 @@
         return { text: text, evidence: original ? original.evidence : [] };
       });
     });
-    d.status = "edited";
+    d.check = "edited";
     d.editing = false;
     renderDemoCard();
     var editBtn = document.querySelector('#demoCard [data-action="edit"]');
     if (editBtn) editBtn.focus();
-    setStatus("저장했어요. 카드가 '사용자 수정'으로 바뀌었어요.");
+    setStatus("저장했어요. ‘내가 고침’으로 바뀌었어요.");
   }
 
   function resumeConversation() {
@@ -1472,7 +1567,7 @@
       var action = actionEl.getAttribute("data-action");
       var d = state.demo;
       if (action === "evidence") {
-        openEvidence(d.selected || (d.confirmed.length ? "confirmed-0" : d.pending.length ? "pending-0" : "next-0"));
+        openEvidence(d.selected || (d.goal.length ? "goal-0" : d.decided.length ? "decided-0" : "remaining-0"));
         var pressed = card.querySelector('[aria-pressed="true"]');
         if (pressed) pressed.focus();
       } else if (action === "edit") {
@@ -1487,6 +1582,10 @@
         renderDemoCard();
         var editBtn = card.querySelector('[data-action="edit"]');
         if (editBtn) editBtn.focus();
+      } else if (action === "check") {
+        d.check = "checked";
+        renderDemoCard();
+        setStatus("확인한 상태로 표시했어요.");
       } else if (action === "go") {
         resumeConversation();
       }
