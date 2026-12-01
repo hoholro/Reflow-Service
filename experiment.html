@@ -69,13 +69,14 @@
         radial-gradient(1000px 700px at 70% 100%, color-mix(in srgb, var(--indigo-300) 62%, transparent), transparent 70%),
         linear-gradient(180deg, var(--indigo-50) 0%, var(--gray-100) 55%, var(--indigo-100) 100%);
       --glass: color-mix(in srgb, var(--gray-0) 64%, transparent);
+      --glass-light: color-mix(in srgb, var(--gray-0) 35%, transparent);
       --glass-strong: color-mix(in srgb, var(--gray-0) 80%, transparent);
       --glass-border: color-mix(in srgb, var(--gray-0) 85%, transparent);
       --glass-blur: blur(18px) saturate(140%);
     }
     /* 시스템 설정에서 투명도 줄이기를 켜면 유리 대신 불투명한 흰 면 */
     @media (prefers-reduced-transparency: reduce) {
-      :root { --glass: var(--color-bg-white); --glass-strong: var(--color-bg-white); }
+      :root { --glass: var(--color-bg-white); --glass-strong: var(--color-bg-white); --glass-light: var(--color-bg-white); }
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -340,7 +341,7 @@
 
     .chat {
       margin-top: var(--space-6); padding: var(--space-5);
-      background: var(--glass);
+      background: var(--glass-light);
       border: 1px solid var(--glass-border); border-radius: var(--radius-1depth);
       box-shadow: var(--shadow-card);
       backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);

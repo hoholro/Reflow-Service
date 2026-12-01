@@ -126,6 +126,7 @@ AI 채팅 중 상태 초안 정리 → 작업 상태(목표 · 정한 것 · 남
 | `--bg-page` | 인디고 200·300과 오커 50을 섞은 radial 3겹 + 세로 linear 1겹 | 인디고 800·700, 오커 700 기반 | **페이지 바탕 한 겹에만** |
 | `--glass` | gray-0 64% | gray-900 62% | 상단바, 채팅 왼쪽 목록, 말풍선 |
 | `--glass-strong` | gray-0 80% | gray-900 80% | 작업대 칸, 찾기 바, 카드, 패널 |
+| `--glass-light` | gray-0 35% | — | 실험 화면의 대화 상자처럼 안에 흰 말풍선이 놓이는 넓은 면 (`experiment.html`만) |
 | `--glass-border` | gray-0 85% | gray-0 10% | 유리 면의 1px 테두리 |
 | `--glass-blur` | blur(18px) saturate(140%) | 같음 | 유리 면의 `backdrop-filter` |
 
