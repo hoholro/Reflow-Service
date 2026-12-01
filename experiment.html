@@ -68,10 +68,14 @@
         radial-gradient(760px 560px at 96% 18%, color-mix(in srgb, var(--ochre-50) 90%, transparent), transparent 70%),
         radial-gradient(1000px 700px at 70% 100%, color-mix(in srgb, var(--indigo-300) 62%, transparent), transparent 70%),
         linear-gradient(180deg, var(--indigo-50) 0%, var(--gray-100) 55%, var(--indigo-100) 100%);
-      --glass: color-mix(in srgb, #fff 64%, transparent);
-      --glass-strong: color-mix(in srgb, #fff 80%, transparent);
-      --glass-border: color-mix(in srgb, #fff 85%, transparent);
+      --glass: color-mix(in srgb, var(--gray-0) 64%, transparent);
+      --glass-strong: color-mix(in srgb, var(--gray-0) 80%, transparent);
+      --glass-border: color-mix(in srgb, var(--gray-0) 85%, transparent);
       --glass-blur: blur(18px) saturate(140%);
+    }
+    /* 시스템 설정에서 투명도 줄이기를 켜면 유리 대신 불투명한 흰 면 */
+    @media (prefers-reduced-transparency: reduce) {
+      :root { --glass: var(--color-bg-white); --glass-strong: var(--color-bg-white); }
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -101,7 +105,7 @@
     ol, ul { padding: 0; list-style: none; }
     fieldset { border: 0; padding: 0; min-width: 0; }
     :focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-ring-offset); }
-    ::selection { background: color-mix(in srgb, var(--indigo-200) 70%, transparent); color: var(--color-text-primary); }
+    ::selection { background: color-mix(in srgb, var(--color-border-primary) 70%, transparent); color: var(--color-text-primary); }
     .title:focus { outline: none; }
     .visually-hidden {
       position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
@@ -215,7 +219,7 @@
       background: var(--color-bg-white);
     }
     .input[aria-invalid="true"] { border-color: var(--color-status-error); }
-    .help { font-size: var(--fs-small); color: var(--color-text-tertiary); }
+    .help { font-size: var(--fs-small); color: var(--color-text-secondary); }
     .error { font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--color-status-error); }
     .check {
       display: flex; align-items: flex-start; gap: var(--space-3);
@@ -259,7 +263,7 @@
     .check input:checked {
       background: var(--color-primary-main);
       border-color: var(--color-primary-main);
-      box-shadow: 0 0 0 4px color-mix(in srgb, var(--indigo-200) 70%, transparent);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-border-primary) 70%, transparent);
     }
     .check input:checked::after {
       opacity: 1;
@@ -268,7 +272,7 @@
     .check input:focus { outline: none; }
     .check input:focus-visible {
       outline: none;
-      box-shadow: 0 0 0 4px color-mix(in srgb, var(--indigo-300) 55%, transparent);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary-light) 45%, transparent);
     }
 
     .options { display: grid; gap: var(--space-2); }
@@ -291,12 +295,12 @@
       box-shadow: 0 0 0 1px var(--color-primary-sub);
     }
     .option input { flex: none; accent-color: var(--color-primary-main); }
-    .option__sub { margin-left: auto; font-size: var(--fs-small); color: var(--color-text-tertiary); }
+    .option__sub { margin-left: auto; font-size: var(--fs-small); color: var(--color-text-secondary); }
     .scale { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-1); }
     .scale .option { justify-content: center; padding: 0; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
     .scale .option input { position: absolute; opacity: 0; pointer-events: none; }
     .scale .option:has(input:focus-visible) { outline: var(--focus-ring); outline-offset: 2px; }
-    .scale__ends { display: flex; justify-content: space-between; font-size: var(--fs-small); color: var(--color-text-tertiary); }
+    .scale__ends { display: flex; justify-content: space-between; font-size: var(--fs-small); color: var(--color-text-secondary); }
 
     .records { margin-top: var(--space-8); padding-top: var(--space-6); border-top: 1px solid var(--color-border-light); }
     .records h2 { font-size: var(--fs-h3); }
@@ -325,7 +329,7 @@
         transform var(--duration-press) var(--ease-out);
     }
     .signal:active:not(:disabled) { transform: scale(0.985); }
-    .signal[data-state="wait"] { background: var(--color-bg-gray); color: var(--color-text-tertiary); box-shadow: none; }
+    .signal[data-state="wait"] { background: var(--color-bg-gray); color: var(--color-text-secondary); box-shadow: none; }
     .signal[data-state="go"] {
       background: var(--color-primary-main); border-color: var(--color-primary-main);
       color: var(--color-text-inverse); box-shadow: var(--shadow-overlay);
@@ -350,7 +354,7 @@
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: none; }
     }
-    .msg__who { font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--color-text-tertiary); }
+    .msg__who { font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--color-text-secondary); }
     .msg__text { line-height: var(--lh-reading); }
     .msg--me { justify-self: end; }
     .msg--me .msg__who { text-align: right; }
@@ -359,7 +363,6 @@
       background: var(--glass-strong);
       border: 1px solid var(--glass-border);
       border-radius: var(--radius-1depth);
-      box-shadow: 0 2px 8px rgba(36, 28, 75, 0.08);
     }
     .reply { margin-top: var(--space-5); }
     .reply:empty { display: none; }
@@ -442,7 +445,6 @@
       padding: var(--space-4);
       background: var(--glass-strong);
       border: 1px solid var(--color-border-default); border-radius: var(--radius-1depth);
-      box-shadow: 0 2px 8px rgba(36, 28, 75, 0.06);
       cursor: pointer;
       transition:
         border-color var(--duration-ui) ease,
@@ -461,7 +463,7 @@
     .cand__head { display: flex; justify-content: space-between; gap: var(--space-3); font-weight: var(--fw-bold); }
     .cand__price { font-variant-numeric: tabular-nums; }
     .cand__meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-2); }
-    .cand__meta dt { font-size: var(--fs-small); color: var(--color-text-tertiary); }
+    .cand__meta dt { font-size: var(--fs-small); color: var(--color-text-secondary); }
     .cand__meta dd { font-weight: var(--fw-bold); }
     .return__choice .btn { margin-top: var(--space-4); }
 

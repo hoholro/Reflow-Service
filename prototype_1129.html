@@ -60,8 +60,9 @@
 
   /* Elevation — 채팅 위 패널, 모달에만 */
   --shadow-overlay: 0 8px 24px rgba(36, 28, 75, 0.12);
-  /* 카드용: 테두리 선 대신 그림자 (DesignSystem 미등록) */
+  /* a2ui 카드 그림자 — DesignSystem 2-4 */
   --shadow-card: 0 4px 16px rgba(36, 28, 75, 0.08);
+  --color-bg-raised: var(--gray-0);           /* 토글 · 탭의 선택 표시처럼 한 겹 올라온 면 */
   --shadow-card-hover: 0 6px 20px rgba(36, 28, 75, 0.12);
 
   /* Focus (DesignSystem 2-3) */
@@ -84,7 +85,7 @@
   --fw-regular: 400; --fw-bold: 700;
   --lh-base: 1.4; --lh-button: 1;
 
-  /* ── 실험: 그라데이션 배경 + 반투명 카드 (try/a2ui-gradient, DesignSystem 미등록) ── */
+  /* ── a2ui: 그라데이션 배경 · 유리 면 — DesignSystem 2-4 ── */
   --bg-page:
     radial-gradient(900px 620px at 8% 0%, color-mix(in srgb, var(--indigo-200) 88%, transparent), transparent 70%),
     radial-gradient(760px 560px at 96% 18%, color-mix(in srgb, var(--ochre-50) 90%, transparent), transparent 70%),
@@ -123,10 +124,11 @@ html[data-theme="dark"] {
   --color-status-error-bg: #3a1818;
   --shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.45);
   --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.28);
+  --color-bg-raised: var(--gray-800);
   --shadow-card-hover: 0 6px 20px rgba(0, 0, 0, 0.4);
   --focus-ring: 2px solid var(--indigo-400);
 
-  /* 실험 토큰 — 다크 */
+  /* a2ui 토큰 — 다크 */
   --bg-page:
     radial-gradient(900px 620px at 8% 0%, color-mix(in srgb, var(--indigo-800) 72%, transparent), transparent 70%),
     radial-gradient(760px 560px at 96% 18%, color-mix(in srgb, var(--ochre-700) 24%, transparent), transparent 70%),
@@ -330,8 +332,6 @@ body[data-panel="open"] .chat__intro { display: none; }
 }
 .reflow__panel-title { font-size: var(--fs-h1); }
 .reflow__panel-actions { display: flex; align-items: center; gap: var(--space-1); }
-/* 브랜드 헤더는 테마와 무관하게 인디고 900으로 고정 */
-.reflow__header { background: var(--indigo-900); color: var(--gray-0); }
 .reflow__header-inner {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4);
   max-width: 1200px; margin: 0 auto;
@@ -339,7 +339,7 @@ body[data-panel="open"] .chat__intro { display: none; }
 }
 .reflow__brand {
   display: inline-flex; align-items: center; min-height: 32px;
-  font-size: var(--fs-h1); font-weight: 900;
+  font-size: var(--fs-h1); font-weight: var(--fw-bold);
   color: inherit; text-decoration: none;
 }
 .reflow__header-meta {
@@ -353,15 +353,15 @@ body[data-panel="open"] .chat__intro { display: none; }
   display: inline-flex; align-items: center; gap: 0;
   padding: 2px;
   border-radius: var(--radius-2depth);
-  background: rgba(255, 255, 255, 0.12);
+  background: color-mix(in srgb, var(--color-bg-gray) 85%, transparent);
 }
 .theme-toggle__btn {
   position: relative;
   z-index: 1;
-  height: 28px; padding: 0 var(--space-3);
+  height: 32px; padding: 0 var(--space-3);
   border: 0; border-radius: calc(var(--radius-2depth) - 1px);
   background: transparent;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--color-text-secondary);
   font-size: var(--fs-small); font-weight: var(--fw-bold);
   line-height: var(--lh-button);
   transition:
@@ -371,7 +371,7 @@ body[data-panel="open"] .chat__intro { display: none; }
 .theme-toggle__btn:active { transform: scale(0.97); }
 .theme-toggle__btn[aria-pressed="true"] {
   background: transparent;
-  color: var(--indigo-900);
+  color: var(--color-text-primary);
 }
 .reflow__inner { max-width: 1200px; margin: 0 auto; padding: var(--space-7); }
 .reflow__intro {
@@ -554,7 +554,7 @@ body[data-view="panel"] .filter-bar__search { flex-basis: 100%; }
 .filter-bar__search-icon {
   position: absolute; top: 50%; left: 0;
   transform: translateY(-50%);
-  color: var(--color-text-tertiary);
+  color: var(--color-text-secondary);
   pointer-events: none;
 }
 /* 검색: 옆 칩·버튼과 구분되도록 박스 대신 밑줄만 */
@@ -600,20 +600,13 @@ body[data-view="panel"] .filter-bar__search { flex-basis: 100%; }
 }
 .tabs-indicator--pill {
   border-radius: var(--radius-2depth);
-  background: var(--color-bg-white);
-  box-shadow: 0 1px 2px rgba(36, 28, 75, 0.08);
+  background: var(--color-bg-raised);
+  box-shadow: 0 0 0 1px var(--color-border-light);
 }
-.theme-toggle .tabs-indicator--pill {
-  background: var(--gray-0);
-  box-shadow: none;
-}
+.theme-toggle .tabs-indicator--pill { box-shadow: none; }
 .tabs-indicator--underline {
   border-radius: 1px;
   background: var(--color-primary-main);
-}
-html[data-theme="dark"] .chat__switch .tabs-indicator--pill {
-  background: var(--gray-800);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
 /* 4-4. 요약 카드 */
@@ -629,7 +622,7 @@ html[data-theme="dark"] .chat__switch .tabs-indicator--pill {
 
 /* 표시점(8px) + 간격(8px)만큼 들여 써서 라벨 글자와 줄을 맞춘다 */
 .summary-card__items { display: grid; gap: var(--space-1); width: 100%; padding-left: var(--space-4); }
-.summary-card__empty { padding-left: var(--space-4); color: var(--color-text-tertiary); }
+.summary-card__empty { padding-left: var(--space-4); color: var(--color-text-secondary); }
 
 /* 4-5. 빈 상태 */
 
@@ -958,7 +951,7 @@ html[data-modal-open] .chat__thread {
 .edit-form__move:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 
 /* ==========================================================================
-   실험: 그라데이션 배경 + 반투명 카드 — 이 블록과 :root·다크의 실험 토큰만 지우면 원래대로 돌아간다
+   a2ui 공통 스타일: 그라데이션 배경 + 유리 면 (DesignSystem 2-4 · 7장)
    ========================================================================== */
 /* 배경은 화면에 고정된 층으로 깐다 (iOS·iPadOS 사파리는 background-attachment: fixed를 무시) */
 body, body[data-view="workspace"] { background: var(--color-bg-gray); }
@@ -981,11 +974,9 @@ body::before {
 .chat__intro, .chat__resumed {
   background: var(--glass); border: 1px solid var(--glass-border);
   backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
-  box-shadow: 0 2px 8px rgba(36, 28, 75, 0.08);
 }
 .chat__turn--user .chat__text {
   background: var(--glass-strong); border: 1px solid var(--glass-border);
-  box-shadow: 0 2px 8px rgba(36, 28, 75, 0.08);
 }
 .chat__composer-box {
   background: var(--glass-strong);
@@ -1017,11 +1008,6 @@ body[data-view="panel"] .reflow {
 }
 body[data-view="workspace"] .reflow__header { position: sticky; top: 0; z-index: 3; }
 .reflow__course { color: var(--color-text-secondary); }
-.theme-toggle { background: color-mix(in srgb, var(--color-bg-gray) 85%, transparent); }
-.theme-toggle__btn { color: var(--color-text-secondary); }
-.theme-toggle__btn[aria-pressed="true"] { color: var(--color-text-primary); }
-.theme-toggle .tabs-indicator--pill { background: var(--color-bg-white); }
-html[data-theme="dark"] .theme-toggle .tabs-indicator--pill { background: var(--gray-800); }
 
 /* 찾기 바 · 카드 · 빈 상태 */
 
@@ -1075,7 +1061,7 @@ html[data-theme="dark"] .theme-toggle .tabs-indicator--pill { background: var(--
 .board__col--state > .board__heading,
 .board__col--next > .board__heading { margin-bottom: var(--space-4); }
 .board__col--list > .board__head { margin-bottom: var(--space-3); }
-.board__step { font-size: var(--fs-small); color: var(--color-text-tertiary); font-variant-numeric: tabular-nums; }
+.board__step { font-size: var(--fs-small); color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
 .board__search { margin-top: var(--space-3); }
 .board__count { margin: var(--space-3) 0 var(--space-2); font-size: var(--fs-small); color: var(--color-text-status); }
 .board__back { display: none; margin: 0 0 var(--space-2) calc(var(--space-2) * -1); }
@@ -1158,7 +1144,7 @@ html[data-theme="dark"] .theme-toggle .tabs-indicator--pill { background: var(--
 .state__check[data-check="draft"] p { flex: 1 1 200px; }
 .state__sections { display: grid; gap: var(--space-5); margin-top: var(--space-5); }
 .state__section { display: grid; gap: var(--space-2); }
-.state__hint { margin-left: var(--space-1); font-size: var(--fs-small); font-weight: var(--fw-regular); color: var(--color-text-tertiary); }
+.state__hint { margin-left: var(--space-1); font-size: var(--fs-small); font-weight: var(--fw-regular); color: var(--color-text-secondary); }
 .state__items { display: grid; gap: 2px; width: 100%; padding-left: var(--space-2); }
 .state__section .summary-card__empty { padding-left: var(--space-4); }
 .state__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-5); }
@@ -1179,7 +1165,7 @@ html[data-theme="dark"] .theme-toggle .tabs-indicator--pill { background: var(--
 .state__convs { margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--color-border-light); }
 .state__convs-summary {
   display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
-  width: 100%; padding: 0;
+  width: 100%; min-height: 32px; padding: 0;
   border: 0; background: transparent;
   text-align: left;
   cursor: pointer;
@@ -1237,8 +1223,9 @@ html[data-theme="dark"] .theme-toggle .tabs-indicator--pill { background: var(--
 .next-item + .next-item { border-top: 1px solid var(--color-border-light); }
 .next-item__text { font-weight: var(--fw-bold); }
 .next-item__detail { color: var(--color-text-secondary); }
+/* 글줄 높이는 그대로 두고 누르는 영역만 위아래로 넓힌다 (32px 이상) */
 .next-item__task {
-  padding: 0; border: 0; background: transparent;
+  padding: var(--space-2) 0; margin: calc(var(--space-2) * -1) 0; border: 0; background: transparent;
   color: inherit; font: inherit;
   text-decoration: underline; text-underline-offset: 2px;
 }

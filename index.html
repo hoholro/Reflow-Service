@@ -69,7 +69,7 @@
 
       /* Elevation — 채팅 위 패널, 모달에만 */
       --shadow-overlay: 0 8px 24px rgba(36, 28, 75, 0.12);
-      /* 카드용: 테두리 선 대신 그림자 (DesignSystem 미등록) */
+      /* a2ui 카드 그림자 — DesignSystem 2-4 */
       --shadow-card: 0 4px 16px rgba(36, 28, 75, 0.08);
 
       /* Focus */
@@ -103,7 +103,7 @@
       --content-max: 1240px;
       --section-y: clamp(88px, 4.5rem + 5vw, 168px);
 
-      /* ── 실험: 그라데이션 배경 + 반투명 카드 (try/a2ui-gradient, DesignSystem 미등록) ── */
+      /* ── a2ui: 그라데이션 배경 · 유리 면 — DesignSystem 2-4 ── */
       --bg-page:
         radial-gradient(1100px 760px at 6% 0%, color-mix(in srgb, var(--indigo-200) 88%, transparent), transparent 70%),
         radial-gradient(900px 640px at 98% 22%, color-mix(in srgb, var(--ochre-50) 90%, transparent), transparent 70%),
@@ -214,6 +214,7 @@
       height: var(--header-h);
     }
     .wordmark {
+      display: inline-flex; align-items: center; min-height: 32px;
       font-size: var(--fs-h2); font-weight: var(--fw-bold); letter-spacing: -0.03em;
       text-decoration: none;
     }
@@ -302,7 +303,7 @@
     .mini-row { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: start; font-size: var(--fs-body); }
     .mini-row dt { display: flex; align-items: center; gap: 6px; height: calc(var(--fs-body) * var(--lh-base)); font-weight: var(--fw-bold); }
     .mini-row dd { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-    .mini-row dd.is-empty { color: var(--color-text-tertiary); }
+    .mini-row dd.is-empty { color: var(--color-text-secondary); }
     .mini-card__foot {
       display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
       margin-top: auto; padding-top: var(--space-3);
@@ -474,7 +475,7 @@
     }
     .summary-item:hover { background: var(--color-bg-gray); }
     .summary-item[aria-pressed="true"] { background: var(--color-bg-primary-subtle); border-color: var(--color-border-primary); }
-    .summary-empty { padding: 7px 0; font-size: var(--fs-body); color: var(--color-text-tertiary); }
+    .summary-empty { padding: 7px 0; font-size: var(--fs-body); color: var(--color-text-secondary); }
     .summary-card__actions {
       display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap;
       margin-top: var(--space-5); padding-top: var(--space-4);
@@ -766,11 +767,11 @@
        5) states · reveal · responsive
        ================================================================== */
     /* ==================================================================
-       실험: 그라데이션 배경 + 반투명 카드 — 이 블록과 :root의 실험 토큰만 지우면 원래대로 돌아간다
+       a2ui 공통 스타일: 그라데이션 배경 + 유리 면 (DesignSystem 2-4 · 7장)
        ================================================================== */
     /* 배경은 화면에 고정된 층으로 깐다 — iOS·iPadOS 사파리는 background-attachment: fixed를 무시해서
        긴 페이지에서는 그라데이션이 문서 전체 높이로 늘어나 거의 안 보인다 */
-    body { background: var(--gray-100); }
+    body { background: var(--color-bg-gray); }
     body::before {
       content: ""; position: fixed; top: 0; left: 0; z-index: -1;
       width: 100%; height: 100vh; height: 100lvh;
@@ -794,14 +795,13 @@
       box-shadow: var(--shadow-card);
     }
     .mock-panel .mini-card, .mock-workspace .mini-card { background: var(--glass-strong); backdrop-filter: none; -webkit-backdrop-filter: none; }
-    .mock-workspace { background: color-mix(in srgb, var(--gray-0) 35%, transparent); }
+    .mock-workspace { background: color-mix(in srgb, var(--color-bg-white) 35%, transparent); }
     .transcript__head, .transcript__composer { border-color: var(--glass-border); }
     .field, .segmented, .chip, .btn--secondary, .mock-search, .mock-select { background: var(--glass-strong); }
     .chip.chip--on { background: var(--color-primary-main); }
-    .bubble--user { background: color-mix(in srgb, var(--gray-100) 80%, transparent); }
+    .bubble--user { background: color-mix(in srgb, var(--color-bg-gray) 80%, transparent); }
     .mock-turn--user .mock-turn__text {
       background: var(--glass-strong); border: 1px solid var(--glass-border);
-      box-shadow: 0 2px 8px rgba(36, 28, 75, 0.08);
     }
     .mock-chat__composer-box {
       background: var(--glass-strong);
