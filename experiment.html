@@ -733,9 +733,9 @@
         <p class="error" id="q-refs-error" hidden>하나 이상 골라 주세요</p>
       </fieldset>
       <fieldset class="field" aria-describedby="q-stuck-error">
-        <legend class="field__label">어느 부분에서 시간이 가장 오래 걸렸나요?</legend>
+        <legend class="field__label">어느 부분에서 가장 오래 걸리거나 막혔나요?</legend>
         <div class="options" id="q-stuck"></div>
-        <input class="input" id="q-stuck-note" type="text" maxlength="100" autocomplete="off" placeholder="어떤 점이 오래 걸렸는지 적어 주세요 (선택)" aria-label="오래 걸린 점 설명">
+        <input class="input" id="q-stuck-note" type="text" maxlength="100" autocomplete="off" placeholder="어떤 점이 오래 걸리거나 막혔는지 적어 주세요 (선택)" aria-label="오래 걸리거나 막힌 점 설명">
         <p class="error" id="q-stuck-error" hidden>하나를 골라 주세요</p>
       </fieldset>
       <button class="btn btn--primary" type="submit">다음</button>
@@ -943,7 +943,7 @@ const WORDS = {
 };
 
 const REF_OPTIONS = ["내 기억", "이전 대화", "작업 상태 카드", "새 후보 목록", "기타"];
-const STUCK_OPTIONS = ["이전 대화에서 내용 찾기", "정한 조건 다시 확인하기", "후보끼리 비교하기", "화면 사용법 (버튼·스크롤)", "오래 걸린 곳 없음"];
+const STUCK_OPTIONS = ["이전 대화에서 내용 찾기", "정한 조건 다시 확인하기", "후보끼리 비교하기", "화면 사용법 (버튼·스크롤)", "막힌 곳 없음"];
 
 /* ==========================================================================
    2) 상태 · 저장
