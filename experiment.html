@@ -657,17 +657,17 @@
     <ol class="steps" data-enter="3">
       <li>평소 AI를 어떻게 쓰는지 설문에 답해요.</li>
       <li>AI와 나눈 대화를 읽고 후보를 고르는 짧은 과제를 두 번 해요.</li>
-      <li>저희 조가 만든 REFLOW 시안을 40초 동안 써 봐요.</li>
+      <li>저희 조가 만든 REFLOW 시안을 3분 동안 써 봐요.</li>
       <li>시안에 대한 평가와 응답자 정보를 답하면 끝나요.</li>
     </ol>
-    <p class="desc" data-enter="3">전체 20분쯤 걸려요. 사람을 평가하는 시험이 아니라 화면을 비교하는 실험이니 평소처럼 해 주세요.</p>
+    <p class="desc" data-enter="3">전체 20~25분쯤 걸려요. 사람을 평가하는 시험이 아니라 화면을 비교하는 실험이니 평소처럼 해 주세요.</p>
     <!-- 링크로 혼자 하는 실험이라 환경 차이를 줄이기 위한 안내 -->
     <div class="notice notice--before" data-enter="3">
       <p class="notice__title">시작하기 전에</p>
       <ul class="notice__list">
         <li>가능하면 <strong>PC나 노트북</strong>에서 해 주세요.</li>
         <li>중간에 다른 창이나 앱으로 넘어가지 말고, <strong>한 번에 끝까지</strong> 진행해 주세요.</li>
-        <li>20분쯤 방해받지 않는 곳에서 해 주시면 좋아요.</li>
+        <li>25분쯤 방해받지 않는 곳에서 해 주시면 좋아요.</li>
       </ul>
     </div>
     <!-- 끝나면 응답과 기록이 팀 시트로 자동 전송되므로 시작 전에 동의를 받는다 -->
@@ -851,7 +851,7 @@
   <section class="screen" data-screen="proto-intro" aria-labelledby="pi-title" hidden>
     <p class="eyebrow" data-enter="1">REFLOW 체험</p>
     <h1 class="title" id="pi-title" tabindex="-1" data-enter="2">저희 조가 만든 REFLOW 시안을 써 볼 거예요</h1>
-    <p class="desc" data-enter="3">REFLOW는 여러 AI 대화를 오가도 하던 작업을 끝까지 이어가도록, 대화별 목표 · 정한 것 · 남은 일과 진행 상태를 보여 주고 관련 대화로 바로 돌아가게 해 주는 서비스예요. 40초 동안 자유롭게 둘러보세요. 시간이 끝나면 30초 더 볼 수 있어요.</p>
+    <p class="desc" data-enter="3">REFLOW는 여러 AI 대화를 오가도 하던 작업을 끝까지 이어가도록, 대화별 목표 · 정한 것 · 남은 일과 진행 상태를 보여 주고 관련 대화로 바로 돌아가게 해 주는 서비스예요. 3분 동안 자유롭게 둘러보세요. 다 봤다면 언제든 설문으로 넘어갈 수 있고, 시간이 끝나면 1분 더 볼 수 있어요.</p>
     <ol class="steps" data-enter="3" aria-label="해 볼 수 있는 것">
       <li>ChatGPT ‘발표 구성안 A·B 비교’ 대화 끝에서 상태 초안 정리 누르기</li>
       <li>목표 · 정한 것 · 남은 일을 보고 확인했어요 또는 상태 수정 누르기</li>
@@ -861,11 +861,11 @@
     <button class="btn btn--primary" type="button" data-go="proto" data-enter="4">체험 시작</button>
   </section>
 
-  <!-- 12. REFLOW 체험: 같은 화면 안에 시안을 띄운다 (40초 + 연장 30초 한 번) -->
+  <!-- 12. REFLOW 체험: 같은 화면 안에 시안을 띄운다 (3분 + 연장 1분 한 번) -->
   <section class="screen proto" data-screen="proto" aria-labelledby="proto-title" hidden>
     <h1 class="title visually-hidden" id="proto-title" tabindex="-1">REFLOW 시안 체험</h1>
     <div class="proto__bar">
-      <p class="proto__time">남은 시간<strong id="proto-time">0:40</strong></p>
+      <p class="proto__time">남은 시간<strong id="proto-time">3:00</strong></p>
       <button class="btn btn--secondary" id="proto-finish" type="button">설문으로 넘어가기</button>
     </div>
     <iframe class="proto__frame" id="proto-frame" title="REFLOW 시안"></iframe>
@@ -911,7 +911,7 @@
       <p class="desc" id="proto-modal-desc"></p>
     </div>
     <div class="modal__foot">
-      <button class="btn btn--secondary" id="proto-extend" type="button">30초 더 보기</button>
+      <button class="btn btn--secondary" id="proto-extend" type="button">1분 더 보기</button>
       <button class="btn btn--primary" id="proto-survey" type="button">설문 시작</button>
     </div>
   </div>
@@ -1019,8 +1019,8 @@ const TIME_LIMIT_SEC = 180;      // 복귀 뒤 이 시간이 지나면 '시간 �
 const MESSAGE_DELAY = 800;       // 준비된 대화가 한 줄씩 나오는 간격(ms)
 // REFLOW 체험: 같은 화면 안에 띄우는 시안과 시간(초). 연장은 한 번만
 const PROTO_URL = "prototype_1129.html";
-const PROTO_SEC = 40;
-const PROTO_EXTRA_SEC = 30;
+const PROTO_SEC = 180;
+const PROTO_EXTRA_SEC = 60;
 // 팀 스프레드시트(Apps Script 웹 앱). 설문까지 모두 마치면 과제별로 한 줄씩 추가된다
 const SHEET_URL = "https://script.google.com/macros/s/AKfycbx9szS2vaOcCSkgGIYVoZ5Shl8wRCn6KuGPO9h0axCLyL8rSkF17lrwLwmcVx8L1jbQUw/exec";
 const RESULT_PREFIX = "RF1";
@@ -1947,7 +1947,7 @@ function finishAll() {
 }
 
 /* ==========================================================================
-   10-2) REFLOW 체험: 시안을 같은 화면 안에 띄우고 40초(+30초 한 번) 잰다
+   10-2) REFLOW 체험: 시안을 같은 화면 안에 띄우고 3분(+1분 한 번) 잰다
    ========================================================================== */
 let protoTimer = null;
 let protoEndAt = 0;
@@ -1982,7 +1982,7 @@ function openProtoModal() {
   const canExtend = !session.proto.extended;
   $("proto-extend").hidden = !canExtend;
   $("proto-modal-desc").textContent = canExtend
-    ? "30초 더 둘러보거나, 바로 설문으로 넘어갈 수 있어요."
+    ? "1분 더 둘러보거나, 바로 설문으로 넘어갈 수 있어요."
     : "이제 REFLOW에 대한 설문으로 넘어갈게요.";
   if (!protoModal.open) protoModal.showModal();
   document.documentElement.dataset.modalOpen = "";
