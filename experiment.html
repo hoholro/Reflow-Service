@@ -701,7 +701,7 @@
     <ol class="steps" data-enter="3" aria-label="연습 방법">
       <li>큰 칸의 ‘눌러서 시작’을 눌러요.</li>
       <li>‘기다려 주세요…’가 나오면 잠깐 기다려요.</li>
-      <li>‘지금 누르세요!’로 바뀌면 바로 눌러요. 너무 일찍 누르면 그 차례를 다시 해요.</li>
+      <li>‘지금 누르세요!’로 바뀌면 바로 눌러요. 너무 일찍 누르면 다시 해야 해요.</li>
       <li>연습 1번과 기록 3번, 모두 4번 하면 끝나요.</li>
     </ol>
     <p class="desc" data-enter="3">연습이 끝나면 짧은 과제를 두 번 해요. AI와 나눈 대화를 읽으며 몇 가지를 정하고, 잠깐 다른 과제를 45초 동안 한 뒤, 돌아와 새로 들어온 후보 중 하나를 골라요.</p>
@@ -1361,7 +1361,7 @@ $("signal").addEventListener("click", () => {
   if (state === "wait") {
     clearTimeout(practiceTimer);
     setSignal("idle", "다시 시작");
-    $("practice-msg").textContent = "신호가 뜬 뒤에 눌러 주세요. 같은 차례를 다시 할게요.";
+    $("practice-msg").textContent = "신호가 뜬 뒤에 눌러 주세요. 다시 해 볼게요.";
     return;
   }
   if (state !== "go") return;
