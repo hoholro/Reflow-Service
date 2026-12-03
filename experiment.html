@@ -693,6 +693,21 @@
     <p class="desc" data-enter="3">이번 설문은 최근 1개월 동안 생성형 AI를 2개 이상 써 본 분을 대상으로 해요. 이 창을 닫아도 돼요.</p>
   </section>
 
+  <!-- 2-0. 조작 연습 안내: 시작 설문을 마치고 데모 실험에 들어가기 전에 -->
+  <section class="screen" data-screen="practice-intro" aria-labelledby="pin-title" hidden>
+    <p class="eyebrow" data-enter="1">데모 실험</p>
+    <h1 class="title" id="pin-title" tabindex="-1" data-enter="2">과제 전에 화면 누르는 연습을 해요</h1>
+    <p class="desc" data-enter="3">이 기기에서 화면을 누르는 속도를 재는 연습이에요. 기기와 사람마다 누르는 속도가 달라서, 과제 시간을 비교할 때 참고해요. 잘하고 못하고는 없어요.</p>
+    <ol class="steps" data-enter="3" aria-label="연습 방법">
+      <li>큰 칸의 ‘눌러서 시작’을 눌러요.</li>
+      <li>‘기다려 주세요…’가 나오면 잠깐 기다려요.</li>
+      <li>‘지금 누르세요!’로 바뀌면 바로 눌러요. 너무 일찍 누르면 그 차례를 다시 해요.</li>
+      <li>연습 1번과 기록 3번, 모두 4번 하면 끝나요.</li>
+    </ol>
+    <p class="desc" data-enter="3">연습이 끝나면 짧은 과제를 두 번 해요. AI와 나눈 대화를 읽으며 몇 가지를 정하고, 잠깐 다른 과제를 45초 동안 한 뒤, 돌아와 새로 들어온 후보 중 하나를 골라요.</p>
+    <button class="btn btn--primary" type="button" data-go="practice" data-enter="4">연습 시작</button>
+  </section>
+
   <!-- 2. 조작 연습: 연습 1번 + 기록 3번 -->
   <section class="screen" data-screen="practice" aria-labelledby="practice-title" hidden>
     <p class="eyebrow" data-enter="1">조작 연습</p>
@@ -1089,7 +1104,7 @@ const SURVEY_PAGES = {
       agree("histScattered", "하나의 작업에 대한 자료가 여러 AI에 흩어져 있다."),
       agree("histResume", "며칠 뒤 작업을 이어갈 때 어디까지 했는지 파악하기 어렵다.")
     ],
-    next: () => "practice"
+    next: () => "practice-intro"
   },
   reflow: {
     eyebrow: "마지막 설문 1 / 2",
@@ -1182,7 +1197,7 @@ function progressText(name) {
   if (name === "admin") return "팀 전용";
   if (name === "intro") return "시작 전";
   if (name === "survey") return surveyPage?.eyebrow || "";
-  if (name === "practice") return "과제 준비";
+  if (["practice-intro", "practice"].includes(name)) return "과제 준비";
   if (["felt", "reveal", "real"].includes(name)) return "과제 마무리";
   if (["proto-intro", "proto"].includes(name)) return "REFLOW 체험";
   if (["done", "screened"].includes(name)) return "완료";
@@ -1929,7 +1944,7 @@ $("survey-form").addEventListener("submit", (event) => {
   saveSession();
   const next = surveyPage.next(session.survey);
   if (SURVEY_PAGES[next]) return openSurvey(next);
-  if (next === "practice") return startPractice();
+  if (next === "practice-intro") return show("practice-intro");
   if (next === "finish") return finishAll();
   // 참여 조건에 맞지 않으면 여기서 끝낸다 (시트로 보내지 않는다)
   session.status = "screened";
