@@ -490,6 +490,51 @@
       font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
     }
 
+    /* 설문 — 구글폼 문항을 실험 화면 안으로 옮김 */
+    .survey-fields { display: grid; gap: var(--space-6); }
+    .survey-form fieldset > .field__label { margin-bottom: 10px; }
+    .field__hint {
+      display: block; margin-top: var(--space-1);
+      font-size: var(--fs-small); font-weight: var(--fw-regular);
+      color: var(--color-text-secondary); line-height: var(--lh-reading);
+    }
+    .survey-group {
+      padding-top: var(--space-5); border-top: 1px solid var(--color-border-light);
+      font-size: var(--fs-h3); font-weight: var(--fw-bold);
+    }
+    .scale--11 { grid-template-columns: repeat(11, minmax(0, 1fr)); }
+    .option:has(input:disabled) { cursor: not-allowed; color: var(--color-text-disabled); }
+    .option:has(input:disabled):hover { background: var(--glass-strong); }
+
+    /* REFLOW 체험 — 시안을 실험 화면 안에 띄워 창을 바꾸지 않는다 */
+    .proto {
+      position: fixed; inset: 56px 0 0; z-index: 5;
+      display: grid; grid-template-rows: auto minmax(0, 1fr);
+      max-width: none;
+      background: var(--color-bg-white);
+    }
+    .proto__bar {
+      display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+      padding: var(--space-2) var(--space-6);
+      border-bottom: 1px solid var(--color-border-light);
+    }
+    .proto__time { font-size: var(--fs-small); color: var(--color-text-secondary); }
+    .proto__time strong {
+      margin-left: var(--space-1);
+      font-size: var(--fs-h3); color: var(--color-text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .proto__frame { display: block; width: 100%; height: 100%; border: 0; }
+    html[data-proto],
+    html[data-proto] body { overflow: hidden; }
+    .result > summary {
+      display: inline-flex; align-items: center; min-height: 32px;
+      color: var(--color-primary-sub); font-size: var(--fs-small);
+      cursor: pointer;
+    }
+    .result[open] > summary { margin-bottom: var(--space-2); }
+    .modal__body .desc { margin-top: 0; }
+
     @media (max-width: 860px) {
       .return { grid-template-columns: minmax(0, 1fr); }
       .history { max-height: 44vh; }
@@ -500,6 +545,8 @@
       .chat, .history, .state-card { padding: var(--space-4); }
       .msg { max-width: 94%; }
       .reply__form { flex-direction: column; }
+      .proto__bar { padding: var(--space-2) var(--space-4); }
+      .scale--11 { gap: 2px; }
     }
     /* 결과 코드 · 팀 전용 */
     .result { margin-top: var(--space-6); }
@@ -614,26 +661,45 @@
   <!-- 1. 참가자 안내 -->
   <section class="screen" data-screen="intro" aria-labelledby="intro-title" hidden>
     <p class="eyebrow" data-enter="1">안내</p>
-    <h1 class="title" id="intro-title" tabindex="-1" data-enter="2">짧은 과제 두 개를 해 볼 거예요</h1>
+    <h1 class="title" id="intro-title" tabindex="-1" data-enter="2">생성형 AI 이용 경험 설문과 실험</h1>
+    <p class="desc" data-enter="3">안녕하세요. 저희는 「사용자 경험과 시스템」 수업을 듣는 7조예요. 여러 생성형 AI를 함께 이용하는 경험을 알아보려고 해요. 이 화면 하나에서 아래 순서대로 진행돼요.</p>
     <ol class="steps" data-enter="3">
-      <li>AI와 나눈 대화를 읽으며 몇 가지를 직접 정해요.</li>
-      <li>잠깐 전혀 다른 과제를 45초 동안 해요.</li>
-      <li>원래 작업으로 돌아와, 새로 들어온 후보 중 하나를 골라요.</li>
-      <li>고른 이유와 느낌을 짧게 답해요.</li>
+      <li>평소 AI를 어떻게 쓰는지 설문에 답해요.</li>
+      <li>AI와 나눈 대화를 읽고 후보를 고르는 짧은 과제를 두 번 해요.</li>
+      <li>저희 조가 만든 REFLOW 시안을 40초 동안 써 봐요.</li>
+      <li>시안에 대한 평가와 응답자 정보를 답하면 끝나요.</li>
     </ol>
-    <p class="desc" data-enter="3">이 흐름을 두 번 하고, 마지막 질문에 답한 뒤 결과 코드를 설문에 붙여 넣으면 끝나요. 전체 12~15분쯤 걸려요. 사람을 평가하는 시험이 아니라 화면을 비교하는 실험이니 평소처럼 해 주세요.</p>
+    <p class="desc" data-enter="3">전체 20분쯤 걸려요. 사람을 평가하는 시험이 아니라 화면을 비교하는 실험이니 평소처럼 해 주세요.</p>
     <!-- 링크로 혼자 하는 실험이라 환경 차이를 줄이기 위한 안내 -->
     <div class="notice notice--before" data-enter="3">
       <p class="notice__title">시작하기 전에</p>
       <ul class="notice__list">
         <li>가능하면 <strong>PC나 노트북</strong>에서 해 주세요.</li>
         <li>중간에 다른 창이나 앱으로 넘어가지 말고, <strong>한 번에 끝까지</strong> 진행해 주세요.</li>
-        <li>15분쯤 방해받지 않는 곳에서 해 주시면 좋아요.</li>
+        <li>20분쯤 방해받지 않는 곳에서 해 주시면 좋아요.</li>
       </ul>
     </div>
-    <!-- 끝나면 기록이 팀 시트로 자동 전송되므로 시작 전에 동의를 받는다 -->
-    <label class="check consent" data-enter="4"><input type="checkbox" id="consent"><span>실험 기록(고른 후보, 걸린 시간, 적은 답변)이 이름 없이 7조 과제 분석용 시트에 저장되는 데 동의합니다.</span></label>
-    <button class="btn btn--primary" id="intro-start" type="button" data-go="practice" data-enter="4" disabled>시작하기</button>
+    <!-- 끝나면 응답과 기록이 팀 시트로 자동 전송되므로 시작 전에 동의를 받는다 -->
+    <label class="check consent" data-enter="4"><input type="checkbox" id="consent"><span>안내를 읽었으며, 응답과 실험 기록이 이름 없이 7조 과제 분석용 시트에 저장되는 데 동의합니다. 개인 식별 정보는 받지 않고, 응답은 과제 분석에만 쓴 뒤 폐기해요.</span></label>
+    <button class="btn btn--primary" id="intro-start" type="button" data-go="survey" data-enter="4" disabled>시작하기</button>
+  </section>
+
+  <!-- 1-1. 설문 (구글폼 v5 문항). 페이지 내용은 스크립트의 SURVEY_PAGES에서 그린다 -->
+  <section class="screen" data-screen="survey" aria-labelledby="survey-title" hidden>
+    <p class="eyebrow" id="survey-eyebrow" data-enter="1"></p>
+    <h1 class="title" id="survey-title" tabindex="-1" data-enter="2"></h1>
+    <p class="desc" id="survey-desc" data-enter="3"></p>
+    <form class="form survey-form" id="survey-form" novalidate data-enter="3">
+      <div class="survey-fields" id="survey-fields"></div>
+      <button class="btn btn--primary" id="survey-next" type="submit">다음</button>
+    </form>
+  </section>
+
+  <!-- 1-2. 참여 조건에 맞지 않으면 여기서 끝난다 -->
+  <section class="screen" data-screen="screened" aria-labelledby="screened-title" hidden>
+    <p class="eyebrow" data-enter="1">안내</p>
+    <h1 class="title" id="screened-title" tabindex="-1" data-enter="2">참여해 주셔서 감사합니다</h1>
+    <p class="desc" data-enter="3">이번 설문은 최근 1개월 동안 생성형 AI를 2개 이상 써 본 분을 대상으로 해요. 이 창을 닫아도 돼요.</p>
   </section>
 
   <!-- 2. 조작 연습: 연습 1번 + 기록 3번 -->
@@ -747,7 +813,7 @@
 
   <!-- 8. 마지막 ① 체감 (기록 공개 전) -->
   <section class="screen" data-screen="felt" aria-labelledby="felt-title" hidden>
-    <p class="eyebrow" data-enter="1">마지막 질문 1 / 3</p>
+    <p class="eyebrow" data-enter="1">과제 마무리 질문 1 / 3</p>
     <h1 class="title" id="felt-title" tabindex="-1" data-enter="2">어느 과제가 더 오래 걸린 것처럼 느껴졌나요?</h1>
     <form class="form" id="felt-form" novalidate data-enter="3">
       <fieldset class="field" aria-describedby="q-felt-error">
@@ -761,7 +827,7 @@
 
   <!-- 9. 마지막 ② 본인 기록 공개 + 이유 -->
   <section class="screen" data-screen="reveal" aria-labelledby="reveal-title" hidden>
-    <p class="eyebrow" data-enter="1">마지막 질문 2 / 3</p>
+    <p class="eyebrow" data-enter="1">과제 마무리 질문 2 / 3</p>
     <h1 class="title" id="reveal-title" tabindex="-1" data-enter="2">내 기록을 보고 답해 주세요</h1>
     <p class="desc" data-enter="3">원래 작업으로 돌아온 뒤 후보를 처음 확정하기까지 걸린 시간이에요.</p>
     <dl class="times" id="times" data-enter="3"></dl>
@@ -777,7 +843,7 @@
 
   <!-- 10. 마지막 ③ 실제 경험 -->
   <section class="screen" data-screen="real" aria-labelledby="real-title" hidden>
-    <p class="eyebrow" data-enter="1">마지막 질문 3 / 3</p>
+    <p class="eyebrow" data-enter="1">과제 마무리 질문 3 / 3</p>
     <h1 class="title" id="real-title" tabindex="-1" data-enter="2">최근 실제로 AI 작업을 하다 돌아왔을 때, 다시 확인해야 했던 정보가 있었나요?</h1>
     <form class="form" id="real-form" novalidate data-enter="3">
       <div class="field">
@@ -786,28 +852,50 @@
         <label class="check"><input type="checkbox" id="q-real-none"><span>없음</span></label>
         <p class="error" id="q-real-error" hidden>내용을 적거나 ‘없음’을 골라 주세요</p>
       </div>
-      <button class="btn btn--primary" type="submit">제출</button>
+      <button class="btn btn--primary" type="submit">다음</button>
     </form>
   </section>
 
-  <!-- 11. 완료: 결과 코드를 복사해 설문에 붙여 넣는다 -->
-  <section class="screen" data-screen="done" aria-labelledby="done-title" hidden>
-    <p class="eyebrow" data-enter="1">마지막 단계</p>
-    <h1 class="title" id="done-title" tabindex="-1" data-enter="2">결과 코드를 설문에 붙여 넣어 주세요</h1>
-    <ol class="steps" data-enter="3">
-      <li><span>아래 <strong>결과 코드 복사</strong>를 눌러요.</span></li>
-      <li><span><strong>설문으로 가기</strong>를 눌러, ‘결과 코드’ 칸에 붙여 넣어요.</span></li>
-      <li>설문을 제출하면 모두 끝나요.</li>
+  <!-- 11. REFLOW 체험 안내 -->
+  <section class="screen" data-screen="proto-intro" aria-labelledby="pi-title" hidden>
+    <p class="eyebrow" data-enter="1">REFLOW 체험</p>
+    <h1 class="title" id="pi-title" tabindex="-1" data-enter="2">저희 조가 만든 REFLOW 시안을 써 볼 거예요</h1>
+    <p class="desc" data-enter="3">REFLOW는 여러 AI의 대화 목록을 한곳에 모아 요약카드로 보여 주고, 이전 맥락을 다른 AI로 쉽게 이어가게 해 주는 서비스예요. 40초 동안 자유롭게 둘러보세요. 시간이 끝나면 30초 더 볼 수 있어요.</p>
+    <ol class="steps" data-enter="3" aria-label="해 볼 수 있는 것">
+      <li>전체 작업대 둘러보기</li>
+      <li>테마 순으로 정렬하기</li>
+      <li>여행 카드를 눌러 지난 대화 보기</li>
+      <li>요약 수정하기</li>
+      <li>바로 가기로 원래 대화로 이동하기</li>
     </ol>
-    <div class="field result" data-enter="4">
-      <label class="field__label" for="result-code">결과 코드</label>
+    <button class="btn btn--primary" type="button" data-go="proto" data-enter="4">체험 시작</button>
+  </section>
+
+  <!-- 12. REFLOW 체험: 같은 화면 안에 시안을 띄운다 (40초 + 연장 30초 한 번) -->
+  <section class="screen proto" data-screen="proto" aria-labelledby="proto-title" hidden>
+    <h1 class="title visually-hidden" id="proto-title" tabindex="-1">REFLOW 시안 체험</h1>
+    <div class="proto__bar">
+      <p class="proto__time">남은 시간<strong id="proto-time">0:40</strong></p>
+      <button class="btn btn--secondary" id="proto-finish" type="button">설문으로 넘어가기</button>
+    </div>
+    <iframe class="proto__frame" id="proto-frame" title="REFLOW 시안"></iframe>
+  </section>
+
+  <!-- 13. 완료 -->
+  <section class="screen" data-screen="done" aria-labelledby="done-title" hidden>
+    <p class="eyebrow" data-enter="1">완료</p>
+    <h1 class="title" id="done-title" tabindex="-1" data-enter="2">모두 끝났어요. 참여해 주셔서 감사합니다</h1>
+    <p class="desc" data-enter="3">응답은 이름 없이 7조 과제 분석에만 쓰여요. 이제 이 창을 닫아도 돼요.</p>
+    <!-- 시트 전송은 성공 여부를 확인할 수 없어서(no-cors), 팀이 따로 요청할 때를 위해 결과 코드를 남겨 둔다 -->
+    <details class="field result" data-enter="4">
+      <summary>결과 코드 보기 (따로 안내받은 경우에만)</summary>
+      <label class="visually-hidden" for="result-code">결과 코드</label>
       <textarea class="input result__code" id="result-code" rows="4" readonly spellcheck="false"></textarea>
       <p class="help" id="result-status" role="status">이 코드에는 과제 기록과 답변만 들어 있어요. 이름이나 연락처는 없어요.</p>
       <div class="row">
-        <button class="btn btn--primary" id="copy-result" type="button">결과 코드 복사</button>
-        <a class="btn btn--secondary" id="survey-link" target="_blank" rel="noopener">설문으로 가기</a>
+        <button class="btn btn--secondary" id="copy-result" type="button">결과 코드 복사</button>
       </div>
-    </div>
+    </details>
   </section>
 
 </main>
@@ -830,6 +918,23 @@
       <button class="btn btn--primary" id="clear-confirm" type="submit">지우기</button>
     </div>
   </form>
+</dialog>
+
+<!-- REFLOW 체험 시간이 끝났을 때. 닫기 없이 둘 중 하나를 고르게 한다 -->
+<dialog class="modal" id="proto-modal" aria-labelledby="proto-modal-title" aria-describedby="proto-modal-desc">
+  <div class="modal__scrim"></div>
+  <div class="modal__box">
+    <div class="modal__head">
+      <h2 class="modal__title" id="proto-modal-title">체험 시간이 끝났어요</h2>
+    </div>
+    <div class="modal__body">
+      <p class="desc" id="proto-modal-desc"></p>
+    </div>
+    <div class="modal__foot">
+      <button class="btn btn--secondary" id="proto-extend" type="button">30초 더 보기</button>
+      <button class="btn btn--primary" id="proto-survey" type="button">설문 시작</button>
+    </div>
+  </div>
 </dialog>
 
 
@@ -932,9 +1037,11 @@ const INTERRUPT_SEC = 45;
 const QUICK_INTERRUPT_SEC = 5;
 const TIME_LIMIT_SEC = 180;      // 복귀 뒤 이 시간이 지나면 '시간 초과'
 const MESSAGE_DELAY = 800;       // 준비된 대화가 한 줄씩 나오는 간격(ms)
-// 체험 후 설문 주소 — 효정님 설문에 '결과 코드' 장문형 문항을 하나 추가해 주세요
-const SURVEY_URL = "https://docs.google.com/forms/d/e/1FAIpQLScA2IM2czcNMh4IhheT9FaCTzMiAIF3naXokFHL3eCCBnGOgQ/viewform";
-// 팀 스프레드시트(Apps Script 웹 앱). 실험을 마치면 과제별로 한 줄씩 추가된다
+// REFLOW 체험: 같은 화면 안에 띄우는 시안과 시간(초). 연장은 한 번만
+const PROTO_URL = "prototype.html";
+const PROTO_SEC = 40;
+const PROTO_EXTRA_SEC = 30;
+// 팀 스프레드시트(Apps Script 웹 앱). 설문까지 모두 마치면 과제별로 한 줄씩 추가된다
 const SHEET_URL = "https://script.google.com/macros/s/AKfycbx9szS2vaOcCSkgGIYVoZ5Shl8wRCn6KuGPO9h0axCLyL8rSkF17lrwLwmcVx8L1jbQUw/exec";
 const RESULT_PREFIX = "RF1";
 const PRACTICE_TRIALS = 4;       // 연습 1 + 기록 3
@@ -948,6 +1055,93 @@ const WORDS = {
 const REF_OPTIONS = ["내 기억", "이전 대화", "작업 상태 카드", "새 후보 목록", "기타"];
 const STUCK_OPTIONS = ["이전 대화에서 내용 찾기", "정한 조건 다시 확인하기", "후보끼리 비교하기", "화면 사용법 (버튼·스크롤)", "막힌 곳 없음"];
 
+/* 설문 — 「생성형 AI 이용 경험 설문 v5」(구글폼) 문항을 그대로 옮김
+   인지부하: NASA-TLX 4개 차원(0~10) · 사용성: UMUX-Lite(7점) · 대화 기록 관리 불편: 자체 4문항(7점) · 유용성/사용 의향: TAM(7점)
+   next 값: 다른 페이지 이름, 또는 screened(참여 조건 미충족) · practice(과제 시작) · finish(전체 완료) */
+const AI_LIST = ["ChatGPT", "Claude", "Gemini", "Microsoft Copilot", "Perplexity", "Grok", "뤼튼(wrtn)", "네이버 클로바X"];
+const AGREE = { min: 1, max: 7, ends: ["1 전혀 그렇지 않다", "7 매우 그렇다"] };
+const TLX = { min: 0, max: 10, ends: ["0 매우 낮음", "10 매우 높음"] };
+const agree = (key, label) => ({ key, type: "scale", ...AGREE, label });
+
+const SURVEY_PAGES = {
+  screen: {
+    eyebrow: "시작 설문 1 / 4",
+    title: "참여 조건을 확인할게요",
+    items: [
+      { key: "screen", type: "radio", label: "최근 1개월 동안 생성형 AI 서비스를 2개 이상 사용한 적이 있나요?", options: ["예", "아니요"] }
+    ],
+    next: (a) => (a.screen === "예" ? "usage" : "screened")
+  },
+  usage: {
+    eyebrow: "시작 설문 2 / 4",
+    title: "평소 AI를 어떻게 쓰는지 알려 주세요",
+    items: [
+      { key: "aiUsed", type: "checkbox", label: "최근 1개월 동안 사용한 생성형 AI를 모두 골라 주세요.", hint: "2개 이상 골라 주세요.", options: AI_LIST, other: true, min: 2 },
+      { key: "aiMain", type: "radio", label: "그중 가장 자주 쓰는 AI 하나를 골라 주세요.", hint: "뒤 문항은 이 AI를 기준으로 답해요.", optionsFrom: "aiUsed", other: true },
+      { key: "aiFreq", type: "radio", label: "생성형 AI를 얼마나 자주 사용하나요?", options: ["주 1회 미만", "주 1~3회", "주 4~6회", "하루 1회", "하루 여러 번"] },
+      { key: "aiSwitch", type: "radio", label: "하나의 작업을 하면서 2개 이상의 AI를 오간 적이 있나요?", options: ["없다", "가끔", "자주", "거의 항상"] },
+      { key: "aiWhy", type: "checkbox", label: "여러 AI를 쓰는 주된 이유를 최대 2개 골라 주세요.", options: ["작업마다 잘하는 AI가 달라서", "답변을 교차 검증하려고", "무료 사용량 한도 때문에", "회사·학교 정책 때문에", "새 기능을 써 보고 싶어서"], other: true, max: 2 }
+    ],
+    next: () => "load"
+  },
+  load: {
+    eyebrow: "시작 설문 3 / 4",
+    title: "여러 AI를 오갈 때의 부담",
+    desc: "최근 2개 이상의 AI를 오가며 하나의 작업을 했던 경험을 떠올려 주세요. 그때 느낀 정도를 0에서 10 사이로 골라 주세요.",
+    items: [
+      { key: "tlxMental", type: "scale", ...TLX, label: "정신적 부담", hint: "각 AI에서 한 대화를 기억하고 연결하는 데 얼마나 정신적으로 부담이 됐나요?" },
+      { key: "tlxTime", type: "scale", ...TLX, label: "시간 압박", hint: "이전 대화를 찾거나 다시 설명하느라 시간에 쫓긴다고 느꼈나요?" },
+      { key: "tlxEffort", type: "scale", ...TLX, label: "노력", hint: "작업 흐름을 이어가려고 얼마나 애써야 했나요?" },
+      { key: "tlxFrustration", type: "scale", ...TLX, label: "좌절감", hint: "이 과정에서 얼마나 짜증나거나 답답했나요?" }
+    ],
+    next: () => "main"
+  },
+  main: {
+    eyebrow: "시작 설문 4 / 4",
+    title: "가장 자주 쓰는 AI와 대화 기록",
+    desc: (a) => `앞에서 고른 ‘${a.aiMain}’ 기준으로 답해 주세요.`,
+    items: [
+      { type: "group", label: "이 AI의 사용성에 대해 얼마나 동의하나요?" },
+      agree("aiUmuxNeeds", "이 AI의 기능은 내가 필요로 하는 것을 충족한다."),
+      agree("aiUmuxEasy", "이 AI는 사용하기 쉽다."),
+      { type: "group", label: "여러 AI를 쓰며 겪는 상황에 얼마나 동의하나요?" },
+      agree("histForget", "예전에 나눈 대화가 어느 AI에 있는지 기억나지 않을 때가 있다."),
+      agree("histReexplain", "다른 AI로 옮길 때 앞서 나눈 내용을 다시 설명해야 한다."),
+      agree("histScattered", "하나의 작업에 대한 자료가 여러 AI에 흩어져 있다."),
+      agree("histResume", "며칠 뒤 작업을 이어갈 때 어디까지 했는지 파악하기 어렵다.")
+    ],
+    next: () => "practice"
+  },
+  reflow: {
+    eyebrow: "마지막 설문 1 / 2",
+    title: "REFLOW 평가",
+    desc: "방금 써 본 REFLOW 시안을 떠올리며 답해 주세요.",
+    items: [
+      { type: "group", label: "REFLOW의 사용성에 대해 얼마나 동의하나요?" },
+      agree("reflowUmuxNeeds", "REFLOW의 기능은 내가 필요로 하는 것을 충족한다."),
+      agree("reflowUmuxEasy", "REFLOW는 사용하기 쉽다."),
+      { type: "group", label: "REFLOW가 실제 서비스로 나온다고 가정하고 답해 주세요." },
+      agree("reflowUseful", "REFLOW는 나에게 유용할 것이다."),
+      agree("reflowIntent", "REFLOW를 쓸 수 있다면 사용할 생각이다."),
+      { key: "reflowComment", type: "text", label: "REFLOW에서 헷갈렸거나 바꾸었으면 하는 점이 있다면 적어 주세요.", optional: true }
+    ],
+    next: () => "about"
+  },
+  about: {
+    eyebrow: "마지막 설문 2 / 2",
+    title: "응답자 정보",
+    desc: "응답을 나눠 분석하기 위한 질문이에요. 거의 다 왔어요.",
+    items: [
+      { key: "age", type: "radio", label: "연령대", options: ["19~24세", "25~29세", "30대", "40대", "50대 이상"] },
+      { key: "gender", type: "radio", label: "성별", options: ["여성", "남성", "응답하지 않음"] },
+      { key: "job", type: "radio", label: "현재 하는 일", options: ["학부생", "대학원생", "직장인", "프리랜서"], other: true },
+      { key: "worst", type: "text", label: "여러 AI를 쓰면서 가장 불편했던 순간을 구체적으로 적어 주세요.", optional: true }
+    ],
+    submitLabel: "제출",
+    next: () => "finish"
+  }
+};
+
 /* ==========================================================================
    2) 상태 · 저장
    ========================================================================== */
@@ -955,6 +1149,7 @@ const $ = (id) => document.getElementById(id);
 let session = null;
 let roundIndex = 0;
 let current = "admin";
+let surveyPage = null;           // 지금 보고 있는 설문 페이지 (SURVEY_PAGES 중 하나)
 const params = new URLSearchParams(location.search);
 let storageOk = true;
 let sessions = loadSessions();
@@ -983,7 +1178,7 @@ function saveSession() {
 
 const round = () => session.rounds[roundIndex];
 const taskOf = (r) => TASKS[r.task];
-const isActiveSession = () => session && !["admin", "done"].includes(current);
+const isActiveSession = () => session && !["admin", "done", "screened"].includes(current);
 
 /* ==========================================================================
    3) 화면 전환
@@ -1006,15 +1201,20 @@ function show(name) {
 
 function progressText(name) {
   if (name === "admin") return "팀 전용";
-  if (["intro", "practice"].includes(name)) return "시작 전";
-  if (["felt", "reveal", "real"].includes(name)) return "마지막 질문";
-  if (name === "done") return "완료";
+  if (name === "intro") return "시작 전";
+  if (name === "survey") return surveyPage?.eyebrow || "";
+  if (name === "practice") return "과제 준비";
+  if (["felt", "reveal", "real"].includes(name)) return "과제 마무리";
+  if (["proto-intro", "proto"].includes(name)) return "REFLOW 체험";
+  if (["done", "screened"].includes(name)) return "완료";
   return `과제 ${roundIndex + 1} / 2`;
 }
 
 function go(name) {
+  if (name === "survey") return openSurvey("screen");
   if (name === "practice") return startPractice();
   if (name === "chat") return startChat();
+  if (name === "proto") return startProto();
   show(name);
 }
 
@@ -1060,7 +1260,9 @@ function startFromLink() {
       status: "pending", choice: null, correct: null, fail: null, timeSec: null, pendingChoice: null,
       answers: null
     })),
-    final: null
+    final: null,
+    survey: {},
+    proto: null
   };
   saveSession();
   show("intro");
@@ -1068,10 +1270,11 @@ function startFromLink() {
 
 function renderRecords() {
   const done = sessions.filter((s) => s.status === "done" && !s.quick).length;
-  const partial = sessions.filter((s) => s.status !== "done").length;
+  const partial = sessions.filter((s) => !["done", "screened"].includes(s.status)).length;
+  const screened = sessions.filter((s) => s.status === "screened").length;
   const quick = sessions.filter((s) => s.quick).length;
   $("records-summary").textContent = sessions.length
-    ? `완료 ${done}명 · 중간에 멈춘 기록 ${partial}건 · 점검용 ${quick}건`
+    ? `완료 ${done}명 · 중간에 멈춘 기록 ${partial}건 · 참여 조건 미충족 ${screened}건 · 점검용 ${quick}건`
     : "아직 기록이 없어요.";
   $("export-csv").disabled = !sessions.length;
   $("clear-records").disabled = !sessions.length;
@@ -1121,7 +1324,6 @@ async function decodeResult(text) {
 }
 
 async function openDone() {
-  $("survey-link").href = SURVEY_URL;
   $("result-code").value = "만드는 중…";
   show("done");
   try {
@@ -1135,7 +1337,7 @@ $("copy-result").addEventListener("click", async () => {
   const box = $("result-code");
   try {
     await navigator.clipboard.writeText(box.value);
-    $("result-status").textContent = "복사했어요. 설문의 ‘결과 코드’ 칸에 붙여 넣어 주세요.";
+    $("result-status").textContent = "복사했어요. 안내받은 곳에 붙여 넣어 주세요.";
   } catch (_) {
     box.focus();
     box.select();
@@ -1649,12 +1851,236 @@ $("real-form").addEventListener("submit", (event) => {
   const bad = requireField(none || text.length > 0, "q-real-error", $("q-real"));
   if (bad) { bad.focus(); return; }
   session.final.realWorld = none ? "없음" : text;
+  saveSession();
+  show("proto-intro");
+});
+
+/* ==========================================================================
+   10-1) 설문 페이지: SURVEY_PAGES 한 페이지씩 그리고 검사한다
+   ========================================================================== */
+const ETC = "기타";
+
+function surveyOptions(item) {
+  if (!item.optionsFrom) return item.options;
+  // 앞 문항에서 고른 것만 보기로 쓴다 (기타는 아래에서 따로 붙인다)
+  return [...$("survey-form").querySelectorAll(`input[name="${item.optionsFrom}"]:checked`)]
+    .map((el) => el.value).filter((value) => value !== ETC);
+}
+
+function surveyChoicesHtml(item) {
+  const options = surveyOptions(item);
+  if (!options.length) return '<p class="help">위 문항에서 먼저 골라 주세요.</p>';
+  return [...options, ...(item.other ? [ETC] : [])].map((value) => optionHtml(item.type, item.key, value)).join("");
+}
+
+function surveyFieldHtml(item) {
+  if (item.type === "group") return `<p class="survey-group">${escapeHtml(item.label)}</p>`;
+  const id = `s-${item.key}`;
+  const hint = item.hint ? `<span class="field__hint">${escapeHtml(item.hint)}</span>` : "";
+  if (item.type === "text") {
+    return `<div class="field">
+      <label class="field__label" for="${id}">${escapeHtml(item.label)}${item.optional ? '<span class="help">선택</span>' : ""}${hint}</label>
+      <textarea class="input" id="${id}" name="${item.key}" rows="3" maxlength="500"></textarea>
+    </div>`;
+  }
+  let choices;
+  if (item.type === "scale") {
+    const values = Array.from({ length: item.max - item.min + 1 }, (_, i) => String(item.min + i));
+    choices = `<div class="scale${values.length === 11 ? " scale--11" : ""}">${values.map((n) => optionHtml("radio", item.key, n)).join("")}</div>
+      <div class="scale__ends" aria-hidden="true"><span>${item.ends[0]}</span><span>${item.ends[1]}</span></div>`;
+  } else {
+    choices = `<div class="options" id="${id}-options">${surveyChoicesHtml(item)}</div>`;
+    if (item.other) choices += `<input class="input" id="${id}-etc" type="text" maxlength="100" autocomplete="off" placeholder="기타 내용" aria-label="${escapeHtml(item.label)} 기타 내용" hidden>`;
+  }
+  return `<fieldset class="field" aria-describedby="${id}-error">
+    <legend class="field__label">${escapeHtml(item.label)}${hint}</legend>
+    ${choices}
+    <p class="error" id="${id}-error" hidden></p>
+  </fieldset>`;
+}
+
+function openSurvey(pageId) {
+  surveyPage = { id: pageId, ...SURVEY_PAGES[pageId] };
+  const desc = typeof surveyPage.desc === "function" ? surveyPage.desc(session.survey) : surveyPage.desc || "";
+  $("survey-eyebrow").textContent = surveyPage.eyebrow;
+  $("survey-title").textContent = surveyPage.title;
+  $("survey-desc").textContent = desc;
+  $("survey-desc").hidden = !desc;
+  $("survey-fields").innerHTML = surveyPage.items.map(surveyFieldHtml).join("");
+  $("survey-next").textContent = surveyPage.submitLabel || "다음";
+  show("survey");
+}
+
+const surveyItem = (key) => surveyPage?.items.find((item) => item.key === key);
+const etcChecked = (item) => Boolean($("survey-form").querySelector(`input[name="${item.key}"][value="${ETC}"]:checked`));
+
+$("survey-form").addEventListener("change", (event) => {
+  const item = surveyItem(event.target.name);
+  if (!item) return;
+  // 앞 문항이 바뀌면 그 답을 보기로 쓰는 문항을 다시 그린다 (고른 답은 남긴다)
+  surveyPage.items.filter((other) => other.optionsFrom === item.key).forEach((other) => {
+    const box = $(`s-${other.key}-options`);
+    const picked = box.querySelector("input:checked")?.value;
+    box.innerHTML = surveyChoicesHtml(other);
+    const keep = [...box.querySelectorAll("input")].find((el) => el.value === picked);
+    if (keep) keep.checked = true;
+    if (other.other) $(`s-${other.key}-etc`).hidden = !etcChecked(other);
+  });
+  if (item.other) {
+    const etc = $(`s-${item.key}-etc`);
+    etc.hidden = !etcChecked(item);
+    if (event.target.value === ETC && event.target.checked) etc.focus();
+  }
+  if (item.max) {
+    const boxes = [...$("survey-form").querySelectorAll(`input[name="${item.key}"]`)];
+    const count = boxes.filter((el) => el.checked).length;
+    boxes.forEach((el) => { el.disabled = !el.checked && count >= item.max; });
+  }
+});
+
+function readSurveyItem(item) {
+  const form = $("survey-form");
+  if (item.type === "text") return form.querySelector(`[name="${item.key}"]`).value.trim();
+  const picked = [...form.querySelectorAll(`input[name="${item.key}"]:checked`)];
+  if (item.type === "scale") return picked[0] ? Number(picked[0].value) : null;
+  const etc = item.other ? $(`s-${item.key}-etc`).value.trim() : "";
+  const values = picked.map((el) => (el.value === ETC && etc ? `${ETC}(${etc})` : el.value));
+  return item.type === "checkbox" ? values : values[0] ?? null;
+}
+
+function surveyError(item, value) {
+  if (item.type === "checkbox") {
+    if (value.length < (item.min || 1)) return item.min ? `${item.min}개 이상 골라 주세요` : "하나 이상 골라 주세요";
+    if (item.max && value.length > item.max) return `최대 ${item.max}개까지 고를 수 있어요`;
+  } else if (value == null) {
+    return "하나를 골라 주세요";
+  }
+  if (item.other && etcChecked(item) && !$(`s-${item.key}-etc`).value.trim()) return "기타 내용을 적어 주세요";
+  return "";
+}
+
+$("survey-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const values = {};
+  let firstBad = null;
+  let hasError = false;
+  surveyPage.items.filter((item) => item.key).forEach((item) => {
+    const value = readSurveyItem(item);
+    values[item.key] = value;
+    if (item.type === "text") return;
+    const message = surveyError(item, value);
+    const error = $(`s-${item.key}-error`);
+    const input = message.startsWith(ETC) ? $(`s-${item.key}-etc`) : $("survey-form").querySelector(`input[name="${item.key}"]`);
+    error.textContent = message;
+    error.hidden = !message;
+    if (message) {
+      hasError = true;
+      input?.setAttribute("aria-invalid", "true");
+      firstBad = firstBad || input;
+    } else {
+      input?.removeAttribute("aria-invalid");
+    }
+  });
+  if (hasError) { firstBad?.focus(); return; }
+
+  Object.assign(session.survey, values);
+  saveSession();
+  const next = surveyPage.next(session.survey);
+  if (SURVEY_PAGES[next]) return openSurvey(next);
+  if (next === "practice") return startPractice();
+  if (next === "finish") return finishAll();
+  // 참여 조건에 맞지 않으면 여기서 끝낸다 (시트로 보내지 않는다)
+  session.status = "screened";
+  saveSession();
+  show("screened");
+});
+
+function finishAll() {
   session.status = "done";
   session.completedAt = new Date().toISOString();
   saveSession();
   sendToSheet(session);
   openDone();
+}
+
+/* ==========================================================================
+   10-2) REFLOW 체험: 시안을 같은 화면 안에 띄우고 40초(+30초 한 번) 잰다
+   ========================================================================== */
+let protoTimer = null;
+let protoEndAt = 0;
+const protoModal = $("proto-modal");
+
+function startProto() {
+  session.proto = { startedAt: new Date().toISOString(), seconds: null, extended: false, taps: 0 };
+  saveSession();
+  $("proto-frame").src = PROTO_URL;
+  document.documentElement.dataset.proto = "";
+  show("proto");
+  runProtoTimer(PROTO_SEC);
+}
+
+function runProtoTimer(sec) {
+  clearInterval(protoTimer);
+  protoEndAt = Date.now() + sec * 1000;
+  tickProto();
+  protoTimer = setInterval(tickProto, 250);
+}
+
+function tickProto() {
+  const left = Math.max(0, Math.ceil((protoEndAt - Date.now()) / 1000));
+  $("proto-time").textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+  if (left > 0) return;
+  clearInterval(protoTimer);
+  protoTimer = null;
+  openProtoModal();
+}
+
+function openProtoModal() {
+  const canExtend = !session.proto.extended;
+  $("proto-extend").hidden = !canExtend;
+  $("proto-modal-desc").textContent = canExtend
+    ? "30초 더 둘러보거나, 바로 설문으로 넘어갈 수 있어요."
+    : "이제 REFLOW에 대한 설문으로 넘어갈게요.";
+  if (!protoModal.open) protoModal.showModal();
+  document.documentElement.dataset.modalOpen = "";
+  $("proto-survey").focus();
+}
+
+function closeProtoModal() {
+  if (protoModal.open) protoModal.close();
+  delete document.documentElement.dataset.modalOpen;
+}
+
+function finishProto() {
+  clearInterval(protoTimer);
+  protoTimer = null;
+  closeProtoModal();
+  session.proto.seconds = Math.round((Date.now() - Date.parse(session.proto.startedAt)) / 100) / 10;
+  saveSession();
+  $("proto-frame").src = "about:blank";
+  delete document.documentElement.dataset.proto;
+  openSurvey("reflow");
+}
+
+// 시안 안을 몇 번 눌렀는지 센다 (같은 사이트라 안쪽 문서에 접근할 수 있다)
+$("proto-frame").addEventListener("load", (event) => {
+  try {
+    event.target.contentDocument.addEventListener("pointerdown", () => {
+      if (current === "proto" && session?.proto) session.proto.taps += 1;
+    }, true);
+  } catch (_) {}
 });
+
+$("proto-extend").addEventListener("click", () => {
+  session.proto.extended = true;
+  saveSession();
+  closeProtoModal();
+  runProtoTimer(PROTO_EXTRA_SEC);
+});
+$("proto-survey").addEventListener("click", finishProto);
+$("proto-finish").addEventListener("click", finishProto);
+// Esc로 닫지 않고 둘 중 하나를 고르게 한다
+protoModal.addEventListener("cancel", (event) => event.preventDefault());
 
 /* ==========================================================================
    11) 기록 내보내기 (과제 한 번 = 한 줄)
@@ -1674,8 +2100,37 @@ const CSV_COLUMNS = [
   ["refs", (s, r) => (r.answers?.refs || []).join(" / ")], ["refs_etc", (s, r) => r.answers?.refsEtc ?? ""],
   ["stuck", (s, r) => r.answers?.stuck ?? ""], ["stuck_note", (s, r) => r.answers?.stuckNote ?? ""],
   ["felt_longer", (s) => s.final?.feltLonger ?? ""], ["both_times_valid", (s) => (s.final?.bothValid == null ? "" : s.final.bothValid ? 1 : 0)],
-  ["reflection", (s) => s.final?.reflection ?? ""], ["real_world", (s) => s.final?.realWorld ?? ""]
+  ["reflection", (s) => s.final?.reflection ?? ""], ["real_world", (s) => s.final?.realWorld ?? ""],
+  // 설문 응답은 참가자 한 명의 값이라 과제 두 줄에 똑같이 들어간다
+  ["screen_2plus_ai", (s) => surveyCell(s, "screen")],
+  ["ai_used", (s) => surveyCell(s, "aiUsed")], ["ai_main", (s) => surveyCell(s, "aiMain")],
+  ["ai_freq", (s) => surveyCell(s, "aiFreq")], ["ai_switch", (s) => surveyCell(s, "aiSwitch")], ["ai_why", (s) => surveyCell(s, "aiWhy")],
+  ["tlx_mental_0to10", (s) => surveyCell(s, "tlxMental")], ["tlx_time_0to10", (s) => surveyCell(s, "tlxTime")],
+  ["tlx_effort_0to10", (s) => surveyCell(s, "tlxEffort")], ["tlx_frustration_0to10", (s) => surveyCell(s, "tlxFrustration")],
+  ["tlx_score_0to100", tlxScore],
+  ["ai_umux_needs_1to7", (s) => surveyCell(s, "aiUmuxNeeds")], ["ai_umux_easy_1to7", (s) => surveyCell(s, "aiUmuxEasy")],
+  ["hist_forget_1to7", (s) => surveyCell(s, "histForget")], ["hist_reexplain_1to7", (s) => surveyCell(s, "histReexplain")],
+  ["hist_scattered_1to7", (s) => surveyCell(s, "histScattered")], ["hist_resume_1to7", (s) => surveyCell(s, "histResume")],
+  ["proto_seconds", (s) => s.proto?.seconds ?? ""], ["proto_extended", (s) => (s.proto ? (s.proto.extended ? "Y" : "N") : "")],
+  ["proto_taps", (s) => s.proto?.taps ?? ""],
+  ["reflow_umux_needs_1to7", (s) => surveyCell(s, "reflowUmuxNeeds")], ["reflow_umux_easy_1to7", (s) => surveyCell(s, "reflowUmuxEasy")],
+  ["reflow_useful_1to7", (s) => surveyCell(s, "reflowUseful")], ["reflow_intent_1to7", (s) => surveyCell(s, "reflowIntent")],
+  ["reflow_comment", (s) => surveyCell(s, "reflowComment")],
+  ["age", (s) => surveyCell(s, "age")], ["gender", (s) => surveyCell(s, "gender")], ["job", (s) => surveyCell(s, "job")],
+  ["worst_moment", (s) => surveyCell(s, "worst")]
 ];
+
+function surveyCell(s, key) {
+  const value = s.survey?.[key];
+  return Array.isArray(value) ? value.join(" / ") : value ?? "";
+}
+
+// NASA-TLX 4개 차원 평균 × 10 (0~100)
+function tlxScore(s) {
+  const values = ["tlxMental", "tlxTime", "tlxEffort", "tlxFrustration"].map((key) => s.survey?.[key]);
+  if (values.some((value) => typeof value !== "number")) return "";
+  return Math.round((values.reduce((sum, value) => sum + value, 0) / 4) * 10 * 10) / 10;
+}
 
 function csvCell(value) {
   const text = String(value ?? "");
