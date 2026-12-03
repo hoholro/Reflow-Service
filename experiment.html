@@ -527,12 +527,6 @@
     .proto__frame { display: block; width: 100%; height: 100%; border: 0; }
     html[data-proto],
     html[data-proto] body { overflow: hidden; }
-    .result > summary {
-      display: inline-flex; align-items: center; min-height: 32px;
-      color: var(--color-primary-sub); font-size: var(--fs-small);
-      cursor: pointer;
-    }
-    .result[open] > summary { margin-bottom: var(--space-2); }
     .modal__body .desc { margin-top: 0; }
 
     @media (max-width: 860px) {
@@ -548,10 +542,7 @@
       .proto__bar { padding: var(--space-2) var(--space-4); }
       .scale--11 { gap: 2px; }
     }
-    /* 결과 코드 · 팀 전용 */
-    .result { margin-top: var(--space-6); }
-    .result__code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; word-break: break-all; }
-    .result .row { margin-top: var(--space-3); }
+    /* 팀 전용 */
     .records code { padding: 1px 4px; border-radius: var(--radius-flag); background: var(--color-bg-gray); font-size: 0.92em; }
 
     /* 모달 — 기록 지우기 비밀번호 */
@@ -860,13 +851,12 @@
   <section class="screen" data-screen="proto-intro" aria-labelledby="pi-title" hidden>
     <p class="eyebrow" data-enter="1">REFLOW 체험</p>
     <h1 class="title" id="pi-title" tabindex="-1" data-enter="2">저희 조가 만든 REFLOW 시안을 써 볼 거예요</h1>
-    <p class="desc" data-enter="3">REFLOW는 여러 AI의 대화 목록을 한곳에 모아 요약카드로 보여 주고, 이전 맥락을 다른 AI로 쉽게 이어가게 해 주는 서비스예요. 40초 동안 자유롭게 둘러보세요. 시간이 끝나면 30초 더 볼 수 있어요.</p>
+    <p class="desc" data-enter="3">REFLOW는 여러 AI 대화를 오가도 하던 작업을 끝까지 이어가도록, 대화별 목표 · 정한 것 · 남은 일과 진행 상태를 보여 주고 관련 대화로 바로 돌아가게 해 주는 서비스예요. 40초 동안 자유롭게 둘러보세요. 시간이 끝나면 30초 더 볼 수 있어요.</p>
     <ol class="steps" data-enter="3" aria-label="해 볼 수 있는 것">
-      <li>전체 작업대 둘러보기</li>
-      <li>테마 순으로 정렬하기</li>
-      <li>여행 카드를 눌러 지난 대화 보기</li>
-      <li>요약 수정하기</li>
-      <li>바로 가기로 원래 대화로 이동하기</li>
+      <li>ChatGPT ‘발표 구성안 A·B 비교’ 대화 끝에서 상태 초안 정리 누르기</li>
+      <li>목표 · 정한 것 · 남은 일을 보고 확인했어요 또는 상태 수정 누르기</li>
+      <li>전체 작업대에서 업무 · 여행 작업 살펴보기</li>
+      <li>다음 행동의 이어가기로 원래 대화에 돌아가기</li>
     </ol>
     <button class="btn btn--primary" type="button" data-go="proto" data-enter="4">체험 시작</button>
   </section>
@@ -886,16 +876,6 @@
     <p class="eyebrow" data-enter="1">완료</p>
     <h1 class="title" id="done-title" tabindex="-1" data-enter="2">모두 끝났어요. 참여해 주셔서 감사합니다</h1>
     <p class="desc" data-enter="3">응답은 이름 없이 7조 과제 분석에만 쓰여요. 이제 이 창을 닫아도 돼요.</p>
-    <!-- 시트 전송은 성공 여부를 확인할 수 없어서(no-cors), 팀이 따로 요청할 때를 위해 결과 코드를 남겨 둔다 -->
-    <details class="field result" data-enter="4">
-      <summary>결과 코드 보기 (따로 안내받은 경우에만)</summary>
-      <label class="visually-hidden" for="result-code">결과 코드</label>
-      <textarea class="input result__code" id="result-code" rows="4" readonly spellcheck="false"></textarea>
-      <p class="help" id="result-status" role="status">이 코드에는 과제 기록과 답변만 들어 있어요. 이름이나 연락처는 없어요.</p>
-      <div class="row">
-        <button class="btn btn--secondary" id="copy-result" type="button">결과 코드 복사</button>
-      </div>
-    </details>
   </section>
 
 </main>
@@ -1036,9 +1016,9 @@ const ORDERS = {
 const INTERRUPT_SEC = 45;
 const QUICK_INTERRUPT_SEC = 5;
 const TIME_LIMIT_SEC = 180;      // 복귀 뒤 이 시간이 지나면 '시간 초과'
-const MESSAGE_DELAY = 800;       // 준비된 대화가 한 줄씩 나오는 간격(ms)
+const MESSAGE_DELAY = 1200;      // 준비된 대화가 한 줄씩 나오는 간격(ms)
 // REFLOW 체험: 같은 화면 안에 띄우는 시안과 시간(초). 연장은 한 번만
-const PROTO_URL = "prototype.html";
+const PROTO_URL = "prototype_1129.html";
 const PROTO_SEC = 40;
 const PROTO_EXTRA_SEC = 30;
 // 팀 스프레드시트(Apps Script 웹 앱). 설문까지 모두 마치면 과제별로 한 줄씩 추가된다
@@ -1287,13 +1267,7 @@ function openAdmin() {
   show("admin");
 }
 
-/* 결과 코드: 기록을 JSON으로 묶어 압축한 뒤 글자로 바꾼다 (서버 없이 설문으로 모으기 위해) */
-function toBase64Url(bytes) {
-  let binary = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
+/* 결과 코드 읽기: 예전 방식(설문에 붙여 넣은 결과 코드)으로 모은 기록을 팀 화면에서 CSV로 바꿀 때만 쓴다 */
 function fromBase64Url(text) {
   const binary = atob(text.replace(/-/g, "+").replace(/_/g, "/"));
   return Uint8Array.from(binary, (ch) => ch.charCodeAt(0));
@@ -1301,16 +1275,6 @@ function fromBase64Url(text) {
 
 async function pipeBytes(bytes, stream) {
   return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
-}
-
-async function encodeResult(s) {
-  // 대화 원문과 기기 정보는 길어서 빼고, 분석에 쓰는 값만 담는다
-  const data = { ...s, device: undefined, rounds: s.rounds.map(({ transcript: _, ...r }) => r) };
-  const bytes = new TextEncoder().encode(JSON.stringify(data));
-  if ("CompressionStream" in window) {
-    return `${RESULT_PREFIX}z.${toBase64Url(await pipeBytes(bytes, new CompressionStream("deflate-raw")))}`;
-  }
-  return `${RESULT_PREFIX}j.${toBase64Url(bytes)}`;
 }
 
 async function decodeResult(text) {
@@ -1322,28 +1286,6 @@ async function decodeResult(text) {
   if (!Array.isArray(data.rounds)) throw new Error("기록이 비어 있어요");
   return data;
 }
-
-async function openDone() {
-  $("result-code").value = "만드는 중…";
-  show("done");
-  try {
-    $("result-code").value = await encodeResult(session);
-  } catch (_) {
-    $("result-code").value = `${RESULT_PREFIX}j.${toBase64Url(new TextEncoder().encode(JSON.stringify({ ...session, device: undefined })))}`;
-  }
-}
-
-$("copy-result").addEventListener("click", async () => {
-  const box = $("result-code");
-  try {
-    await navigator.clipboard.writeText(box.value);
-    $("result-status").textContent = "복사했어요. 안내받은 곳에 붙여 넣어 주세요.";
-  } catch (_) {
-    box.focus();
-    box.select();
-    $("result-status").textContent = "자동 복사가 안 돼요. 칸 안의 글자를 모두 선택해 직접 복사해 주세요.";
-  }
-});
 
 $("admin-form").addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -1478,7 +1420,8 @@ function addMessage(from, text) {
 }
 
 function scheduleNext() {
-  const delay = session.quick || prefersReducedMotion() ? 60 : MESSAGE_DELAY;
+  // 점검용(?quick=1)도 대화 속도는 참가자와 같다. 짧아지는 건 중단 과제뿐
+  const delay = prefersReducedMotion() ? 60 : MESSAGE_DELAY;
   chatTimer = setTimeout(playNext, delay);
 }
 
@@ -2000,7 +1943,7 @@ function finishAll() {
   session.completedAt = new Date().toISOString();
   saveSession();
   sendToSheet(session);
-  openDone();
+  show("done");
 }
 
 /* ==========================================================================
