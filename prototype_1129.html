@@ -518,6 +518,11 @@ body[data-view="panel"] .filter-bar__search { flex-basis: 100%; }
   color: var(--color-text-primary);
 }
 .btn--secondary:hover { background: var(--color-bg-gray); }
+/* 작업 현황의 '채팅 화면' 버튼: 가장 진한 남색, 올리면 한 단계 밝아진다 */
+.btn--deep { background: var(--indigo-950); border-color: var(--indigo-950); color: var(--gray-0); }
+.btn--deep:hover { background: var(--indigo-800); border-color: var(--indigo-800); }
+html[data-theme="dark"] .btn--deep { background: var(--indigo-300); border-color: var(--indigo-300); color: var(--indigo-950); }
+html[data-theme="dark"] .btn--deep:hover { background: var(--indigo-200); border-color: var(--indigo-200); }
 /* Text 버튼은 상자가 보이지 않으므로 좌우 여백을 줄여 글자 기준으로 정렬한다 */
 .btn--text { padding: 0 var(--space-2); background: transparent; color: var(--color-primary-sub); }
 .btn--text:hover { text-decoration: underline; }
@@ -1534,7 +1539,7 @@ html[data-theme="dark"] body[data-view="panel"] .conv-board { border: 0; }
       </div>
       <div class="reflow__intro-actions">
         <button type="button" class="btn btn--text" data-action="open-guide" data-demo>시연 안내</button>
-        <button type="button" class="btn btn--secondary" data-action="view-panel">채팅 화면</button>
+        <button type="button" class="btn btn--deep" data-action="view-panel">채팅 화면</button>
       </div>
     </div>
 
