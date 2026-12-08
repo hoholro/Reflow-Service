@@ -471,6 +471,9 @@ body[data-view="panel"] .filter-bar__search { flex-basis: 100%; }
   }
   .chat__switch::-webkit-scrollbar { display: none; }
   .chat__switch-btn { flex: none; scroll-snap-align: start; white-space: nowrap; }
+  /* 둘째 줄: 시연 안내·전체 작업대는 왼쪽, REFLOW 열기는 오른쪽 끝 */
+  .chat__actions { width: 100%; }
+  #panel-toggle { margin-left: auto; }
   .chat__intro { width: calc(100% - var(--space-8)); }
   .reflow__header-inner { padding: var(--space-4); }
   .reflow__inner { padding: var(--space-4); }
